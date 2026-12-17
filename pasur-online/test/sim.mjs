@@ -2,7 +2,7 @@
 import {Core} from '../public/core.js';
 import {takes, hLegal, newGame, apply, best, startHand, isSur} from '../public/engine.js';
 const weak = h => h.every(c => c % 13 > 0 && c % 13 < 10); // 2 to 10 only: no ace, jack, queen, king
-const R = n => Math.random() * n | 0, bad = [], st = {tours: 0, ask: 0, sub: 0, late: 0, steps: 0, hostMoves: 0, backs: 0, paused: 0, redeals: 0, duels: 0}, T = +process.argv[2] || 400;
+const R = n => Math.random() * n | 0, bad = [], st = {tours: 0, ask: 0, sub: 0, late: 0, steps: 0, hostMoves: 0, backs: 0, paused: 0, redeals: 0, duels: 0, sits: 0}, T = +process.argv[2] || 400;
 for (let i = 0; i < T; i++) {
   let now = 1e12; const c = Core.make('TESTS'), S = c.S, n = 1 + R(13);
   for (let k = 0; k < n; k++) c.join('key' + k, k % 3 ? 'P' + k : 'Same', now);
@@ -20,6 +20,14 @@ for (let i = 0; i < T; i++) {
     if (R(150) === 0) { const p = S.ppl[R(n)]; if (p.on) { const h = S.host; c.online(p.id, false, now) } else { if (p.bot) st.backs++; c.online(p.id, true, now) } }
     if (R(3000) === 0) c.msg(S.ppl[R(n)].id, {t: 'leave'}, now);
     if (!c.anyone()) { st.paused++; if (c.nextAt()) bad.push('not paused'); now += 60000; c.online(S.ppl[R(n)].id, true, now) }
+    /* a friend comes late and takes the seat of a computer player, if there is one */
+    if (S.scr === 'game' && R(120) === 0 && S.ppl.length < 16) {
+      const id = c.join('late' + S.next, 'Late', now).id, all = c.round.ms.flatMap((m, r) => m.seats.map((b, s) => ({m, r, s, b}))), x = all[R(all.length)], h = [...x.m.g.hands[x.s]], ok = x.b < 0 && x.m.g.phase !== 'over';
+      if (c.view(id, now).my.g.hands.some(Array.isArray)) bad.push('watcher sees cards');
+      if (c.msg(id, {t: 'sit', r: x.r, s: x.s, b: x.b}, now) !== ok) bad.push('sit rule');
+      if (ok) { st.sits++; const v = c.view(id, now); if (c.matchOf(id) !== x.m || v.my.g.hands[x.s].join() !== h.join() || !v.my.mine) bad.push('sit result'); if (x.m.g.phase !== 'hand' && x.m.g.turn === x.s && x.m.do === 'bot') bad.push('computer still plays'); const y = all.find(q => q.b < 0 && q !== x && q.m.g.phase !== 'over'); if (y && c.msg(id, {t: 'sit', r: y.r, s: y.s, b: y.b}, now)) bad.push('two seats') }
+      const p = S.ppl.find(p => p.on && S.T.rounds[0].ms.some(m => m.seats.includes(p.id))), z = c.round.ms.flatMap((m, r) => m.seats.map((b, s) => ({t: 'sit', r, s, b}))).find(q => q.b < 0); if (p && z && c.msg(p.id, z, now)) bad.push('a player took a second seat');
+    }
     /* people act */
     if (S.scr === 'game') for (const m of c.round.ms) {
       const g = m.g, id = m.seats[g.turn];
@@ -67,6 +75,15 @@ for (let r = 0; r < 600; r++) {
   c.msg(1, {t: 'set', kind: 'hokm'}, now); is('2/4', 'hokm'); c.msg(1, {t: 'set', kind: 'pasur'}, now); is('2/2', 'pasur again'); c.join('c', 'C', now); is('1/2 2/2', 'three people'); c.msg(1, {t: 'set', mode: 'hand'}, now); c.join('d', 'D', now); is('2/2 2/2', 'by hand'); if (c.msg(1, {t: 'swap', s: [[0, 2], [1, 0]]}, now)) bad.push('no third seat');
   c.msg(4, {t: 'leave'}, now); c.msg(3, {t: 'leave'}, now); is('2/2', 'two left'); c.msg(1, {t: 'start'}, now); const m = c.round.ms[0]; if (c.round.ms.length !== 1 || m.g.hands.length !== 2 || m.do === 'bot') bad.push('start with two people'); if (c.view(1, now).my.g.hands.filter(Array.isArray).length !== 1) bad.push('two players: hand leak');
   const solo = Core.make('', true); solo.join('k', 'A', now); solo.mix(); solo.msg(1, {t: 'set', two: true}, now); if (solo.S.rooms.join() !== '1,-1') bad.push('play alone with two');
+}
+/* two late friends want the same computer seat; after the game everybody has a seat */
+{
+  let now = 1e12; const c = Core.make('TESTS'), S = c.S; for (const k of 'abc') c.join(k, k, now); c.msg(1, {t: 'set', kind: 'hokm'}, now); c.msg(1, {t: 'set', mode: 'hand'}, now); c.msg(1, {t: 'start'}, now);
+  const m = c.round.ms[0], s = m.seats.findIndex(x => x < 0), q = {t: 'sit', r: 0, s, b: m.seats[s]}, d = c.join('d', 'd', now).id, e = c.join('e', 'e', now).id;
+  for (const w of [{...q, r: 1}, {...q, s: 4}, {...q, r: 'length'}, {...q, b: undefined}, {...q, s: m.seats.indexOf(1), b: 1}]) if (c.msg(d, w, now)) bad.push('wrong sit');
+  if (!c.msg(d, q, now) || c.msg(e, q, now) || c.msg(d, q, now) || m.seats.some(x => x < 0)) bad.push('same seat'); if (c.msg(e, {t: 'play', c: m.g.hands[m.g.turn][0]}, now)) bad.push('watcher plays');
+  if (c.matchOf(e) || c.view(e, now).rounds[0].ms[0].g.score.length !== 2) bad.push('watcher sees the score');
+  for (let i = 0; i < 9999 && S.scr !== 'end'; i++) { now = Math.max(now + 5, c.nextAt()); c.tick(now) } c.msg(S.host, {t: 'again'}, now); if (S.rooms.flat().filter(x => x > 0).length !== 5 || S.rooms.length !== 2 || S.rooms.flat().filter(x => x < 0).sort((a, b) => b - a).join() !== '-1,-2,-3') bad.push('everybody has a seat after the game');
 }
 /* house rule "redeal on a weak hand", step by step */
 {

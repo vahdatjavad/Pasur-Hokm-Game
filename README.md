@@ -199,6 +199,7 @@ There is also an **online version** for groups of 1 to 16 people. The person who
 - One person presses **Open a new game** and gets a code with 5 letters and 1 number, such as `KTRMB7`. Friends join with the code or the link.
 - Players sit in rooms of four, in teams of two. Teams are mixed at random or chosen by hand. For Pasur, the host can choose 2 players in a room, one against one.
 - The winning teams of the rooms meet until one team is left.
+- A friend who comes late can still join with the code. If a computer player has a seat, the friend can take it and continue with its cards and score. If not, the friend watches, sees the live scores, and plays in the next game.
 - The computer fills empty seats. It can also play for someone who loses their connection, if another player agrees.
 - Everyone can see the results of all rooms live.
 

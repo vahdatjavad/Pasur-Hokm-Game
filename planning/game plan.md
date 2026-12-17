@@ -45,6 +45,11 @@ Last updated: 17 December 2026
 - More than 2 people: they play in pairs, and the winners meet until one person is left. If the number of people is odd, one person plays against the computer.
 - "Play alone" with 2 players: you against one computer player.
 
+## Coming late (added 17 December 2026)
+- A person who enters the code after the start can take the seat of a computer player and continue with its cards and score. A popup shows the free seats, with the partner, the opponents and the score.
+- If no computer player has a seat, the person watches: the table and the live scores of all rooms, but no hidden cards. They get a seat in the next game.
+- Only people who have not played yet in this game can take a seat. The seat of a person who lost internet or left is kept for that person.
+
 ## House rule: redeal on a weak hand (Hokm, added 17 December 2026)
 - The host can turn it on before the game. It is off at first. All players see the setting.
 - If the hâkem's first 5 cards have no âs, shâh, bibi or sarbâz, only the hâkem sees a "Request redeal" (پخش مجدد) button next to the 4 suits. The server checks everything.

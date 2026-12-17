@@ -108,6 +108,11 @@ export class Core {
   }
   auto(g) { return g.phase === 'hokm' ? {s: hSuit(g)} : g.kind === 'hokm' ? {c: hBest(g, g.turn)} : best(g, g.turn) }
   sub(m, id, now) { this.P(id).bot = true; this.tell('bot', id, m.seats); this.plan(m, now) }
+  /* a person who came late takes the seat of a computer player, with its cards and score */
+  sit(m, s, id, now) {
+    const S = this.S, old = m.seats[s]; m.seats[s] = id; S.rooms = S.rooms.map(r => r.map(x => x === old ? id : x)); this.tell('sit', id);
+    if (m.g.phase !== 'hand' && (m.g.turn === s || m.do === 'auto')) this.plan(m, now, 600);   // their turn now, or now somebody can answer the popup
+  }
   step(m, mv, now, late) {
     const g = m.g, s = g.turn; let ev;
     if (g.phase === 'hokm') { hChoose(g, mv.s); ev = {k: 'hokm', s, suit: mv.s} }
@@ -138,7 +143,7 @@ export class Core {
     while (w.length) { const a = w.shift(), b = w.pop(); ms.push(this.mk(a.flatMap((x, i) => [x, b[i]]), now)) }
     S.T.rounds.push({ms, bye}); S.scr = 'game'; S.resAt = 0;
   }
-  lobby() { const S = this.S; S.scr = 'lobby'; S.T = null; S.resAt = 0; for (const p of S.ppl.filter(p => p.left)) this.drop(p.id); for (const p of S.ppl) p.bot = p.told = false; if (S.mode === 'rand' || S.rooms.flat().filter(x => x > 0).length !== S.ppl.length) this.mix() }
+  lobby() { const S = this.S; S.scr = 'lobby'; S.T = null; S.resAt = 0; for (const p of S.ppl.filter(p => p.left)) this.drop(p.id); for (const p of S.ppl) p.bot = p.told = false; this.renum(); if (S.mode === 'rand' || S.rooms.flat().filter(x => x > 0).length !== S.ppl.length) this.mix() }
 
   /* ---- messages from a player. Everything is checked here. ---- */
   msg(id, m, now) {
@@ -187,6 +192,10 @@ export class Core {
         if (!g || g.phase !== 'hokm' || my.seats[g.hakem] !== id || m.n !== my.n || !this.canRedeal(g)) return false; this.redeal(my, now); return true;
       case 'ready': if (!g || g.phase !== 'hand' || my.ready.includes(id)) return false; my.ready.push(id); this.ready(my, now); return true;
       case 'sub': { const a = my?.ask; if (!a || a.id !== m.id || a.id === id || !this.live(id) || this.isBot(a.id)) return false; this.sub(my, a.id, now); return true }
+      case 'sit': { // only people who did not play yet. m.b is the computer player they saw in that seat
+        if (S.scr !== 'game' || !this.live(id) || S.T.rounds.some(r => r.ms.some(x => x.seats.includes(id))) || !Number.isInteger(m.r) || !Number.isInteger(m.s)) return false;
+        const x = this.round.ms[m.r]; if (!x || x.g.phase === 'over' || !(x.seats[m.s] < 0) || x.seats[m.s] !== m.b) return false; this.sit(x, m.s, id, now); return true;
+      }
       case 'leave':
         if (lob) { this.drop(id); return true }
         p.left = true; p.bot = true; p.on = false; p.lost = now; { const x = this.matchOf(id); if (x && x.g.phase !== 'over') { this.tell('left', id, x.seats); if (S.scr === 'game') { if (x.seats[x.g.turn] === id) this.plan(x, now); else if (x.g.phase === 'hand') this.ready(x, now); else if (x.do === 'ask' && !x.seats.some(y => this.live(y))) this.plan(x, now); /* nobody is left to answer the popup */ this.check(now) } } }
