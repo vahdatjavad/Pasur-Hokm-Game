@@ -69,7 +69,7 @@ button:hover{border-color:var(--ivory)}button.go{background:var(--sun);color:var
 .demo{flex-basis:100%;max-width:68ch;font-size:15px}
 .lob{display:grid;gap:22px 34px;margin-top:22px}
 @media(min-width:900px){.lob{grid-template-columns:320px 1fr;align-items:start}}
-.side{display:grid;gap:22px}.side h2,.mid h2{font-size:25px;margin-bottom:10px}
+.side{display:grid;gap:22px}.side h2,.mid h2{font-size:25px;margin-bottom:10px}.side h2 small{display:block;font-size:18px;margin-top:3px}
 #plist{display:flex;flex-wrap:wrap;gap:8px;list-style:none;margin:0 0 10px;padding:0}
 #plist li{display:flex;align-items:center;background:var(--floor2);border-radius:10px;padding-left:12px;font-weight:600;min-height:44px;max-width:100%}
 #plist li span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#plist li.me{padding:0;background:var(--sun);color:var(--ink)}
@@ -109,6 +109,7 @@ form{display:flex;gap:8px}input{flex:1;width:100%;min-height:44px;border:2px sol
    <section><h2>Game length</h2><div class="seg" id="len"></div><p class="hint" id="lenh"></p></section>
    <section><h2>Time to play a card</h2><div class="seg" id="tl"></div></section>
    <section><h2>Computer plays for slow players</h2><div class="seg" id="cv"><button id="cv1" data-v="1">On</button><button id="cv0" data-v="0">Off</button></div><p class="hint" id="cvh"></p></section>
+   <section id="secr"><h2>Allow redeal on weak hand <small>(no ace/face cards)</small></h2><div class="seg" id="rdl"><button id="rdl1" data-v="1">On</button><button id="rdl0" data-v="0">Off</button></div><p class="hint" id="rdlh"></p></section>
    <section class="cnm"><h2>Card names</h2><div class="seg" id="names"><button id="nl" data-v="latn">Shâh-e del</button><button id="nf" data-v="fa" lang="fa">شاه دل</button><button id="ne" data-v="en">King of hearts</button></div></section>
   </div>
   <section class="mid" id="secm"><h2>Teams</h2>
@@ -151,7 +152,7 @@ form{display:flex;gap:8px}input{flex:1;width:100%;min-height:44px;border:2px sol
 #net{position:fixed;inset:0 0 auto 0;z-index:30;background:var(--ink);color:var(--ivory);font-weight:800;text-align:center;padding:10px}
 .pl small.no{background:var(--ink);color:var(--ivory)}
 #act{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;align-items:center;min-height:54px;max-height:158px;overflow-y:auto;width:min(100%,560px);background:var(--ind);border-radius:12px;padding:5px 8px;text-align:center;font-size:15px;line-height:1.3}
-#act button{background:var(--sun);color:var(--ink);font-weight:800;padding:6px 14px}#act .su{background:var(--ivory);padding:6px 10px;flex:1 1 40%}#act svg,.mine svg{width:15px;height:15px;vertical-align:-2px;fill:#24130f}#act svg.r,.mine svg.r{fill:#b3202f}
+#act button{background:var(--sun);color:var(--ink);font-weight:800;padding:6px 14px}#act .su{background:var(--ivory);padding:6px 10px;flex:1 1 40%}#act.tall{max-height:210px}#act #redeal{flex:1 1 100%}#act svg,.mine svg{width:15px;height:15px;vertical-align:-2px;fill:#24130f}#act svg.r,.mine svg.r{fill:#b3202f}
 .mine{display:flex;gap:4px 10px;align-items:center;flex-wrap:wrap;justify-content:center;font-size:14px;font-weight:600}.mine .trump{background:var(--ivory);color:var(--ink);border-radius:8px;padding:1px 9px;font-weight:800}
 .mine>span{text-shadow:0 1px 2px var(--red2)}.mine .trump{text-shadow:none}
 .pk{animation:come .28s ease-out}.gone{animation:leave .3s ease-in forwards;animation-delay:var(--wait)}.pk.gone{animation:come .28s ease-out,leave .3s ease-in var(--wait) forwards}
@@ -164,7 +165,7 @@ form{display:flex;gap:8px}input{flex:1;width:100%;min-height:44px;border:2px sol
 @media(max-height:610px){#felt{padding-block:20px}.pl .fan{display:none}}
 @media(min-width:760px){#score i{display:inline}#score em{display:none}#game{--cw:clamp(50px,min(8.5vw,11vh),88px)}.bar{padding:8px 16px}.bar h2{font-size:24px;max-width:none}.sc .pill{font-size:15px;padding:4px 12px}
 #felt{grid-template:". t ." auto "l c r" minmax(0,1fr) "b b b" auto/130px 1fr 130px;margin:0 10px 8px;padding:46px 52px 50px;gap:4px}#p1,#p3{align-self:center}.fan{--cw:34px;min-height:49px}.fan .card+.card{margin-left:-20px}
-#tab{gap:8px}#hand.big .rw{display:contents}#hand.big{display:flex;justify-content:center;width:min(100%,760px)}#hand.big .rw:not(:last-child) button:last-child{flex-shrink:1!important}#act .su{flex:0 1 auto}}
+#tab{gap:8px}#hand.big .rw{display:contents}#hand.big{display:flex;justify-content:center;width:min(100%,760px)}#hand.big .rw:not(:last-child) button:last-child{flex-shrink:1!important}#act .su,#act #redeal{flex:0 1 auto}}
 </style>
 <main id="game" hidden>
  <div class="bar"><h2 id="gname"></h2><div class="sc" id="score"></div><button id="menu">Menu</button><div class="ob"><button id="others" aria-haspopup="dialog"></button><button id="lastb" aria-haspopup="dialog">Last cards</button></div></div>
@@ -205,7 +206,7 @@ dialog h2{font-size:32px;color:var(--red)}dialog h3{font-size:22px;margin:18px 0
 <p><b>Sur:</b> take every card on the table without a sarbâz. If the other team has a Sur, yours cancels one of theirs instead. There is no Sur in the last 4 cards, or for a team that has 50 points or more.</p>
 <p><b>Points:</b> 7 or more geshniz 7, 10 khesht 3, 2 geshniz 2, each âs 1, each sarbâz 1, each Sur 5.</p></div>
 <div id="rh"><h3>Hokm</h3><p>Two teams of two. Partners sit opposite each other. Everyone gets 13 cards.</p>
-<ul><li>One player is the hâkem. The hâkem sees 5 cards and chooses the hokm. The hokm is the strongest suit.</li><li>The hâkem plays first. Everyone must play the same suit if they have it.</li><li>If you do not have that suit, you can play any card. A hokm card beats the other suits.</li><li>The best card wins the trick (dast). That player starts the next trick. Âs is the highest, then shâh, bibi, sarbâz, 10, down to 2.</li><li>The first team with 7 tricks wins the hand and gets 1 point.</li><li><b>Kot:</b> winning 7 to 0 gives 2 points. If the hâkem's team loses 7 to 0, the other team gets 3 points.</li><li>If the hâkem's team wins, the hâkem stays. If not, the next player on the right is hâkem.</li></ul></div>
+<ul><li>One player is the hâkem. The hâkem sees 5 cards and chooses the hokm. The hokm is the strongest suit.</li><li><b>Redeal (پخش مجدد):</b> a house rule that the host can turn on. If the 5 cards of the hâkem have no âs, shâh, bibi or sarbâz, the hâkem can ask for new cards for everyone. This is possible 2 times in a hand.</li><li>The hâkem plays first. Everyone must play the same suit if they have it.</li><li>If you do not have that suit, you can play any card. A hokm card beats the other suits.</li><li>The best card wins the trick (dast). That player starts the next trick. Âs is the highest, then shâh, bibi, sarbâz, 10, down to 2.</li><li>The first team with 7 tricks wins the hand and gets 1 point.</li><li><b>Kot:</b> winning 7 to 0 gives 2 points. If the hâkem's team loses 7 to 0, the other team gets 3 points.</li><li>If the hâkem's team wins, the hâkem stays. If not, the next player on the right is hâkem.</li></ul></div>
 <h3>Card names</h3><table class="gl" id="gl"></table>
 <button class="go" id="rulesX">Close</button></dialog>
 

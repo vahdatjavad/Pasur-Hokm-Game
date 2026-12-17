@@ -39,6 +39,13 @@ Last updated: 17 December 2026
 - Pasur: one hand, or first to 62. No Sur in the last deal or with 50 points or more. A Sur cancels a Sur of the other team.
 - Hokm: one hand, or first to 3 or 7 points. The hâkem sees 5 cards and chooses the hokm. 7 tricks win a hand (1 point). Kot (7 to 0) is 2 points, or 3 points against the hâkem's team. The first hâkem is random.
 
+## House rule: redeal on a weak hand (Hokm, added 17 December 2026)
+- The host can turn it on before the game. It is off at first. All players see the setting.
+- If the hâkem's first 5 cards have no âs, shâh, bibi or sarbâz, only the hâkem sees a "Request redeal" (پخش مجدد) button next to the 4 suits. The server checks everything.
+- All 4 players get 5 new cards. The hâkem stays the same. At most 2 times in a hand; then the hâkem must choose. The count goes back to 0 after the hokm is chosen.
+- Everyone in the room sees a message. If the hâkem is too slow or loses internet, the computer chooses the hokm, as before.
+- Computer players never ask for a redeal. The time limit starts again after a redeal.
+
 ## How rooms and rounds work in the demo (not yet confirmed by Javad)
 - Every room plays at its own speed. A team that finishes early waits and watches the live scores.
 - The next round starts when all rooms are finished.

@@ -1,12 +1,13 @@
 /* Plays many tournaments with people who are slow, leave, lose internet and come back. Run: npm test */
 import {Core} from '../public/core.js';
 import {takes, hLegal} from '../public/engine.js';
-const R = n => Math.random() * n | 0, bad = [], st = {tours: 0, ask: 0, sub: 0, late: 0, steps: 0, hostMoves: 0, backs: 0, paused: 0}, T = +process.argv[2] || 400;
+const weak = h => h.every(c => c % 13 > 0 && c % 13 < 10); // 2 to 10 only: no ace, jack, queen, king
+const R = n => Math.random() * n | 0, bad = [], st = {tours: 0, ask: 0, sub: 0, late: 0, steps: 0, hostMoves: 0, backs: 0, paused: 0, redeals: 0}, T = +process.argv[2] || 400;
 for (let i = 0; i < T; i++) {
   let now = 1e12; const c = Core.make('TESTS'), S = c.S, n = 1 + R(13);
   for (let k = 0; k < n; k++) c.join('key' + k, k % 3 ? 'P' + k : 'Same', now);
   if (new Set(S.ppl.map(p => p.name)).size !== n) bad.push('names');
-  c.msg(S.host, {t: 'set', kind: R(2) ? 'hokm' : 'pasur'}, now); c.msg(S.host, {t: 'set', len: S.kind === 'hokm' ? [1, 3][R(2)] : [0, 62][R(4) ? 0 : 1], turn: 15, cover: !!R(2)}, now);
+  c.msg(S.host, {t: 'set', kind: R(2) ? 'hokm' : 'pasur'}, now); c.msg(S.host, {t: 'set', len: S.kind === 'hokm' ? [1, 3][R(2)] : [0, 62][R(4) ? 0 : 1], turn: 15, cover: !!R(2), redeal: !!R(2)}, now);
   if (R(2)) { c.msg(S.host, {t: 'set', mode: 'hand'}, now); for (let k = 0; k < 5; k++) c.msg(S.host, {t: 'swap', s: [[R(S.rooms.length), R(4)], [R(S.rooms.length), R(4)]]}, now) }
   if (S.rooms.flat().filter(x => x > 0).sort((a, b) => a - b).join() !== S.ppl.map(p => p.id).join()) bad.push('seats');
   if (n > 1 && c.msg(S.ppl.find(p => p.id !== S.host).id, {t: 'start'}, now)) bad.push('non-host started');
@@ -25,7 +26,12 @@ for (let i = 0; i < T; i++) {
       if (g.phase === 'over' || c.isBot(id) || !c.P(id).on) continue;
       const wrong = m.seats.find(x => x > 0 && x !== id); if (wrong && g.phase === 'play' && c.msg(wrong, {t: 'play', c: g.hands[g.turn][0], s: []}, now)) bad.push('played out of turn');
       if (R(8) === 0) continue;                                   // slow
-      if (g.phase === 'hokm') { c.msg(id, {t: 'hokm', s: R(4)}, now); continue }
+      if (g.phase === 'hokm') {
+        const can = S.redeal && weak(g.hands[g.hakem]) && g.redeals < 2, o = m.seats.find(x => x > 0 && x !== id);
+        if (o && c.msg(o, {t: 'redeal', n: m.n}, now)) bad.push('redeal by another player');
+        if (!can || R(2)) { const n = m.n, k = g.redeals, hk = g.hakem; if (c.msg(id, {t: 'redeal', n}, now) !== can) bad.push('redeal rule'); if (can) { st.redeals++; if (g.redeals !== k + 1 || g.hakem !== hk || g.phase !== 'hokm' || g.hands.some(h => h.length !== 5) || new Set([...g.deck, ...g.hands.flat()]).size !== 52 || c.msg(id, {t: 'redeal', n}, now)) bad.push('redeal result'); continue } }
+        c.msg(id, {t: 'hokm', s: R(4)}, now); if (g.redeals) bad.push('count not reset'); continue
+      }
       const h = g.kind === 'hokm' ? hLegal(g, g.turn) : g.hands[g.turn], x = h[R(h.length)], k = g.kind === 'hokm' ? [] : takes(g.table, x);
       if (k.length && c.msg(id, {t: 'play', c: x, s: []}, now)) bad.push('took nothing');
       if (!c.msg(id, {t: 'play', c: x, s: k.length ? k[R(k.length)] : []}, now)) bad.push('legal refused');
@@ -34,6 +40,7 @@ for (let i = 0; i < T; i++) {
     if (R(40) === 0 && c.round) for (const p of S.ppl) {
       const v = c.view(p.id, now), t = JSON.stringify(v); if (/"(key|deck|seen|voids|owner)"/.test(t)) bad.push('leak');
       const m = c.matchOf(p.id); v.my.g.hands.forEach((h, s) => { if (Array.isArray(h) !== (!!m && m.seats[s] === p.id)) bad.push('hand leak') });
+      const g = m?.g; if (!!v.my.canRedeal !== !!(g && g.phase === 'hokm' && m.seats[g.hakem] === p.id && S.redeal && weak(g.hands[g.hakem]) && g.redeals < 2) || 'canRedeal' in v.my && !v.my.canRedeal) bad.push('canRedeal leak');
     }
     const at = c.nextAt(); if (at) now = Math.max(now + 5, at); else now += 3000;
     const h = S.host, l = c.round.ms.reduce((a, m) => a + (m.ev?.late || 0), 0); c.tick(now); if (S.host !== h) st.hostMoves++;
@@ -41,5 +48,29 @@ for (let i = 0; i < T; i++) {
     S.say.length > 10 && bad.push('say');
   }
   if (S.scr === 'end') { st.tours++; const f = c.round.ms; if (f.length !== 1) bad.push('final'); if (c.anyone() && c.live(S.host)) { c.msg(S.host, {t: 'again'}, now); if (S.scr !== 'lobby') bad.push('again'); if (S.rooms.flat().filter(x => x > 0).length !== S.ppl.length) bad.push('reseat') } }
+}
+/* house rule "redeal on a weak hand", step by step */
+{
+  const WEAK = [1, 2, 15, 16, 9], ok = (x, t) => x || bad.push('redeal: ' + t);
+  const game = on => { let now = 1e12; const c = Core.make('TESTS'); for (let k = 0; k < 4; k++) c.join('key' + k, 'P' + k, now); c.msg(1, {t: 'set', kind: 'hokm'}, now); c.msg(1, {t: 'set', len: 1}, now); ok(c.S.redeal === false, 'off at first'); ok(!c.msg(2, {t: 'set', redeal: true}, now), 'only the host sets it'); if (on) c.msg(1, {t: 'set', redeal: true}, now); ok(c.view(3, now).redeal === on, 'all players see the setting'); c.msg(1, {t: 'start'}, now); ok(!c.msg(1, {t: 'set', redeal: !on}, now), 'no change during a game'); const m = c.round.ms[0], g = m.g; return {c, m, g, now, hk: m.seats[g.hakem], give: h => g.hands[g.hakem] = [...h]} };
+  let x = game(false); x.give(WEAK); ok(!x.c.view(x.hk, x.now).my.canRedeal && !x.c.msg(x.hk, {t: 'redeal', n: x.m.n}, x.now), 'rule is off');
+  for (const f of [0, 10, 11, 12, 13, 51]) { x = game(true); x.give([...WEAK.slice(1), f]); ok(!x.c.view(x.hk, x.now).my.canRedeal && !x.c.msg(x.hk, {t: 'redeal', n: x.m.n}, x.now), 'strong card ' + f) }
+  x = game(true);
+  for (let i = 0; i < 2; i++) {
+    x.give(WEAK); for (const id of x.m.seats) ok(('canRedeal' in x.c.view(id, x.now).my) === (id === x.hk), 'only the hakem is told');
+    const n = x.m.n, at = x.now + 9000; ok(x.c.msg(x.hk, {t: 'redeal', n}, at), 'accepted'); ok(x.g.redeals === i + 1 && x.m.seats[x.g.hakem] === x.hk && x.m.dl > at + 30000, 'same hakem, new time');
+    x.give(WEAK); ok(!x.c.msg(x.hk, {t: 'redeal', n}, at), 'double tap'); ok(!x.c.msg(x.hk, {t: 'hokm', s: 1, n}, at), 'old hokm choice');
+    for (const id of x.m.seats) ok(x.c.view(id, at).say.filter(q => q.k === 'redeal').length === i + 1, 'everyone gets the message');
+  }
+  ok(!x.c.view(x.hk, x.now).my.canRedeal && !x.c.msg(x.hk, {t: 'redeal', n: x.m.n}, x.now), 'third time'); ok(x.c.msg(x.hk, {t: 'hokm', s: 1, n: x.m.n}, x.now) && x.g.redeals === 0 && x.g.phase === 'play', 'reset after the choice'); ok(!x.c.msg(x.hk, {t: 'redeal', n: x.m.n}, x.now), 'not while playing');
+  x = game(true); x.give(WEAK); x.c.tick(x.m.at); ok(x.g.phase === 'play' && x.m.ev.late && x.g.trump != null, 'time is up: the computer chooses');
+  x = game(true); x.give(WEAK); x.c.online(x.hk, false, x.now); x.c.tick(x.m.at); const o = x.m.seats.find(q => q !== x.hk); ok(x.m.ask?.id === x.hk && x.c.msg(o, {t: 'sub', id: x.hk}, x.now + 9000), 'popup'); x.c.tick(x.m.at); ok(x.g.phase === 'play' && x.g.trump != null && x.g.redeals === 0, 'lost internet: the computer chooses');
+}
+/* the popup is open and the last connected person in the room leaves: the computer must continue after the time limit */
+for (let r = 0; r < 20; r++) {
+  let now = 1e12; const c = Core.make('TESTS'); for (let k = 0; k < 8; k++) c.join('key' + k, 'P' + k, now); c.msg(1, {t: 'set', kind: 'hokm'}, now); c.msg(1, {t: 'start'}, now);
+  const m = c.round.ms[0], id = m.seats[m.g.turn]; c.online(id, false, now); for (let i = 0; i < 50 && !m.ask; i++) { now = Math.max(now + 5, c.nextAt()); c.tick(now) }
+  if (!m.ask) bad.push('no popup'); for (const x of m.seats) if (x !== id) c.msg(x, {t: 'leave'}, now);
+  const n = m.n, end = now + 60000; while (m.n === n && now < end) { now = Math.max(now + 5, c.nextAt()); c.tick(now) } if (m.n === n) bad.push('room stopped after the last person left');
 }
 console.log(st, bad.length ? bad.slice(0, 8) : 'no errors'); process.exit(bad.length ? 1 : 0);

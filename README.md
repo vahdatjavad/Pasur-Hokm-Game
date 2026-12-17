@@ -141,6 +141,8 @@ Hokm is a game of tricks with a trump suit. In each trick (*dast*), everyone pla
 2. Everyone gets 5 cards. The hâkem looks at their own 5 cards and chooses the **hokm**, the strongest suit for this hand.
 3. The rest of the cards are dealt. Now everyone has 13.
 
+**House rule: redeal (پخش مجدد).** You can turn this on before the game. If the hâkem's 5 cards are all 10 or lower (no âs, shâh, bibi or sarbâz), the hâkem can ask for new cards for everyone. This is possible 2 times in a hand. After that, the hâkem must choose.
+
 <img src="docs/images/hokm-choose.png" width="230" alt="The hâkem chooses the hokm after seeing five cards"> <img src="docs/images/hokm-result.png" width="230" alt="The result: 7 tricks to 4">
 
 ### Playing a trick

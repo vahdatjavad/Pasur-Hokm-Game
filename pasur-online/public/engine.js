@@ -47,9 +47,13 @@ function stepBot(g){if(g.phase==='over')return;if(g.kind==='hokm'){if(g.phase===
 /* hokm */
 const st=c=>rk(c)===1?14:rk(c),ORD=[0,1,3,2];
 const hSort=a=>a.sort((x,y)=>ORD.indexOf(su(x))-ORD.indexOf(su(y))||st(y)-st(x));
-function hStart(g){const d=shuf([...Array(52).keys()]);if(g.no)g.hakem=g.next;g.no++;
+function hStart(g){if(g.no)g.hakem=g.next;g.no++;g.redeals=0;hDeal(g)}
+/* house rule: new cards for everyone, same hâkem, at most 2 times in a hand */
+const REDEALS=2,hWeak=g=>g.hands[g.hakem].every(c=>st(c)<=10),hCanRedeal=g=>g.kind==='hokm'&&g.phase==='hokm'&&(g.redeals||0)<REDEALS&&hWeak(g);
+function hRedeal(g){g.redeals=(g.redeals||0)+1;hDeal(g)}
+function hDeal(g){const d=shuf([...Array(52).keys()]);
  Object.assign(g,{deck:d,hands:[0,1,2,3].map(()=>hSort(d.splice(0,5))),trump:null,trick:[],tricks:[0,0],seen:[],voids:[[],[],[],[]],turn:g.hakem,phase:'hokm',res:null,lastT:null})}
-function hChoose(g,s){g.trump=s;g.hands=g.hands.map(h=>hSort([...h,...g.deck.splice(0,8)]));g.phase='play';g.turn=g.hakem}
+function hChoose(g,s){g.trump=s;g.redeals=0;g.hands=g.hands.map(h=>hSort([...h,...g.deck.splice(0,8)]));g.phase='play';g.turn=g.hakem}
 function hSuit(g){const h=g.hands[g.hakem];return[0,1,2,3].map(s=>[h.filter(c=>su(c)===s).reduce((v,c)=>v+2+Math.max(0,st(c)-9)*.55,0)+Math.random()*.05,s]).sort((a,b)=>b[0]-a[0])[0][1]}
 const hLegal=(g,s)=>{const h=g.hands[s],f=g.trick.length?h.filter(c=>su(c)===su(g.trick[0].c)):[];return f.length?f:h};
 const pw=(g,c,l)=>su(c)===g.trump?100+st(c):su(c)===l?st(c):0;
@@ -70,4 +74,4 @@ function hBest(g,s){const L=hLegal(g,s);if(L.length===1)return L[0];const T=g.tr
  if(last||su(L[0])!==l)return b.s===pal&&su(L[0])!==l&&st(b.c)>11?lo(L):cheap(win);
  const top=win.filter(boss);if(top.length)return cheap(top);
  return g.trick.length===2?win.reduce((x,c)=>st(c)>st(x)?c:x):lo(L)}
-export {C2, D10, FL, NL, ORD, RN, SN, apply, best, cname, deal, finish, hApply, hBest, hChoose, hLegal, hSort, hStart, hSuit, hWin, isSur, moves, newGame, pw, rk, shuf, st, startHand, stepBot, su, surOk, takes, val};
+export {C2, D10, FL, NL, ORD, RN, SN, apply, best, cname, deal, finish, hApply, hBest, hCanRedeal, hChoose, hLegal, hRedeal, hSort, hStart, hSuit, hWin, isSur, moves, newGame, pw, rk, shuf, st, startHand, stepBot, su, surOk, takes, val};

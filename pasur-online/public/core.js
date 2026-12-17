@@ -1,6 +1,6 @@
 /* One tournament: players, host, rooms, rounds, time limits, lost connections.
    No network code here. The server runs it online; the page runs it for "Play alone". */
-import {newGame, startHand, hStart, hChoose, hSuit, hApply, hBest, hLegal, hWin, apply, best, takes, isSur, stepBot, shuf} from './engine.js';
+import {newGame, startHand, hStart, hCanRedeal, hRedeal, hChoose, hSuit, hApply, hBest, hLegal, hWin, apply, best, takes, isSur, stepBot, shuf} from './engine.js';
 
 export const LENS = {pasur: [0, 62], hokm: [1, 3, 7]}, TURNS = [15, 20, 30, 45, 60], MAX = 16;
 const GRACE = 6000;        // a short break in the connection is not shown to the others
@@ -15,7 +15,7 @@ export const cleanName = s => String(s ?? '').replace(/[\p{C}\u2028\u2029]/gu, '
 export class Core {
   constructor(S) { this.S = S }
   static make(code, solo) {
-    return new Core({code, solo: !!solo, scr: 'lobby', ppl: [], next: 1, host: 0, owner: 0, moved: false, kind: 'pasur', len: {pasur: 0, hokm: 1}, turn: 30, cover: true, mode: 'rand', fast: false, rooms: [], T: null, resAt: 0, say: [], sayN: 0});
+    return new Core({code, solo: !!solo, scr: 'lobby', ppl: [], next: 1, host: 0, owner: 0, moved: false, kind: 'pasur', len: {pasur: 0, hokm: 1}, turn: 30, cover: true, redeal: false, mode: 'rand', fast: false, rooms: [], T: null, resAt: 0, say: [], sayN: 0});
   }
   /* ---- helpers ---- */
   P(id) { return this.S.ppl.find(p => p.id === id) }
@@ -115,6 +115,9 @@ export class Core {
     ev.n = ++m.n; if (late) ev.late = 1; m.ev = ev; m.ready = [];
     const w = animMs(ev) * this.sp(); this.plan(m, now, w); if (g.phase === 'over') this.check(now + w);
   }
+  /* house rule "redeal on a weak hand": only the server looks at the hâkem's cards. Computer players never ask. */
+  canRedeal(g) { return !!this.S.redeal && hCanRedeal(g) }
+  redeal(m, now) { const id = m.seats[m.g.hakem]; hRedeal(m.g); m.ev = null; m.n++; this.tell('redeal', id, m.seats); this.plan(m, now, 600) }
   nextHand(m, now) { m.g.kind === 'hokm' ? hStart(m.g) : startHand(m.g); m.ready = []; m.ev = null; m.n++; this.plan(m, now, 600) }
   ready(m, now) { const l = m.seats.filter(x => this.live(x)); if (l.length && l.every(x => m.ready.includes(x))) this.nextHand(m, now) }
   finish(m) { while (m.g.phase !== 'over') stepBot(m.g); m.n++; m.ev = null; m.do = m.ask = null; m.at = m.dl = 0 }
@@ -147,6 +150,7 @@ export class Core {
         if (LENS[S.kind].includes(m.len)) S.len[S.kind] = m.len;
         if (TURNS.includes(m.turn)) S.turn = m.turn;
         if (typeof m.cover === 'boolean') S.cover = m.cover;
+        if (typeof m.redeal === 'boolean') S.redeal = m.redeal;
         if (m.mode === 'hand') S.mode = 'hand'; if (m.mode === 'rand') { S.mode = 'rand'; this.mix() }
         return true;
       case 'swap': {
@@ -172,12 +176,16 @@ export class Core {
         if (k.length) { t = k.find(a => a.length === want.length && a.every(c => want.includes(c))); if (!t) return false }
         this.step(my, {c: m.c, t}, now); return true;
       }
-      case 'hokm': if (!g || g.phase !== 'hokm' || my.seats[g.turn] !== id || ![0, 1, 2, 3].includes(m.s)) return false; this.step(my, {s: m.s}, now); return true;
+      case 'hokm': if (!g || g.phase !== 'hokm' || my.seats[g.turn] !== id || ![0, 1, 2, 3].includes(m.s)) return false;
+        if (m.n != null && m.n !== my.n) return false; // chosen while looking at the cards before a redeal
+        this.step(my, {s: m.s}, now); return true;
+      case 'redeal': // m.n is the deal the player saw, so a double tap cannot redeal two times
+        if (!g || g.phase !== 'hokm' || my.seats[g.hakem] !== id || m.n !== my.n || !this.canRedeal(g)) return false; this.redeal(my, now); return true;
       case 'ready': if (!g || g.phase !== 'hand' || my.ready.includes(id)) return false; my.ready.push(id); this.ready(my, now); return true;
       case 'sub': { const a = my?.ask; if (!a || a.id !== m.id || a.id === id || !this.live(id) || this.isBot(a.id)) return false; this.sub(my, a.id, now); return true }
       case 'leave':
         if (lob) { this.drop(id); return true }
-        p.left = true; p.bot = true; p.on = false; p.lost = now; { const x = this.matchOf(id); if (x && x.g.phase !== 'over') { this.tell('left', id, x.seats); if (S.scr === 'game') { if (x.seats[x.g.turn] === id) this.plan(x, now); else if (x.g.phase === 'hand') this.ready(x, now); this.check(now) } } }
+        p.left = true; p.bot = true; p.on = false; p.lost = now; { const x = this.matchOf(id); if (x && x.g.phase !== 'over') { this.tell('left', id, x.seats); if (S.scr === 'game') { if (x.seats[x.g.turn] === id) this.plan(x, now); else if (x.g.phase === 'hand') this.ready(x, now); else if (x.do === 'ask' && !x.seats.some(y => this.live(y))) this.plan(x, now); /* nobody is left to answer the popup */ this.check(now) } } }
         if (host) this.moveHost(); return true;
       case 'fast': if (!S.solo) return false; S.fast = !!m.v; return true;
     }
@@ -210,9 +218,10 @@ export class Core {
     if (S.scr !== 'lobby') {
       let k = cur.ms.findIndex(m => m.seats.includes(id)); const mine = k >= 0; if (!mine) k = 0; const m = cur.ms[k], g = m.g, s = mine ? m.seats.indexOf(id) : -1;
       my = {k, mine, n: m.n, ev: m.ev, dl: left(m.dl), ask: mine ? m.ask : null, ready: m.ready.length, wait: m.seats.filter(x => this.live(x)).length, okd: m.ready.includes(id), next: g.phase === 'hand' ? left(m.at) : 0,
+        ...(s >= 0 && s === g.hakem && this.canRedeal(g) ? {canRedeal: true} : {}), // only the hâkem gets this
         g: {...this.pub(g), hands: g.hands.map((h, i) => i === s ? h : h.length), turn: g.turn, dealer: g.dealer, table: g.table, surs: g.surs, deal: g.deal, log: g.log, res: g.res, trick: g.trick, lastT: g.lastT}};
     }
-    return {you: id, on: !!this.P(id)?.on, code: S.code, solo: S.solo, scr: S.scr, host: S.host, kind: S.kind, len: S.len, turn: S.turn, cover: S.cover, mode: S.mode, fast: S.fast, rooms: S.rooms,
+    return {you: id, on: !!this.P(id)?.on, code: S.code, solo: S.solo, scr: S.scr, host: S.host, kind: S.kind, len: S.len, turn: S.turn, cover: S.cover, redeal: !!S.redeal, mode: S.mode, fast: S.fast, rooms: S.rooms,
       ppl: S.ppl.map(p => ({id: p.id, name: p.name, on: p.on || !p.told && now - p.lost < GRACE, bot: p.bot})),
       rounds: S.T ? S.T.rounds.map(r => ({bye: r.bye, ms: r.ms.map(lite)})) : null, my, resIn: S.scr === 'res' ? left(S.resAt) : 0,
       say: S.say.filter(x => !x.to || x.to.includes(id)).map(({n, k, id}) => ({n, k, id}))};

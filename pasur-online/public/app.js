@@ -39,7 +39,7 @@ keep();
 
 /* state: V is what the screen shows now */
 let V = null, scr = '', local = null, ltm, atm, tt, said = -1, ui = {};
-const fresh = () => ({sel: null, show: null, flash: null, past: 0, ask: 0, pick: null, sent: 0, leave: 0});
+const fresh = () => ({sel: null, show: null, flash: null, past: 0, ask: 0, pick: null, sent: 0, leave: 0, hold: 0});
 ui = fresh();
 const CODE = /^[A-HJKMNP-Z]{5}[1-9]$/, urlCode = () => { const c = location.pathname.slice(1).toUpperCase(); return CODE.test(c) ? c : '' };
 
@@ -113,7 +113,7 @@ function pump() {
 function news(v, step) {
   const old = V; V = v;
   for (const x of v.say) if (x.n > said) { said = x.n; const n = nm(x.id), you = x.id === v.you;
-    const t = {lost: you ? '' : `${n} lost connection`, back: you ? 'You are back in the game' : `${n} is back`, bot: you ? '' : `The computer plays for ${n}`, left: you ? '' : `${n} left. The computer plays for ${n}`, host: you ? 'You are the host now' : `${n} is the host now`}[x.k]; if (t) toast(t) }
+    const t = {lost: you ? '' : `${n} lost connection`, back: you ? 'You are back in the game' : `${n} is back`, bot: you ? '' : `The computer plays for ${n}`, left: you ? '' : `${n} left. The computer plays for ${n}`, host: you ? 'You are the host now' : `${n} is the host now`, redeal: `${you ? 'You' : 'The hâkem'} had no ${rn(1).toLowerCase()} or face cards. Dealing again…`}[x.k]; if (t) toast(t) }
   const e = v.my?.ev; if (step && e?.late && v.my.mine && v.rounds.at(-1).ms[v.my.k].seats[e.s] === v.you) toast(e.k === 'hokm' ? 'Time is up. The computer chose the hokm for you.' : 'Time is up. The computer played a card for you.');
   V = old;
 }
@@ -176,17 +176,18 @@ function lobby() {
   $('lenh').textContent = len < 2 ? (len ? 'Quick. The first team with 7 tricks wins.' : 'Quick. The best score after one hand wins.') : len === 3 ? 'A shorter game. A normal hand gives 1 point.' : 'The full game. It takes several hands.';
   $('tl').innerHTML = [15, 20, 30, 45, 60].map(t => `<button id="tl${t}" data-v="${t}" aria-pressed="${t === V.turn}">${t === 60 ? '1 min' : t + ' s'}</button>`).join('');
   $('kp').innerHTML = `<span class="cs">${card(35, 'plain')}${card(49, 'plain')}</span><span><b>Pasur</b><span lang="fa">پاسور</span></span>`; $('kh').innerHTML = `<span class="cs">${card(13, 'plain')}${card(12, 'plain')}</span><span><b>Hokm</b><span lang="fa">حکم</span></span>`;
-  seg('kind', v => v === V.kind); seg('names', v => v === PF.names); seg('mode', v => v === V.mode); seg('cv', v => +v === +V.cover);
+  seg('kind', v => v === V.kind); seg('names', v => v === PF.names); seg('mode', v => v === V.mode); seg('cv', v => +v === +V.cover); seg('rdl', v => +v === +V.redeal); $('secr').hidden = V.kind !== 'hokm';
+  $('rdlh').textContent = V.redeal ? 'If the first 5 cards of the hâkem are all 10 or lower, the hâkem can ask for new cards. At most 2 times in a hand.' : 'The hâkem always chooses the hokm from the first 5 cards.';
   $('cvh').textContent = V.cover ? 'If the time ends, the computer plays one card for that player.' : 'If the time ends, the game waits for that player.';
   if (ui.pick && !V.rooms[ui.pick[0]]) ui.pick = null;
   $('modeh').textContent = lock ? `${hn} chooses the teams.` : V.mode === 'rand' ? 'Tap "Mix randomly" again for new teams.' : ui.pick ? `Now tap the person to swap with ${nm(V.rooms[ui.pick[0]][ui.pick[1]])}.` : 'Tap two names to swap their seats. Partners sit opposite each other.';
   $('rooms').innerHTML = V.rooms.map((r, i) => `<div class="room"><div class="rugbox"><h3>Room ${i + 1}</h3>${r.map((p, j) => `<button class="seat${p < 0 ? ' bot' : p === V.you ? ' me' : ''}" id="st${i}-${j}" data-s="${i},${j}" style="grid-area:${'brtl'[j]}" aria-pressed="${!!ui.pick && ui.pick[0] === i && ui.pick[1] === j}"><span class="pill ${j % 2 ? 'b' : 'a'}">${esc(nm(p))}</span></button>`).join('')}</div><p>${esc(team([r[0], r[2]]))} <b>against</b> ${esc(team([r[1], r[3]]))}</p></div>`).join('');
   $('plan').textContent = (bots ? `The computer fills ${bots} empty ${bots === 1 ? 'seat' : 'seats'}. ` : '') + (k === 1 ? 'One room, one winning team.' : k === 2 ? 'The two winning teams meet in the final.' : `${k} rooms. Winning teams meet until one is left.`);
-  document.querySelectorAll('#kind button,#len button,#tl button,#cv button,#mode button,#rooms button').forEach(b => b.disabled = lock);
+  document.querySelectorAll('#kind button,#len button,#tl button,#cv button,#rdl button,#mode button,#rooms button').forEach(b => b.disabled = lock);
   $('start').disabled = lock; $('start').textContent = lock ? `Waiting for ${hn} to start` : 'Start playing'; rugs(); if (fid) $(fid)?.focus({preventScroll: true});
 }
 const pickV = (el, f) => $(el).onclick = e => { const b = e.target.closest('[data-v]'); if (b && !b.disabled) f(b.dataset.v) };
-pickV('kind', v => send({t: 'set', kind: v})); pickV('len', v => send({t: 'set', len: +v})); pickV('tl', v => send({t: 'set', turn: +v})); pickV('cv', v => send({t: 'set', cover: v === '1'}));
+pickV('kind', v => send({t: 'set', kind: v})); pickV('len', v => send({t: 'set', len: +v})); pickV('tl', v => send({t: 'set', turn: +v})); pickV('cv', v => send({t: 'set', cover: v === '1'})); pickV('rdl', v => send({t: 'set', redeal: v === '1'}));
 pickV('mode', v => { ui.pick = null; send({t: 'set', mode: v}) }); pickV('names', v => { PF.names = v; keep(); lobby() });
 $('rooms').onclick = e => { const b = e.target.closest('[data-s]'); if (!b || b.disabled) return; const s = b.dataset.s.split(',').map(Number), p = ui.pick; if (p) { ui.pick = null; if (p[0] === s[0] && p[1] === s[1]) lobby(); else send({t: 'swap', s: [p, s]}) } else { ui.pick = s; if (V.mode !== 'hand') send({t: 'set', mode: 'hand'}); else lobby() } };
 $('plist').onclick = e => { const id = +e.target.dataset?.rm; if (id) send({t: 'kick', id}) };
@@ -247,7 +248,7 @@ function draw() {
   if (ui.flash != null) a = `${g.hakem === me ? 'You chose' : who(g.hakem) + ' chose'} ${sn(ui.flash)}`;
   else if (sh && sh.win >= 0) a = `${sh.win === me ? 'You win' : who(sh.win) + ' wins'} the trick with ${cn([...g.trick, {s: sh.s, c: sh.c}].find(x => x.s === sh.win).c)}`;
   else if (sh) a = `${u ? 'You play' : who(sh.s) + ' played'} ${cn(sh.c)}${sh.t.length ? ` and ${u ? 'take' : 'took'} ${sh.t.length} ${sh.t.length === 1 ? 'card' : 'cards'}` : ''}`;
-  else if (g.phase === 'hokm' && my) a = '<span style="flex-basis:100%">You are the hâkem. Choose the hokm.</span>' + ORD.map(s => `<button class="su" id="su${s}" data-su="${s}">${sv(s)} ${sn(s)}</button>`).join('');
+  else if (g.phase === 'hokm' && my) a = '<span style="flex-basis:100%">You are the hâkem. Choose the hokm.</span>' + ORD.map(s => `<button class="su" id="su${s}" data-su="${s}">${sv(s)} ${sn(s)}</button>`).join('') + (V.my.canRedeal ? '<button id="redeal">Request redeal <span lang="fa">پخش مجدد</span></button>' : '');
   else if (on && !my && g.turn !== me && tp && !tp.on && !tp.bot) a = `Waiting for ${esc(tp.name)} to come back`;
   else if (g.phase === 'hokm' && g.turn !== me) a = `${who(g.hakem)} is the hâkem and is choosing the hokm`;
   else if (my && ui.sel && k) a = `<button data-k="0" id="op0">Play ${cn(ui.sel.c)}</button>`;
@@ -255,7 +256,7 @@ function draw() {
   else if (my) a = k ? (g.trick.length ? (legal.some(c => su(c) === su(g.trick[0].c)) ? `Your turn. You must play ${sn(su(g.trick[0].c))}.` : `Your turn. You have no ${sn(su(g.trick[0].c))}, so play any card.`) : 'Your turn. You start. Play any card.') : 'Your turn. A yellow dot means the card can take something.';
   else a = on && g.turn !== me ? `${who(g.turn)} is thinking` : '';
   if (me < 0 && on) a += host() && onlyBots() ? ' <button id="skip">Skip to the result</button>' : `<span style="flex-basis:100%;font-size:14px">${V.rounds.some(r => r.ms.some(q => q.seats.includes(V.you))) ? 'You are watching.' : 'You are watching. You can play in the next game.'}</span>`;
-  $('act').innerHTML = a;
+  $('act').innerHTML = a; $('act').className = $('redeal') ? 'tall' : '';
   const E = $('end'); E.hidden = on || !!sh || me < 0 && g.phase === 'over';
   if (!E.hidden) {
     const z = g.res, w = won(m), ro = (n, x) => `<tr><td>${n}</td><td>${x(f)}</td><td>${x(l)}</td></tr>`, over = g.phase === 'over';
@@ -265,7 +266,7 @@ function draw() {
   const q = V.my.ask, O = $('odlg'); // the popup about a player without internet
   if (q && me >= 0 && q.id !== V.you && ui.ask !== q.n && !P(q.id)?.bot) { const n = nm(q.id); for (const d of DL) if (d !== 'odlg' && $(d).open) $(d).close(); $('odt').textContent = `${n} lost connection`; $('odp').textContent = `It is ${n}'s turn. Do you want the computer to play for ${n}? ${n} can come back and take the seat again.`; $('oy').textContent = 'Yes, let the computer play'; $('on').textContent = `No, wait for ${n}`; O.dataset.n = q.n; O.dataset.id = q.id; if (!O.open) O.showModal() }
   else if (!q && !sh && O.open) O.close();
-  if (fid && /^(h\d|op|cont|su\d)/.test(fid)) $(fid)?.focus({preventScroll: true});
+  if (fid && /^(h\d|op|cont|su\d|redeal)/.test(fid)) $(fid)?.focus({preventScroll: true});
 }
 let nag = 0;
 function clock() {
@@ -280,7 +281,10 @@ function clock() {
 setInterval(clock, 250);
 const doPlay = o => { if (send({t: 'play', c: o.c, s: o.t}) === undefined && !local) return; if (!local) { ui.sent = 1; ui.sel = null; draw(); setTimeout(() => { if (ui.sent && V?.my) { ui.sent = 0; render() } }, 4000) } };
 $('hand').onclick = e => { const b = e.target.closest('[data-c]'); if (!b || b.disabled) return; const g = V.my.g, c = +b.dataset.c, t = HK(g) ? [] : takes(g.table, c), opts = t.length ? t.map(t => ({c, t})) : [{c, t: []}]; if (ui.sel?.c === c) { if (opts.length === 1) doPlay(opts[0]); else { ui.sel = null; draw() } return } ui.sel = {c, opts, k: 0}; draw() };
-$('act').onclick = e => { if (e.target.id === 'skip') return send({t: 'skip'}); const q = e.target.closest('[data-su]'); if (q) { send({t: 'hokm', s: +q.dataset.su}); return } const b = e.target.closest('[data-k]'); if (b && ui.sel) doPlay(ui.sel.opts[+b.dataset.k]) };
+$('act').onclick = e => {
+  if (Date.now() < ui.hold) return; // the suits move when the redeal button goes away: a double tap must not choose one
+  if (e.target.id === 'skip') return send({t: 'skip'}); if (e.target.closest('#redeal')) { ui.hold = Date.now() + 700; return send({t: 'redeal', n: V.my.n}) }
+  const q = e.target.closest('[data-su]'); if (q) { send({t: 'hokm', s: +q.dataset.su, n: V.my.n}); return } const b = e.target.closest('[data-k]'); if (b && ui.sel) doPlay(ui.sel.opts[+b.dataset.k]) };
 const peek = e => { const b = e.target.closest?.('[data-k]'); if (b && ui.sel && !HK(V.my.g) && ui.sel.k !== +b.dataset.k) { ui.sel.k = +b.dataset.k; const t = ui.sel.opts[ui.sel.k].t;[...$('tab').querySelectorAll('.card')].forEach((x, i) => x.classList.toggle('tk', t.includes(V.my.g.table[i]))) } };
 $('act').addEventListener('pointerover', peek); $('act').addEventListener('focusin', peek);
 $('end').onclick = e => { if (e.target.id !== 'cont') return; if (V.my.g.phase === 'over') { ui.past = V.rounds.length; render() } else send({t: 'ready'}) };
