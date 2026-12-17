@@ -1,13 +1,15 @@
 /* Plays many tournaments with people who are slow, leave, lose internet and come back. Run: npm test */
 import {Core} from '../public/core.js';
-import {takes, hLegal} from '../public/engine.js';
+import {takes, hLegal, newGame, apply, best, startHand, isSur} from '../public/engine.js';
 const weak = h => h.every(c => c % 13 > 0 && c % 13 < 10); // 2 to 10 only: no ace, jack, queen, king
-const R = n => Math.random() * n | 0, bad = [], st = {tours: 0, ask: 0, sub: 0, late: 0, steps: 0, hostMoves: 0, backs: 0, paused: 0, redeals: 0}, T = +process.argv[2] || 400;
+const R = n => Math.random() * n | 0, bad = [], st = {tours: 0, ask: 0, sub: 0, late: 0, steps: 0, hostMoves: 0, backs: 0, paused: 0, redeals: 0, duels: 0}, T = +process.argv[2] || 400;
 for (let i = 0; i < T; i++) {
   let now = 1e12; const c = Core.make('TESTS'), S = c.S, n = 1 + R(13);
   for (let k = 0; k < n; k++) c.join('key' + k, k % 3 ? 'P' + k : 'Same', now);
   if (new Set(S.ppl.map(p => p.name)).size !== n) bad.push('names');
-  c.msg(S.host, {t: 'set', kind: R(2) ? 'hokm' : 'pasur'}, now); c.msg(S.host, {t: 'set', len: S.kind === 'hokm' ? [1, 3][R(2)] : [0, 62][R(4) ? 0 : 1], turn: 15, cover: !!R(2), redeal: !!R(2)}, now);
+  c.msg(S.host, {t: 'set', kind: R(2) ? 'hokm' : 'pasur'}, now); c.msg(S.host, {t: 'set', len: S.kind === 'hokm' ? [1, 3][R(2)] : [0, 62][R(4) ? 0 : 1], turn: 15, cover: !!R(2), redeal: !!R(2), two: !!R(2)}, now);
+  const z = S.kind === 'pasur' && S.two ? 2 : 4; if (z === 2) st.duels++;
+  if (S.rooms.some(r => r.length !== z) || S.rooms.length !== Math.ceil(n / z) || z === 2 && S.rooms.flat().filter(x => x < 0).length !== n % 2) bad.push('table size');
   if (R(2)) { c.msg(S.host, {t: 'set', mode: 'hand'}, now); for (let k = 0; k < 5; k++) c.msg(S.host, {t: 'swap', s: [[R(S.rooms.length), R(4)], [R(S.rooms.length), R(4)]]}, now) }
   if (S.rooms.flat().filter(x => x > 0).sort((a, b) => a - b).join() !== S.ppl.map(p => p.id).join()) bad.push('seats');
   if (n > 1 && c.msg(S.ppl.find(p => p.id !== S.host).id, {t: 'start'}, now)) bad.push('non-host started');
@@ -47,7 +49,24 @@ for (let i = 0; i < T; i++) {
     if (S.scr === 'res' && R(2)) c.msg(S.host, {t: 'next'}, now);
     S.say.length > 10 && bad.push('say');
   }
-  if (S.scr === 'end') { st.tours++; const f = c.round.ms; if (f.length !== 1) bad.push('final'); if (c.anyone() && c.live(S.host)) { c.msg(S.host, {t: 'again'}, now); if (S.scr !== 'lobby') bad.push('again'); if (S.rooms.flat().filter(x => x > 0).length !== S.ppl.length) bad.push('reseat') } }
+  if (S.scr === 'end') { st.tours++; const f = c.round.ms; if (f.length !== 1) bad.push('final'); if (S.T.rounds.some(r => r.ms.some(m => m.seats.length !== z || m.g.hands.length !== z || new Set(m.seats).size !== z))) bad.push('seats in a round'); if (c.anyone() && c.live(S.host)) { c.msg(S.host, {t: 'again'}, now); if (S.scr !== 'lobby') bad.push('again'); if (S.rooms.flat().filter(x => x > 0).length !== S.ppl.length) bad.push('reseat') } }
+}
+/* Pasur for 2 players: 6 deals of 4 cards, turns go 0-1-0-1, no Sur in the sixth deal, 20 points and the Surs */
+for (let r = 0; r < 600; r++) {
+  const two = r % 3 > 0, n = two ? 2 : 4, last = two ? 6 : 3, g = newGame(r % 2 ? 62 : 0, 'pasur', n), ok = (x, t) => x || bad.push(n + ' players: ' + t); if (r % 9 === 0) delete g.n; let h = 0;   // games saved before this change have no n
+  while (g.phase !== 'over' && h++ < 60) {
+    if (g.phase === 'hand') startHand(g); ok(g.hands.length === n && g.hands.every(x => x.length === 4) && g.table.length === 4 && g.deck.length === 48 - 4 * n, 'deal'); const was = [...g.score]; let k = 0;
+    while (g.phase === 'play') { const q = g.turn, d = g.deal, m = best(g, q), clear = m.t.length && m.t.length === g.table.length && m.c % 13 !== 10; ok(isSur(g, q, m.c, m.t) === !!(clear && d < last && !(g.target && g.score[q % 2] >= 50)), 'Sur in deal ' + d); apply(g, m); k++; if (g.phase === 'play') ok(g.turn === (q + 1) % n, 'turn') }
+    ok(k === 48 && g.deal === last, 'all cards'); ok(g.piles[0].length + g.piles[1].length === 52, 'piles'); ok(g.res.pts[0] + g.res.pts[1] === 20 + 5 * (g.res.surs[0] + g.res.surs[1]), 'points'); ok(!(g.res.surs[0] && g.res.surs[1]), 'Surs cancel'); ok(g.score.every((x, i) => x === was[i] + g.res.pts[i]), 'score');
+  }
+}
+/* the host changes between tables of 2 and 4, people join and leave, and Hokm always has tables of 4 */
+{
+  const now = 1e12, c = Core.make('TESTS'), S = c.S, shape = () => S.rooms.map(r => r.filter(x => x > 0).length + '/' + r.length).sort().join(' '), is = (x, t) => shape() === x || bad.push(`${t}: ${shape()}`);
+  c.join('a', 'A', now); is('1/4', 'start'); c.msg(1, {t: 'set', two: true}, now); is('1/2', 'alone'); c.join('b', 'B', now); is('2/2', 'two people, no computer'); if (c.msg(2, {t: 'set', two: false}, now)) bad.push('not the host');
+  c.msg(1, {t: 'set', kind: 'hokm'}, now); is('2/4', 'hokm'); c.msg(1, {t: 'set', kind: 'pasur'}, now); is('2/2', 'pasur again'); c.join('c', 'C', now); is('1/2 2/2', 'three people'); c.msg(1, {t: 'set', mode: 'hand'}, now); c.join('d', 'D', now); is('2/2 2/2', 'by hand'); if (c.msg(1, {t: 'swap', s: [[0, 2], [1, 0]]}, now)) bad.push('no third seat');
+  c.msg(4, {t: 'leave'}, now); c.msg(3, {t: 'leave'}, now); is('2/2', 'two left'); c.msg(1, {t: 'start'}, now); const m = c.round.ms[0]; if (c.round.ms.length !== 1 || m.g.hands.length !== 2 || m.do === 'bot') bad.push('start with two people'); if (c.view(1, now).my.g.hands.filter(Array.isArray).length !== 1) bad.push('two players: hand leak');
+  const solo = Core.make('', true); solo.join('k', 'A', now); solo.mix(); solo.msg(1, {t: 'set', two: true}, now); if (solo.S.rooms.join() !== '1,-1') bad.push('play alone with two');
 }
 /* house rule "redeal on a weak hand", step by step */
 {

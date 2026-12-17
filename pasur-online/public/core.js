@@ -15,7 +15,7 @@ export const cleanName = s => String(s ?? '').replace(/[\p{C}\u2028\u2029]/gu, '
 export class Core {
   constructor(S) { this.S = S }
   static make(code, solo) {
-    return new Core({code, solo: !!solo, scr: 'lobby', ppl: [], next: 1, host: 0, owner: 0, moved: false, kind: 'pasur', len: {pasur: 0, hokm: 1}, turn: 30, cover: true, redeal: false, mode: 'rand', fast: false, rooms: [], T: null, resAt: 0, say: [], sayN: 0});
+    return new Core({code, solo: !!solo, scr: 'lobby', ppl: [], next: 1, host: 0, owner: 0, moved: false, kind: 'pasur', len: {pasur: 0, hokm: 1}, turn: 30, cover: true, redeal: false, two: false, mode: 'rand', fast: false, rooms: [], T: null, resAt: 0, say: [], sayN: 0});
   }
   /* ---- helpers ---- */
   P(id) { return this.S.ppl.find(p => p.id === id) }
@@ -25,6 +25,7 @@ export class Core {
   get round() { const r = this.S.T?.rounds; return r ? r[r.length - 1] : null }
   matchOf(id) { return this.S.scr === 'lobby' ? null : this.round?.ms.find(m => m.seats.includes(id)) || null }
   tell(k, id, to) { this.S.say = [...this.S.say, {n: ++this.S.sayN, k, id, to: to || null}].slice(-10) }
+  get size() { return this.S.two && this.S.kind === 'pasur' ? 2 : 4 } // players at one table
   sp() { return this.S.fast ? .45 : 1 }
 
   /* ---- players ---- */
@@ -61,14 +62,14 @@ export class Core {
   /* ---- seats in the lobby ---- */
   renum() { let k = 0; this.S.rooms = this.S.rooms.map(r => r.map(x => x < 0 ? -(++k) : x)) }
   mix() {
-    const S = this.S, p = shuf(S.ppl.map(x => x.id)), n = Math.max(1, Math.ceil(p.length / 4));
-    if (S.solo) { S.rooms = [[p[0], -1, -2, -3]]; return }
+    const S = this.S, z = this.size, p = shuf(S.ppl.map(x => x.id)), n = Math.max(1, Math.ceil(p.length / z));
+    if (S.solo) { S.rooms = [[p[0], -1, -2, -3].slice(0, z)]; return }
     S.rooms = Array.from({length: n}, () => []); p.forEach((x, i) => S.rooms[i % n].push(x));
-    S.rooms = S.rooms.map(r => { while (r.length < 4) r.push(-1); return shuf(r) }); this.renum();
+    S.rooms = S.rooms.map(r => { while (r.length < z) r.push(-1); return shuf(r) }); this.renum();
   }
   place(id) {
     const S = this.S; if (S.mode === 'rand' || !S.rooms.length) return this.mix();
-    const r = S.rooms.find(r => r.some(x => x < 0)); if (r) r[r.findIndex(x => x < 0)] = id; else S.rooms.push([id, -1, -1, -1]); this.renum();
+    const r = S.rooms.find(r => r.some(x => x < 0)); if (r) r[r.findIndex(x => x < 0)] = id; else S.rooms.push([id, -1, -1, -1].slice(0, this.size)); this.renum();
   }
   drop(id) {
     const S = this.S; S.ppl = S.ppl.filter(p => p.id !== id);
@@ -76,7 +77,7 @@ export class Core {
     if (S.host === id) S.host = (S.ppl.find(p => p.on) || S.ppl[0])?.id || 0;
     if (S.mode === 'rand') return this.mix();
     S.rooms = S.rooms.map(r => r.map(x => x === id ? -1 : x));
-    while (S.rooms.length > Math.max(1, Math.ceil(S.ppl.length / 4))) {
+    while (S.rooms.length > Math.max(1, Math.ceil(S.ppl.length / this.size))) {
       S.rooms.sort((a, b) => b.filter(x => x > 0).length - a.filter(x => x > 0).length);
       for (const x of S.rooms.pop()) if (x > 0) { const r = S.rooms.find(r => r.some(y => y < 0)); r[r.findIndex(y => y < 0)] = x }
     }
@@ -84,7 +85,7 @@ export class Core {
   }
 
   /* ---- matches ---- */
-  mk(seats, now) { const S = this.S, m = {seats, g: newGame(S.len[S.kind], S.kind), n: 1, ev: null, do: null, at: 0, dl: 0, ask: null, askN: 0, ready: []}; this.plan(m, now, 600); return m }
+  mk(seats, now) { const S = this.S, m = {seats, g: newGame(S.len[S.kind], S.kind, seats.length), n: 1, ev: null, do: null, at: 0, dl: 0, ask: null, askN: 0, ready: []}; this.plan(m, now, 600); return m }
   /* decide what happens next in a match, and when */
   plan(m, now, wait = 0) {
     const S = this.S, g = m.g; m.do = null; m.at = m.dl = 0; m.ask = null;
@@ -123,7 +124,7 @@ export class Core {
   finish(m) { while (m.g.phase !== 'over') stepBot(m.g); m.n++; m.ev = null; m.do = m.ask = null; m.at = m.dl = 0 }
 
   /* ---- rounds ---- */
-  won(m) { const g = m.g, w = g.score[0] > g.score[1] ? 0 : 1; return {t: [m.seats[w], m.seats[w + 2]], p: g.score[w] + (g.kind === 'hokm' ? (g.tricks[w] - g.tricks[1 - w]) / 100 : 0)} }
+  won(m) { const g = m.g, w = g.score[0] > g.score[1] ? 0 : 1; return {t: m.seats.filter((_, i) => i % 2 === w), p: g.score[w] + (g.kind === 'hokm' ? (g.tricks[w] - g.tricks[1 - w]) / 100 : 0)} }
   check(now) {
     const S = this.S, r = this.round, hum = m => m.seats.some(x => !this.isBot(x));
     // when all rooms with people are finished, nobody waits for a room of computers
@@ -134,7 +135,7 @@ export class Core {
   nextRound(now) {
     const S = this.S, r = this.round, w = r.ms.map(m => this.won(m)).sort((a, b) => b.p - a.p).map(x => x.t); if (r.bye) w.push(r.bye);
     const bye = w.length % 2 ? w.shift() : null, ms = [];
-    while (w.length) { const a = w.shift(), b = w.pop(); ms.push(this.mk([a[0], b[0], a[1], b[1]], now)) }
+    while (w.length) { const a = w.shift(), b = w.pop(); ms.push(this.mk(a.flatMap((x, i) => [x, b[i]]), now)) }
     S.T.rounds.push({ms, bye}); S.scr = 'game'; S.resAt = 0;
   }
   lobby() { const S = this.S; S.scr = 'lobby'; S.T = null; S.resAt = 0; for (const p of S.ppl.filter(p => p.left)) this.drop(p.id); for (const p of S.ppl) p.bot = p.told = false; if (S.mode === 'rand' || S.rooms.flat().filter(x => x > 0).length !== S.ppl.length) this.mix() }
@@ -144,17 +145,20 @@ export class Core {
     const S = this.S, p = this.P(id); if (!p || !m || typeof m !== 'object') return false;
     const host = S.host === id, lob = S.scr === 'lobby', my = S.scr === 'game' ? this.matchOf(id) : null, g = my?.g;
     switch (m.t) {
-      case 'set':
-        if (!host || !lob) return false;
+      case 'set': {
+        if (!host || !lob) return false; const z = this.size;
         if (m.kind === 'pasur' || m.kind === 'hokm') S.kind = m.kind;
+        if (typeof m.two === 'boolean') S.two = m.two;
+        if (this.size !== z) this.mix();   // tables of 2 and tables of 4 need new seats
         if (LENS[S.kind].includes(m.len)) S.len[S.kind] = m.len;
         if (TURNS.includes(m.turn)) S.turn = m.turn;
         if (typeof m.cover === 'boolean') S.cover = m.cover;
         if (typeof m.redeal === 'boolean') S.redeal = m.redeal;
         if (m.mode === 'hand') S.mode = 'hand'; if (m.mode === 'rand') { S.mode = 'rand'; this.mix() }
         return true;
+      }
       case 'swap': {
-        if (!host || !lob) return false; const [a, b] = Array.isArray(m.s) ? m.s : [], ok = q => Array.isArray(q) && S.rooms[q[0]] && Number.isInteger(q[1]) && q[1] >= 0 && q[1] < 4;
+        if (!host || !lob) return false; const [a, b] = Array.isArray(m.s) ? m.s : [], ok = q => Array.isArray(q) && S.rooms[q[0]] && Number.isInteger(q[1]) && q[1] >= 0 && q[1] < this.size;
         if (!ok(a) || !ok(b)) return false; S.mode = 'hand';
         [S.rooms[a[0]][a[1]], S.rooms[b[0]][b[1]]] = [S.rooms[b[0]][b[1]], S.rooms[a[0]][a[1]]]; this.renum(); return true;
       }
@@ -221,7 +225,7 @@ export class Core {
         ...(s >= 0 && s === g.hakem && this.canRedeal(g) ? {canRedeal: true} : {}), // only the hâkem gets this
         g: {...this.pub(g), hands: g.hands.map((h, i) => i === s ? h : h.length), turn: g.turn, dealer: g.dealer, table: g.table, surs: g.surs, deal: g.deal, log: g.log, res: g.res, trick: g.trick, lastT: g.lastT}};
     }
-    return {you: id, on: !!this.P(id)?.on, code: S.code, solo: S.solo, scr: S.scr, host: S.host, kind: S.kind, len: S.len, turn: S.turn, cover: S.cover, redeal: !!S.redeal, mode: S.mode, fast: S.fast, rooms: S.rooms,
+    return {you: id, on: !!this.P(id)?.on, code: S.code, solo: S.solo, scr: S.scr, host: S.host, kind: S.kind, len: S.len, turn: S.turn, cover: S.cover, redeal: !!S.redeal, two: !!S.two, mode: S.mode, fast: S.fast, rooms: S.rooms,
       ppl: S.ppl.map(p => ({id: p.id, name: p.name, on: p.on || !p.told && now - p.lost < GRACE, bot: p.bot})),
       rounds: S.T ? S.T.rounds.map(r => ({bye: r.bye, ms: r.ms.map(lite)})) : null, my, resIn: S.scr === 'res' ? left(S.resAt) : 0,
       say: S.say.filter(x => !x.to || x.to.includes(id)).map(({n, k, id}) => ({n, k, id}))};

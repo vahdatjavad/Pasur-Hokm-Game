@@ -1,5 +1,5 @@
 /* The page: draws what the server sends, and sends back what the player does. */
-import {rk, su, C2, D10, SN, RN, NL, FL, ORD, takes, isSur, hLegal} from '/engine.js';
+import {rk, su, C2, D10, SN, RN, NL, FL, ORD, takes, isSur, deals, hLegal} from '/engine.js';
 import {Core, animMs} from '/core.js';
 
 const $ = i => document.getElementById(i), esc = s => String(s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
@@ -52,6 +52,7 @@ const sv = s => `<svg class="${s === 1 || s === 2 ? 'r' : ''}" aria-hidden="true
 const mini = c => `${RN[rk(c)]}${sv(su(c))}`;
 const P = id => V?.ppl.find(p => p.id === id), nm = id => id < 0 ? 'Computer ' + -id : P(id)?.name || 'A player';
 const team = a => [...a].sort((x, y) => (y === V.you) - (x === V.you)).map(nm).join(' + ');
+const side = (seats, t) => seats.filter((_, i) => i % 2 === t), duel = m => m.seats.length === 2; // one team, or one player when 2 people play
 const cap = s => s[0].toUpperCase() + s.slice(1);
 const host = () => V.host === V.you;
 
@@ -165,9 +166,9 @@ const LEN = {pasur: [[0, 'One hand'], [62, 'First to 62']], hokm: [[1, 'One hand
 const seg = (el, f) => $(el).querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', f(b.dataset.v)));
 const link = () => `${location.origin}/${V.code}`;
 function lobby() {
-  const fid = document.activeElement?.id; view('lobby'); const lock = !host(), hn = nm(V.host), len = V.len[V.kind], n = V.ppl.length, k = V.rooms.length, bots = k * 4 - n;
+  const fid = document.activeElement?.id; view('lobby'); const lock = !host(), hn = nm(V.host), len = V.len[V.kind], n = V.ppl.length, k = V.rooms.length, two = V.rooms[0]?.length === 2, bots = V.rooms.flat().length - n;
   $('secs').hidden = $('secp').hidden = $('secm').hidden = V.solo; $('bk').textContent = V.solo ? 'Back' : 'Leave';
-  $('demo').textContent = V.solo ? 'You play with one computer partner against two computer players.' : lock ? `Welcome. ${hn} is the host and starts the game.` : 'You are the host. Invite your friends, choose the teams and start the game.';
+  $('demo').textContent = V.solo ? two ? 'You play alone against one computer player.' : 'You play with one computer partner against two computer players.' : lock ? `Welcome. ${hn} is the host and starts the game.` : `You are the host. Invite your friends, choose ${two ? 'who plays against whom' : 'the teams'} and start the game.`;
   $('lk').textContent = link().replace(/^https?:\/\//, ''); $('cod').textContent = V.code; $('shr').hidden = !navigator.share;
   $('pcount').textContent = n + (n === 1 ? ' player' : ' players');
   $('plist').innerHTML = V.ppl.map(p => `<li class="${p.id === V.you ? 'me' : ''}${p.on ? '' : ' off'}"><span${p.id === V.you ? ' style="padding:0 12px"' : ''}>${esc(p.name)}</span>${V.host === p.id ? '<i class="hm" style="font-style:normal">Host</i>' : ''}${p.id !== V.you && !lock ? `<button data-rm="${p.id}" aria-label="Remove ${esc(p.name)}">×</button>` : p.id === V.you ? '' : '<span style="width:12px"></span>'}</li>`).join('');
@@ -176,18 +177,19 @@ function lobby() {
   $('lenh').textContent = len < 2 ? (len ? 'Quick. The first team with 7 tricks wins.' : 'Quick. The best score after one hand wins.') : len === 3 ? 'A shorter game. A normal hand gives 1 point.' : 'The full game. It takes several hands.';
   $('tl').innerHTML = [15, 20, 30, 45, 60].map(t => `<button id="tl${t}" data-v="${t}" aria-pressed="${t === V.turn}">${t === 60 ? '1 min' : t + ' s'}</button>`).join('');
   $('kp').innerHTML = `<span class="cs">${card(35, 'plain')}${card(49, 'plain')}</span><span><b>Pasur</b><span lang="fa">پاسور</span></span>`; $('kh').innerHTML = `<span class="cs">${card(13, 'plain')}${card(12, 'plain')}</span><span><b>Hokm</b><span lang="fa">حکم</span></span>`;
-  seg('kind', v => v === V.kind); seg('names', v => v === PF.names); seg('mode', v => v === V.mode); seg('cv', v => +v === +V.cover); seg('rdl', v => +v === +V.redeal); $('secr').hidden = V.kind !== 'hokm';
+  seg('kind', v => v === V.kind); seg('names', v => v === PF.names); seg('mode', v => v === V.mode); seg('cv', v => +v === +V.cover); seg('rdl', v => +v === +V.redeal); seg('npl', v => (v === '2') === V.two); $('secn').hidden = V.kind !== 'pasur'; $('secmh').textContent = two ? 'Who plays against whom' : 'Teams';
+  $('nplh').textContent = two ? 'One against one, no teams. Each player gets 4 cards, six times.' : 'Two teams of two. Each player gets 4 cards, three times.'; $('secr').hidden = V.kind !== 'hokm';
   $('rdlh').textContent = V.redeal ? 'If the first 5 cards of the hâkem are all 10 or lower, the hâkem can ask for new cards. At most 2 times in a hand.' : 'The hâkem always chooses the hokm from the first 5 cards.';
   $('cvh').textContent = V.cover ? 'If the time ends, the computer plays one card for that player.' : 'If the time ends, the game waits for that player.';
   if (ui.pick && !V.rooms[ui.pick[0]]) ui.pick = null;
-  $('modeh').textContent = lock ? `${hn} chooses the teams.` : V.mode === 'rand' ? 'Tap "Mix randomly" again for new teams.' : ui.pick ? `Now tap the person to swap with ${nm(V.rooms[ui.pick[0]][ui.pick[1]])}.` : 'Tap two names to swap their seats. Partners sit opposite each other.';
-  $('rooms').innerHTML = V.rooms.map((r, i) => `<div class="room"><div class="rugbox"><h3>Room ${i + 1}</h3>${r.map((p, j) => `<button class="seat${p < 0 ? ' bot' : p === V.you ? ' me' : ''}" id="st${i}-${j}" data-s="${i},${j}" style="grid-area:${'brtl'[j]}" aria-pressed="${!!ui.pick && ui.pick[0] === i && ui.pick[1] === j}"><span class="pill ${j % 2 ? 'b' : 'a'}">${esc(nm(p))}</span></button>`).join('')}</div><p>${esc(team([r[0], r[2]]))} <b>against</b> ${esc(team([r[1], r[3]]))}</p></div>`).join('');
-  $('plan').textContent = (bots ? `The computer fills ${bots} empty ${bots === 1 ? 'seat' : 'seats'}. ` : '') + (k === 1 ? 'One room, one winning team.' : k === 2 ? 'The two winning teams meet in the final.' : `${k} rooms. Winning teams meet until one is left.`);
-  document.querySelectorAll('#kind button,#len button,#tl button,#cv button,#rdl button,#mode button,#rooms button').forEach(b => b.disabled = lock);
+  $('modeh').textContent = lock ? `${hn} chooses ${two ? 'who plays against whom' : 'the teams'}.` : V.mode === 'rand' ? `Tap "Mix randomly" again for new ${two ? 'pairs' : 'teams'}.` : ui.pick ? `Now tap the person to swap with ${nm(V.rooms[ui.pick[0]][ui.pick[1]])}.` : 'Tap two names to swap their seats.' + (two ? '' : ' Partners sit opposite each other.');
+  $('rooms').innerHTML = V.rooms.map((r, i) => `<div class="room"><div class="rugbox"><h3>Room ${i + 1}</h3>${r.map((p, j) => `<button class="seat${p < 0 ? ' bot' : p === V.you ? ' me' : ''}" id="st${i}-${j}" data-s="${i},${j}" style="grid-area:${(two ? 'bt' : 'brtl')[j]}" aria-pressed="${!!ui.pick && ui.pick[0] === i && ui.pick[1] === j}"><span class="pill ${j % 2 ? 'b' : 'a'}">${esc(nm(p))}</span></button>`).join('')}</div><p>${esc(team(side(r, 0)))} <b>against</b> ${esc(team(side(r, 1)))}</p></div>`).join('');
+  $('plan').textContent = (bots ? `The computer fills ${bots} empty ${bots === 1 ? 'seat' : 'seats'}. ` : '') + (two ? k === 1 ? 'One room, one winner.' : k === 2 ? 'The two winners meet in the final.' : `${k} rooms. The winners meet until one is left.` : k === 1 ? 'One room, one winning team.' : k === 2 ? 'The two winning teams meet in the final.' : `${k} rooms. Winning teams meet until one is left.`);
+  document.querySelectorAll('#kind button,#npl button,#len button,#tl button,#cv button,#rdl button,#mode button,#rooms button').forEach(b => b.disabled = lock);
   $('start').disabled = lock; $('start').textContent = lock ? `Waiting for ${hn} to start` : 'Start playing'; rugs(); if (fid) $(fid)?.focus({preventScroll: true});
 }
 const pickV = (el, f) => $(el).onclick = e => { const b = e.target.closest('[data-v]'); if (b && !b.disabled) f(b.dataset.v) };
-pickV('kind', v => send({t: 'set', kind: v})); pickV('len', v => send({t: 'set', len: +v})); pickV('tl', v => send({t: 'set', turn: +v})); pickV('cv', v => send({t: 'set', cover: v === '1'})); pickV('rdl', v => send({t: 'set', redeal: v === '1'}));
+pickV('kind', v => { ui.pick = null; send({t: 'set', kind: v}) }); pickV('npl', v => { ui.pick = null; send({t: 'set', two: v === '2'}) }); pickV('len', v => send({t: 'set', len: +v})); pickV('tl', v => send({t: 'set', turn: +v})); pickV('cv', v => send({t: 'set', cover: v === '1'})); pickV('rdl', v => send({t: 'set', redeal: v === '1'}));
 pickV('mode', v => { ui.pick = null; send({t: 'set', mode: v}) }); pickV('names', v => { PF.names = v; keep(); lobby() });
 $('rooms').onclick = e => { const b = e.target.closest('[data-s]'); if (!b || b.disabled) return; const s = b.dataset.s.split(',').map(Number), p = ui.pick; if (p) { ui.pick = null; if (p[0] === s[0] && p[1] === s[1]) lobby(); else send({t: 'swap', s: [p, s]}) } else { ui.pick = s; if (V.mode !== 'hand') send({t: 'set', mode: 'hand'}); else lobby() } };
 $('plist').onclick = e => { const id = +e.target.dataset?.rm; if (id) send({t: 'kick', id}) };
@@ -202,31 +204,32 @@ $('gdb').onclick = e => { const v = +e.target.dataset.h; if (v) { send({t: 'host
 
 /* ---------- other rooms ---------- */
 const PT = g => g.kind === 'hokm' && g.target < 2, live = g => g.kind === 'hokm' ? g.tricks : g.piles.map(p => p.length), nums = g => PT(g) ? g.tricks : g.phase === 'over' || g.target ? g.score : live(g);
-const won = m => { const w = m.g.score[0] > m.g.score[1] ? 0 : 1; return {t: [m.seats[w], m.seats[w + 2]], w} };
+const won = m => { const w = m.g.score[0] > m.g.score[1] ? 0 : 1; return {t: side(m.seats, w), w} };
 const cur = () => ({seats: V.rounds.at(-1).ms[V.my.k].seats, g: V.my.g}), lastR = () => V.rounds.length - 1;
-const rname = (i, k) => { const r = V.rounds[i]; return r.ms.length === 1 && !r.bye && i > 0 ? 'Final' : i === 0 ? 'Room ' + (k + 1) : 'Semi-final' + (r.ms.length > 1 ? ' ' + (k + 1) : '') };
+const stage = r => { const n = r.ms.length * 2 + (r.bye ? 1 : 0); return n === 2 ? 'Final' : n < 5 ? 'Semi-final' : 'Quarter-final' };
+const rname = (i, k) => { const r = V.rounds[i]; return i === 0 ? 'Room ' + (k + 1) : stage(r) + (r.ms.length > 1 ? ' ' + (k + 1) : '') };
 const stat = g => { const k = g.kind === 'hokm', u = k ? 'Tricks' : 'Cards taken'; if (g.phase === 'over') return PT(g) ? 'Final number of tricks.' : 'Final points.'; const t = g.phase === 'hokm' ? 'The hâkem is choosing the hokm.' : k && g.trump != null ? `The hokm is ${sn(g.trump)}.` : ''; return g.target > 1 ? `Hand ${g.no}. ${u} now: ${live(g).join(' : ')}. ${t}` : `${u} so far. ${t}` };
-const board = () => V.rounds.at(-1).ms.map((m, i) => { const o = m.g.phase === 'over', w = o ? won(m).w : -1; return `<div class="mt"><h3>${rname(lastR(), i)}${V.my.mine && V.my.k === i ? ' (you)' : ''}<small>${o ? 'Finished' : 'Playing'}</small></h3>${[0, 1].map(t => `<div class="${o && t !== w ? 'lost' : ''}"><span class="pill ${t ? 'b' : 'a'}">${esc(team([m.seats[t], m.seats[t + 2]]))}</span><b>${nums(m.g)[t]}</b></div>`).join('')}<p>${stat(m.g)}</p></div>` }).join('');
+const board = () => V.rounds.at(-1).ms.map((m, i) => { const o = m.g.phase === 'over', w = o ? won(m).w : -1; return `<div class="mt"><h3>${rname(lastR(), i)}${V.my.mine && V.my.k === i ? ' (you)' : ''}<small>${o ? 'Finished' : 'Playing'}</small></h3>${[0, 1].map(t => `<div class="${o && t !== w ? 'lost' : ''}"><span class="pill ${t ? 'b' : 'a'}">${esc(team(side(m.seats, t)))}</span><b>${nums(m.g)[t]}</b></div>`).join('')}<p>${stat(m.g)}</p></div>` }).join('');
 function line() {
   const ms = V.rounds.at(-1).ms, q = ms.map((m, i) => [m, i]).filter(x => x[1] !== V.my.k); $('others').hidden = !q.length;
   $('others').innerHTML = `<span>${q.map(([o, i]) => `${rname(lastR(), i)}: ` + (o.g.phase === 'over' ? esc(team(won(o).t)) + ' won' : nums(o.g).join(' : '))).join(' &nbsp; ')}</span><b>All rooms</b>`; if ($('rdlg').open) $('rb').innerHTML = board();
 }
 function wait() {
   view('wait'); const mine = V.my.mine, w = mine && won(cur()).t.includes(V.you);
-  $('res').innerHTML = `<h1>${w ? 'You won your room' : mine ? 'Your team is out' : 'The game is running'}</h1><p>${w ? 'Now we wait for the other rooms. The next match starts when every room is finished.' : 'The other rooms are still playing. You can follow them here.'}</p><div class="bd">${board()}</div>`;
+  $('res').innerHTML = `<h1>${w ? 'You won your room' : mine ? duel(cur()) ? 'You are out' : 'Your team is out' : 'The game is running'}</h1><p>${w ? 'Now we wait for the other rooms. The next match starts when every room is finished.' : 'The other rooms are still playing. You can follow them here.'}</p><div class="bd">${board()}</div>`;
 }
 
 /* ---------- the table ---------- */
 const DIR = [[0, 200], [280, 0], [0, -200], [-280, 0]], HK = g => g.kind === 'hokm';
 const onlyBots = () => V.rounds.at(-1).ms.every(m => m.seats.every(x => x < 0 || P(x)?.bot !== false));
 function draw() {
-  view('game'); const m = cur(), g = m.g, k = HK(g), me = V.my.mine ? m.seats.indexOf(V.you) : -1, v = me < 0 ? 0 : me, R = lastR(), sh = ui.show, fid = document.activeElement?.id, ps = s => (s - v + 4) % 4, on = g.phase === 'play' || g.phase === 'hokm';
-  $('gname').innerHTML = rname(R, V.my.k) + (k ? (g.target > 1 ? `<small>Hand ${g.no}</small>` : '') : on ? `<small>Deal ${g.deal} of 3</small>` : '');
-  const T = [team([m.seats[0], m.seats[2]]), team([m.seats[1], m.seats[3]])], f = v % 2, l = 1 - f, cls = ['a', 'b'];
-  const hn = t => me < 0 ? esc(T[t]) : `<i>${esc(T[t])}</i><em>${t === f ? 'Us' : 'Them'}</em>`; $('score').innerHTML = `<span class="pill ${cls[f]}">${hn(f)}</span><b>${g.score[f]}</b><span>:</span><b>${g.score[l]}</b><span class="pill ${cls[l]}">${hn(l)}</span>`;
+  view('game'); const m = cur(), g = m.g, k = HK(g), me = V.my.mine ? m.seats.indexOf(V.you) : -1, v = me < 0 ? 0 : me, R = lastR(), sh = ui.show, fid = document.activeElement?.id, two = duel(m), ps = s => two ? s === v ? 0 : 2 : (s - v + 4) % 4, on = g.phase === 'play' || g.phase === 'hokm';
+  $('gname').innerHTML = rname(R, V.my.k) + (k ? (g.target > 1 ? `<small>Hand ${g.no}</small>` : '') : on ? `<small>Deal ${g.deal} of ${deals({n: m.seats.length})}</small>` : '');
+  const T = [team(side(m.seats, 0)), team(side(m.seats, 1))], f = v % 2, l = 1 - f, cls = ['a', 'b'];
+  const us = t => me < 0 || two && t !== f ? esc(T[t]) : two ? 'You' : t === f ? 'Us' : 'Them', hn = t => me < 0 ? esc(T[t]) : `<i>${esc(T[t])}</i><em>${us(t)}</em>`; $('score').innerHTML = `<span class="pill ${cls[f]}">${hn(f)}</span><b>${g.score[f]}</b><span>:</span><b>${g.score[l]}</b><span class="pill ${cls[l]}">${hn(l)}</span>`;
   line(); $('lastb').disabled = !(k ? g.lastT : g.log?.length);
   const tag = s => { const p = P(m.seats[s]); return (k && g.hakem === s ? '<small>Hâkem</small>' : '') + (p?.bot ? '<small class="no">Computer plays</small>' : p && !p.on ? '<small class="no">No internet</small>' : '') };
-  for (let p = 1; p < 4; p++) { const s = (v + p) % 4, n = Math.max(0, g.hands[s].length - (sh?.s === s ? 1 : 0)), el = $('p' + p); el.className = 'pl' + (on && ui.flash == null && (sh ? sh.s : g.turn) === s ? ' turn' : ''); el.innerHTML = `<span class="pill ${cls[s % 2]}">${esc(nm(m.seats[s]))}</span><span class="fan" aria-label="${n} cards">${backs(Math.min(n, k ? 3 : 4))}${k && n ? `<b>${n}</b>` : ''}</span>${tag(s)}` }
+  for (let p = 1; p < 4; p++) { $('p' + p).hidden = two && p !== 2; if (two && p !== 2) continue; const s = two ? 1 - v : (v + p) % 4, n = Math.max(0, g.hands[s].length - (sh?.s === s ? 1 : 0)), el = $('p' + p); el.className = 'pl' + (on && ui.flash == null && (sh ? sh.s : g.turn) === s ? ' turn' : ''); el.innerHTML = `<span class="pill ${cls[s % 2]}">${esc(nm(m.seats[s]))}</span><span class="fan" aria-label="${n} cards">${backs(Math.min(n, k ? 3 : 4))}${k && n ? `<b>${n}</b>` : ''}</span>${tag(s)}` }
   const pv = ui.sel && ui.sel.opts[ui.sel.k]?.t || [], tb = $('tab'), to = sh ? DIR[ps(sh.win >= 0 ? sh.win : sh.s)] : 0, fr = sh ? DIR[ps(sh.s)] : 0, dv = sh ? `--fx:${fr[0]}px;--fy:${fr[1]}px;--x:${to[0]}px;--y:${to[1]}px;--wait:${sh.d - 330 | 0}ms` : '';
   const key = sh ? 'e' + sh.n : ui.flash != null ? 'f' : ''; // do not restart an animation that is running
   if (!key || tb.dataset.k !== key) {
@@ -236,10 +239,10 @@ function draw() {
       tb.innerHTML = tr.map(x => `<div class="tp q${ps(x.s)}" style="${e && x.s === sh.win ? 'z-index:2' : ''}">${card(x.c, (x.nw ? 'pk' : '') + (e ? ' gone' : ''), dv + (e && x.s === sh.win ? ';box-shadow:0 0 0 4px var(--sun);border-radius:8px' : ';box-shadow:none'))}</div>`).join('') + (ui.flash != null ? `<div id="sur"><span>${sv(ui.flash)} ${NL[ui.flash][1]}</span><small>The hokm is ${sn(ui.flash)}</small></div>` : '');
     } else {
       tb.className = g.table.length > 8 ? 'many' : '';
-      tb.innerHTML = g.table.map(c => { const z = sh ? sh.t.includes(c) : pv.includes(c); return card(c, z ? (sh ? 'tk gone' : 'tk') : '', z && sh ? dv : '') }).join('') + (sh ? card(sh.c, 'pk' + (sh.t.length ? ' gone' : ''), dv) : '') + (sh?.sur ? `<div id="sur"><span lang="fa" dir="rtl">سور!</span><small>${sh.cancel ? 'Sur! It cancels one Sur of the other team' : 'Sur! 5 points'}</small></div>` : '') + (!g.table.length && !sh && on ? '<p>The table is empty</p>' : '');
+      tb.innerHTML = g.table.map(c => { const z = sh ? sh.t.includes(c) : pv.includes(c); return card(c, z ? (sh ? 'tk gone' : 'tk') : '', z && sh ? dv : '') }).join('') + (sh ? card(sh.c, 'pk' + (sh.t.length ? ' gone' : ''), dv) : '') + (sh?.sur ? `<div id="sur"><span lang="fa" dir="rtl">سور!</span><small>${sh.cancel ? `Sur! It cancels one Sur of the other ${two ? 'player' : 'team'}` : 'Sur! 5 points'}</small></div>` : '') + (!g.table.length && !sh && on ? '<p>The table is empty</p>' : '');
     }
   }
-  const my = on && g.turn === me && !sh && ui.flash == null && !ui.sent, us = t => me < 0 ? esc(T[t]) : t === f ? 'Us' : 'Them';
+  const my = on && g.turn === me && !sh && ui.flash == null && !ui.sent;
   $('mine').innerHTML = k ? `${g.trump != null ? `<span class="trump">Hokm ${sv(g.trump)} ${sn(g.trump)}</span>` : ''}<span>Tricks ${g.tricks[f]} : ${g.tricks[l]}</span>${g.hakem === v ? `<small>${me < 0 ? esc(nm(m.seats[v])) + ' is hâkem' : 'You are hâkem'}</small>` : ''}` : [f, l].map(t => `<span>${us(t)}: ${g.piles[t].length} cards, ${g.surs[t]} Sur</span>`).join('');
   const H = $('hand'), hd = me < 0 ? [] : g.hands[me].filter(c => !(sh && sh.s === me && sh.c === c)), legal = k && my && g.phase === 'play' ? hLegal(g, me) : null, rows = k && hd.length > 6 ? [hd.slice(0, Math.ceil(hd.length / 2)), hd.slice(Math.ceil(hd.length / 2))] : [hd];
   H.className = k ? 'big' : ''; H.hidden = me < 0;
@@ -260,7 +263,7 @@ function draw() {
   const E = $('end'); E.hidden = on || !!sh || me < 0 && g.phase === 'over';
   if (!E.hidden) {
     const z = g.res, w = won(m), ro = (n, x) => `<tr><td>${n}</td><td>${x(f)}</td><td>${x(l)}</td></tr>`, over = g.phase === 'over';
-    E.innerHTML = `<h2>${over ? (w.w === f ? 'Your team wins!' : 'Your team lost this one') : !k && g.score[0] === g.score[1] && !g.target ? 'A tie! One more hand' : k ? (me < 0 ? esc(T[z.t]) + ' win this hand' : z.t === f ? 'You win this hand' : 'You lose this hand') : 'End of hand ' + g.no}</h2>${k && z.kot ? `<p>${z.p === 3 ? 'Kot against the hâkem! 3 points.' : 'Kot! 7 to 0 gives 2 points.'}</p>` : ''}<table><tr><th></th><th><span class="pill ${cls[f]}">${esc(T[f])}</span></th><th><span class="pill ${cls[l]}">${esc(T[l])}</span></th></tr>${k ? ro('Tricks', i => z.tricks[i]) + ro('Points this hand', i => i === z.t ? z.p : 0) + (g.target > 1 ? ro(`Total (first to ${g.target})`, i => g.score[i]) : '') : ro(cap(sn(3)) + ' (7 or more: 7 points)', i => z.cl[i]) + ro(cap(rn(1)), i => z.ac[i]) + ro(cap(rn(11)), i => z.ja[i]) + ro(cap(cn(C2)) + ' (2 points)', i => z.c2[i] ? 'Yes' : '') + ro(cap(cn(D10)) + ' (3 points)', i => z.d10[i] ? 'Yes' : '') + ro('Surs (5 points each)', i => z.surs[i]) + ro('Points this hand', i => z.pts[i]) + (g.no > 1 ? ro('Total', i => g.score[i]) : '')}</table>${over ? '<button class="go" id="cont">See the results</button>' : me < 0 ? '' : `<button class="go" id="cont" ${V.my.okd ? 'disabled' : ''}>${V.my.okd ? `Waiting for the others (${V.my.ready} of ${V.my.wait})` : 'Next hand'}</button>`}${over || V.solo ? '' : '<p id="nx" style="text-align:center;font-size:14px;margin-top:6px"></p>'}`;
+    E.innerHTML = `<h2>${over ? (w.w === f ? two ? 'You win!' : 'Your team wins!' : two ? 'You lost this one' : 'Your team lost this one') : !k && g.score[0] === g.score[1] && !g.target ? 'A tie! One more hand' : k ? (me < 0 ? esc(T[z.t]) + ' win this hand' : z.t === f ? 'You win this hand' : 'You lose this hand') : 'End of hand ' + g.no}</h2>${k && z.kot ? `<p>${z.p === 3 ? 'Kot against the hâkem! 3 points.' : 'Kot! 7 to 0 gives 2 points.'}</p>` : ''}<table><tr><th></th><th><span class="pill ${cls[f]}">${esc(T[f])}</span></th><th><span class="pill ${cls[l]}">${esc(T[l])}</span></th></tr>${k ? ro('Tricks', i => z.tricks[i]) + ro('Points this hand', i => i === z.t ? z.p : 0) + (g.target > 1 ? ro(`Total (first to ${g.target})`, i => g.score[i]) : '') : ro(cap(sn(3)) + ' (7 or more: 7 points)', i => z.cl[i]) + ro(cap(rn(1)), i => z.ac[i]) + ro(cap(rn(11)), i => z.ja[i]) + ro(cap(cn(C2)) + ' (2 points)', i => z.c2[i] ? 'Yes' : '') + ro(cap(cn(D10)) + ' (3 points)', i => z.d10[i] ? 'Yes' : '') + ro('Surs (5 points each)', i => z.surs[i]) + ro('Points this hand', i => z.pts[i]) + (g.no > 1 ? ro('Total', i => g.score[i]) : '')}</table>${over ? '<button class="go" id="cont">See the results</button>' : me < 0 ? '' : `<button class="go" id="cont" ${V.my.okd ? 'disabled' : ''}>${V.my.okd ? `Waiting for the others (${V.my.ready} of ${V.my.wait})` : 'Next hand'}</button>`}${over || V.solo ? '' : '<p id="nx" style="text-align:center;font-size:14px;margin-top:6px"></p>'}`;
   }
   clock();
   const q = V.my.ask, O = $('odlg'); // the popup about a player without internet
@@ -309,11 +312,11 @@ $('lastb').onclick = () => {
 
 /* ---------- results ---------- */
 function results() {
-  view('res'); const T = V.rounds, r = T.at(-1), end = V.scr === 'end', ch = end ? won(r.ms[0]).t : null, wn = r.ms.map(m => { const w = won(m); return {...w, p: m.g.score[w.w] + (m.g.kind === 'hokm' ? (m.g.tricks[w.w] - m.g.tricks[1 - w.w]) / 100 : 0)} }), you = V.you, inn = wn.some(x => x.t.includes(you)) || r.bye?.includes(you), played = T.some(q => q.ms.some(m => m.seats.includes(you)));
+  view('res'); const T = V.rounds, r = T.at(-1), end = V.scr === 'end', two = duel(r.ms[0]), ch = end ? won(r.ms[0]).t : null, wn = r.ms.map(m => { const w = won(m); return {...w, p: m.g.score[w.w] + (m.g.kind === 'hokm' ? (m.g.tricks[w.w] - m.g.tricks[1 - w.w]) / 100 : 0)} }), you = V.you, inn = wn.some(x => x.t.includes(you)) || r.bye?.includes(you), played = T.some(q => q.ms.some(m => m.seats.includes(you)));
   const pre = !end && wn.length + (r.bye ? 1 : 0) === 2 ? [...wn].sort((a, b) => b.p - a.p).map(x => x.t).concat(r.bye ? [r.bye] : []) : null;
-  const brk = `<div class="brk">${T.map((q, i) => `<section class="rd"><h2>${i === 0 ? (q.ms.length > 1 ? 'Rooms' : 'Room') : q.ms.length === 1 && !q.bye ? 'Final' : 'Semi-final'}</h2>${q.ms.map(m => { const w = won(m).w; return `<div class="mt">${[0, 1].map(t => `<div class="${t === w ? '' : 'lost'}"><span class="pill ${t ? 'b' : 'a'}">${esc(team([m.seats[t], m.seats[t + 2]]))}</span><b>${m.g.score[t]}</b></div>`).join('')}</div>` }).join('')}${q.bye ? `<p>${esc(team(q.bye))} had the best score and go straight to the next round.</p>` : ''}</section>`).join('')}${pre ? `<section class="rd"><h2>Final</h2><div class="mt">${pre.map((t, i) => `<div><span class="pill ${i ? 'b' : 'a'}">${esc(team(t))}</span></div>`).join('')}</div></section>` : ''}</div>`;
-  $('res').innerHTML = end ? `<h1>${ch.includes(you) ? 'You are the champions' : 'We have a winner'}</h1><div class="rugbox champ"><div class="two">${card(51)}${card(50)}</div><h2>${esc(team(ch))}</h2></div>${brk}<div class="row">${host() ? '<button class="go" id="again">New game, same people</button>' : `<p>${esc(nm(V.host))} can start a new game. Please wait here.</p>`}<button id="out">Leave</button></div>`
-    : `<h1>${inn ? 'You are through' : played ? 'Your team is out' : 'Next match'}</h1><p>${inn ? 'Your team won. Next you meet a winning team from another room.' : 'The winning teams play on. You can watch them.'}</p>${brk}<div class="row">${host() ? '<button class="go" id="nxt">Start the next match</button>' : ''}<p>The next match starts in <b id="rin"></b> seconds.</p></div>`;
+  const brk = `<div class="brk">${T.map((q, i) => `<section class="rd"><h2>${i === 0 ? (q.ms.length > 1 ? 'Rooms' : 'Room') : stage(q)}</h2>${q.ms.map(m => { const w = won(m).w; return `<div class="mt">${[0, 1].map(t => `<div class="${t === w ? '' : 'lost'}"><span class="pill ${t ? 'b' : 'a'}">${esc(team(side(m.seats, t)))}</span><b>${m.g.score[t]}</b></div>`).join('')}</div>` }).join('')}${q.bye ? `<p>${esc(team(q.bye))} had the best score and ${q.bye.length > 1 ? 'go' : 'goes'} straight to the next round.</p>` : ''}</section>`).join('')}${pre ? `<section class="rd"><h2>Final</h2><div class="mt">${pre.map((t, i) => `<div><span class="pill ${i ? 'b' : 'a'}">${esc(team(t))}</span></div>`).join('')}</div></section>` : ''}</div>`;
+  $('res').innerHTML = end ? `<h1>${ch.includes(you) ? two ? 'You are the champion' : 'You are the champions' : 'We have a winner'}</h1><div class="rugbox champ"><div class="two">${card(51)}${card(50)}</div><h2>${esc(team(ch))}</h2></div>${brk}<div class="row">${host() ? '<button class="go" id="again">New game, same people</button>' : `<p>${esc(nm(V.host))} can start a new game. Please wait here.</p>`}<button id="out">Leave</button></div>`
+    : `<h1>${inn ? 'You are through' : played ? two ? 'You are out' : 'Your team is out' : 'Next match'}</h1><p>${inn ? two ? 'You won. Next you meet another winner.' : 'Your team won. Next you meet a winning team from another room.' : `The ${two ? 'winners' : 'winning teams'} play on. You can watch them.`}</p>${brk}<div class="row">${host() ? '<button class="go" id="nxt">Start the next match</button>' : ''}<p>The next match starts in <b id="rin"></b> seconds.</p></div>`;
   clock(); rugs();
 }
 $('res').onclick = e => { const i = e.target.id; if (i === 'nxt') send({t: 'next'}); if (i === 'again') send({t: 'again'}); if (i === 'out') bye() };

@@ -3,28 +3,30 @@ const rk=c=>c%13+1,su=c=>c/13|0,C2=40,D10=35,SN=['spades','hearts','diamonds','c
 const cname=c=>({1:'ace',11:'jack',12:'queen',13:'king'}[rk(c)]||rk(c))+' of '+SN[su(c)];
 const NL=[['Pik','پیک'],['Del','دل'],['Khesht','خشت'],['Geshniz','گشنیز']],FL={1:['Âs','آس','ace'],11:['Sarbâz','سرباز','jack'],12:['Bibi','بی‌بی','queen'],13:['Shâh','شاه','king']};
 function shuf(a){for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a}
-function newGame(target,kind){if(kind==='hokm'){const g={kind,target,score:[0,0],hakem:Math.random()*4|0,no:0};hStart(g);return g}
- const g={target,score:[0,0],dealer:Math.random()*4|0,no:0};startHand(g);return g}
+/* Pasur is for 4 players (two teams, 3 deals) or 2 players (one against one, 6 deals) */
+const np=g=>g.n||4,deals=g=>12/np(g);
+function newGame(target,kind,n=4){if(kind==='hokm'){const g={kind,target,score:[0,0],hakem:Math.random()*4|0,no:0};hStart(g);return g}
+ const g={target,n,score:[0,0],dealer:Math.random()*n|0,no:0};startHand(g);return g}
 function startHand(g){
  let d,t,n=r=>t.filter(c=>rk(c)===r).length;
  do{d=shuf([...Array(52).keys()]);t=d.splice(0,4)}while(n(11)>1||n(12)>2||n(13)>2);
  for(let i=0;i<4;i++)while(rk(t[i])===11){d.splice(Math.random()*d.length|0,0,t[i]);t[i]=d.pop()}
  Object.assign(g,{deck:d,table:t,seen:[...t],piles:[[],[]],surs:[0,0],last:-1,deal:0,phase:'play',res:null,note:null,log:[]});
- g.no++;g.dealer=(g.dealer+1)%4;g.turn=(g.dealer+1)%4;deal(g)}
-function deal(g){g.deal++;g.hands=[0,1,2,3].map(()=>g.deck.splice(0,4))}
+ g.no++;g.dealer=(g.dealer+1)%np(g);g.turn=(g.dealer+1)%np(g);deal(g)}
+function deal(g){g.deal++;g.hands=Array.from({length:np(g)},()=>g.deck.splice(0,4))}
 function takes(t,c){const r=rk(c);
  if(r===11){const s=t.filter(x=>rk(x)<12);return s.length?[s]:[]}
  if(r>11)return t.filter(x=>rk(x)===r).map(x=>[x]);
  const n=t.filter(x=>rk(x)<11),out=[];
  (function go(i,left,p){if(!left){out.push(p);return}for(let k=i;k<n.length;k++)if(rk(n[k])<=left)go(k+1,left-rk(n[k]),[...p,n[k]])})(0,11-r,[]);
  return out.sort((a,b)=>b.length-a.length)}
-const surOk=(g,tm)=>g.deal<3&&!(g.target&&g.score[tm]>=50);
+const surOk=(g,tm)=>g.deal<deals(g)&&!(g.target&&g.score[tm]>=50);
 const isSur=(g,s,c,t)=>t.length>0&&t.length===g.table.length&&rk(c)!==11&&surOk(g,s%2);
 function apply(g,m){const s=g.turn,tm=s%2,{c,t}=m,sur=isSur(g,s,c,t);
  g.hands[s]=g.hands[s].filter(x=>x!==c);g.seen.push(c);
  if(t.length){g.table=g.table.filter(x=>!t.includes(x));g.piles[tm].push(c,...t);g.last=tm}else g.table.push(c);
  let cancel=false;if(sur){if(g.surs[1-tm]){g.surs[1-tm]--;cancel=true}else g.surs[tm]++}
- g.note={s,c,t,sur,cancel};g.log=[...(g.log||[]),g.note].slice(-4);g.turn=(s+1)%4;
+ g.note={s,c,t,sur,cancel};g.log=[...(g.log||[]),g.note].slice(-4);g.turn=(s+1)%np(g);
  if(g.hands.every(h=>!h.length)){if(g.deck.length)deal(g);else finish(g)}
  return g.note}
 function finish(g){if(g.last>=0)g.piles[g.last].push(...g.table);g.table=[];
@@ -74,4 +76,4 @@ function hBest(g,s){const L=hLegal(g,s);if(L.length===1)return L[0];const T=g.tr
  if(last||su(L[0])!==l)return b.s===pal&&su(L[0])!==l&&st(b.c)>11?lo(L):cheap(win);
  const top=win.filter(boss);if(top.length)return cheap(top);
  return g.trick.length===2?win.reduce((x,c)=>st(c)>st(x)?c:x):lo(L)}
-export {C2, D10, FL, NL, ORD, RN, SN, apply, best, cname, deal, finish, hApply, hBest, hCanRedeal, hChoose, hLegal, hRedeal, hSort, hStart, hSuit, hWin, isSur, moves, newGame, pw, rk, shuf, st, startHand, stepBot, su, surOk, takes, val};
+export {C2, D10, FL, NL, ORD, RN, SN, apply, best, cname, deal, deals, finish, hApply, hBest, hCanRedeal, hChoose, hLegal, hRedeal, hSort, hStart, hSuit, hWin, isSur, moves, newGame, pw, rk, shuf, st, startHand, stepBot, su, surOk, takes, val};

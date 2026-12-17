@@ -69,14 +69,14 @@ button:hover{border-color:var(--ivory)}button.go{background:var(--sun);color:var
 .demo{flex-basis:100%;max-width:68ch;font-size:15px}
 .lob{display:grid;gap:22px 34px;margin-top:22px}
 @media(min-width:900px){.lob{grid-template-columns:320px 1fr;align-items:start}}
-.side{display:grid;gap:22px}.side h2,.mid h2{font-size:25px;margin-bottom:10px}.side h2 small{display:block;font-size:18px;margin-top:3px}
+.side{display:grid;gap:22px}.side h2,.mid h2,#secn h2{font-size:25px;margin-bottom:10px}.side h2 small{display:block;font-size:18px;margin-top:3px}
 #plist{display:flex;flex-wrap:wrap;gap:8px;list-style:none;margin:0 0 10px;padding:0}
 #plist li{display:flex;align-items:center;background:var(--floor2);border-radius:10px;padding-left:12px;font-weight:600;min-height:44px;max-width:100%}
 #plist li span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#plist li.me{padding:0;background:var(--sun);color:var(--ink)}
 #plist button{background:none;min-width:40px;padding:0;border:0;font-size:20px}
 form{display:flex;gap:8px}input{flex:1;width:100%;min-height:44px;border:2px solid var(--ivory);border-radius:10px;background:var(--ivory);color:var(--ink);font:16px Vazirmatn,sans-serif;padding:6px 12px}input::placeholder{color:#75594d}
 .seg{display:flex;background:var(--floor2);border-radius:12px;padding:4px;gap:4px}.seg button{flex:1;background:none;padding:6px 10px}.seg button[aria-pressed=true]{background:var(--ivory);color:var(--ink)}
-.hint{font-size:15px;margin-top:8px}
+.hint{font-size:15px;margin-top:8px}#secn{margin-top:22px;max-width:420px}
 .rooms{display:grid;gap:20px;grid-template-columns:repeat(auto-fit,minmax(min(100%,310px),1fr));margin-top:14px}
 .room .rugbox{aspect-ratio:3/2;display:grid;grid-template:"t t t" 1fr "l m r" 1.200fr "b b b" 1fr/1fr .9fr 1fr;place-items:center;padding:11%  9%}
 .room .rugbox>*{z-index:1}.room h3{grid-area:m;font-size:22px;text-align:center}
@@ -101,6 +101,7 @@ form{display:flex;gap:8px}input{flex:1;width:100%;min-height:44px;border:2px sol
  <div class="top"><h1>Pasur &amp; Hokm</h1><span class="tb"><button id="bk">Back</button><button id="rulesA">Rules</button></span>
  <p class="demo" id="demo"></p></div>
  <div class="pickg" id="kind"><button id="kp" data-v="pasur"></button><button id="kh" data-v="hokm"></button></div>
+ <section id="secn"><h2>Players in one game</h2><div class="seg" id="npl"><button id="npl4" data-v="4">4 players</button><button id="npl2" data-v="2">2 players</button></div><p class="hint" id="nplh"></p></section>
  <div class="lob">
   <div class="side">
    <section id="secs" class="inv"><h2>Invite your friends</h2><p>Tell them the game code, or send the link.</p><p id="cod"></p><p class="lk" id="lk"></p><div class="ib"><button class="go" id="shr">Share link</button><button id="cpy">Copy link</button></div></section>
@@ -112,7 +113,7 @@ form{display:flex;gap:8px}input{flex:1;width:100%;min-height:44px;border:2px sol
    <section id="secr"><h2>Allow redeal on weak hand <small>(no ace/face cards)</small></h2><div class="seg" id="rdl"><button id="rdl1" data-v="1">On</button><button id="rdl0" data-v="0">Off</button></div><p class="hint" id="rdlh"></p></section>
    <section class="cnm"><h2>Card names</h2><div class="seg" id="names"><button id="nl" data-v="latn">Shâh-e del</button><button id="nf" data-v="fa" lang="fa">شاه دل</button><button id="ne" data-v="en">King of hearts</button></div></section>
   </div>
-  <section class="mid" id="secm"><h2>Teams</h2>
+  <section class="mid" id="secm"><h2 id="secmh">Teams</h2>
    <div class="seg" id="mode"><button id="mrand" data-v="rand">Mix randomly</button><button id="mhand" data-v="hand">Choose by hand</button></div>
    <p class="hint" id="modeh" role="status"></p>
    <div class="rooms" id="rooms"></div>
@@ -201,10 +202,11 @@ dialog h2{font-size:32px;color:var(--red)}dialog h3{font-size:22px;margin:18px 0
 <dialog id="gdlg" aria-labelledby="gdt"><h2 id="gdt" tabindex="-1" autofocus style="outline:0">Change host</h2><p>The host chooses the settings and the teams, and starts the game. If the host loses internet for some time, another player becomes host automatically.</p><div class="ml" id="gdb"></div><button class="go" id="gdx" style="background:var(--sun)">Close</button></dialog>
 <dialog id="rdlg" aria-labelledby="rdt"><h2 id="rdt" tabindex="-1" autofocus style="outline:0">All rooms, live</h2><div class="bd" id="rb"></div><button class="go" id="rdx">Back to the game</button></dialog>
 <dialog id="rules" aria-labelledby="rt"><h2 id="rt">Rules</h2>
-<div id="rp"><h3>Pasur</h3><p>Two teams of two. Partners sit opposite each other. Everyone gets 4 cards, three times. Four cards start open on the table.</p>
+<div id="rp"><h3>Pasur</h3><p>Two teams of two, or one against one. Partners sit opposite each other. Everyone gets 4 cards, three times. Four cards start open on the table.</p>
 <ul><li>Number cards must make 11. A 4 takes a 7. A 5 takes a 4 and a 2. An âs counts as 1.</li><li>A shâh takes one shâh. A bibi takes one bibi.</li><li>A sarbâz takes all number cards and sarbâz cards. It leaves shâh and bibi.</li><li>If your card takes nothing, it stays on the table.</li><li>After the last card, the team that took cards last gets what is left.</li></ul>
 <p><b>Sur:</b> take every card on the table without a sarbâz. If the other team has a Sur, yours cancels one of theirs instead. There is no Sur in the last 4 cards, or for a team that has 50 points or more.</p>
-<p><b>Points:</b> 7 or more geshniz 7, 10 khesht 3, 2 geshniz 2, each âs 1, each sarbâz 1, each Sur 5.</p></div>
+<p><b>Points:</b> 7 or more geshniz 7, 10 khesht 3, 2 geshniz 2, each âs 1, each sarbâz 1, each Sur 5.</p>
+<p><b>2 players:</b> one against one, no teams. Everyone gets 4 cards, six times. There is no Sur in the sixth deal. All other rules are the same.</p></div>
 <div id="rh"><h3>Hokm</h3><p>Two teams of two. Partners sit opposite each other. Everyone gets 13 cards.</p>
 <ul><li>One player is the hâkem. The hâkem sees 5 cards and chooses the hokm. The hokm is the strongest suit.</li><li><b>Redeal (پخش مجدد):</b> a house rule that the host can turn on. If the 5 cards of the hâkem have no âs, shâh, bibi or sarbâz, the hâkem can ask for new cards for everyone. This is possible 2 times in a hand.</li><li>The hâkem plays first. Everyone must play the same suit if they have it.</li><li>If you do not have that suit, you can play any card. A hokm card beats the other suits.</li><li>The best card wins the trick (dast). That player starts the next trick. Âs is the highest, then shâh, bibi, sarbâz, 10, down to 2.</li><li>The first team with 7 tricks wins the hand and gets 1 point.</li><li><b>Kot:</b> winning 7 to 0 gives 2 points. If the hâkem's team loses 7 to 0, the other team gets 3 points.</li><li>If the hâkem's team wins, the hâkem stays. If not, the next player on the right is hâkem.</li></ul></div>
 <h3>Card names</h3><table class="gl" id="gl"></table>

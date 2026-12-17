@@ -39,6 +39,12 @@ Last updated: 17 December 2026
 - Pasur: one hand, or first to 62. No Sur in the last deal or with 50 points or more. A Sur cancels a Sur of the other team.
 - Hokm: one hand, or first to 3 or 7 points. The hâkem sees 5 cards and chooses the hokm. 7 tricks win a hand (1 point). Kot (7 to 0) is 2 points, or 3 points against the hâkem's team. The first hâkem is random.
 
+## Pasur for 2 players (added 17 December 2026)
+- The host chooses "4 players" or "2 players" for Pasur. The first setting is 4 players. Hokm always has 4 players.
+- 2 players: one against one, no teams, and no extra computer players. 6 deals of 4 cards. No Sur in the sixth deal. All other rules are the same as with 4 players. Checked on pagat.com and jahanshiri.ir.
+- More than 2 people: they play in pairs, and the winners meet until one person is left. If the number of people is odd, one person plays against the computer.
+- "Play alone" with 2 players: you against one computer player.
+
 ## House rule: redeal on a weak hand (Hokm, added 17 December 2026)
 - The host can turn it on before the game. It is off at first. All players see the setting.
 - If the hâkem's first 5 cards have no âs, shâh, bibi or sarbâz, only the hâkem sees a "Request redeal" (پخش مجدد) button next to the 4 suits. The server checks everything.

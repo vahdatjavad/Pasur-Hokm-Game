@@ -29,7 +29,7 @@ Free. No sign-in. Nothing to install.
 2. Choose **Pasur** or **Hokm**, and press **Start playing**.
 3. Tap a card to select it. Then tap the yellow button to play it.
 
-You play in a team of two. Your partner sits opposite you, and the computer plays the other three seats.
+You play in a team of two. Your partner sits opposite you, and the computer plays the other three seats. For Pasur you can also choose **2 players**: then you play one against one.
 
 **New to both games?** Start with Pasur. You only need to make 11.
 
@@ -59,7 +59,7 @@ Pasur is a fishing game. You use one card from your hand to take cards from the 
 ### The deal
 
 - Four cards are placed face up on the table. There is never a sarbâz (J) among them.
-- Each player gets 4 cards. When everyone has played them, each player gets 4 more, and then 4 more. That is three deals, and the pack is finished.
+- Each player gets 4 cards. When everyone has played them, each player gets 4 more, and then 4 more. That is three deals, and the pack is finished. (With 2 players there are six deals. See [Pasur for 2 players](#pasur-for-2-players).)
 
 ### Your turn
 
@@ -117,6 +117,15 @@ There are 20 points in each hand, plus the Surs.
 - **First to 62:** you play more hands and add the points. When a team has 62 or more, the team with the higher score wins.
 
 If the scores are equal, you play one more hand.
+
+### Pasur for 2 players
+
+Choose **2 players** before the game. There are no teams: you play one against one. The rules are the same, with two differences:
+
+- Each player gets 4 cards **six** times, because only two people share the pack.
+- There is no Sur in the **sixth** (last) deal. In the first five deals you can make a Sur.
+
+Rules checked with [Pagat](https://www.pagat.com/fishing/pasur.html) and [Ali Jahanshiri's page](https://www.jahanshiri.ir/cardgames/en/pasur).
 
 ### Tips for beginners
 
@@ -188,7 +197,7 @@ You can play **one hand**, or be the **first to 3** or **first to 7** points.
 There is also an **online version** for groups of 1 to 16 people. The person who organises the game shares the link.
 
 - One person presses **Open a new game** and gets a code with 5 letters and 1 number, such as `KTRMB7`. Friends join with the code or the link.
-- Players sit in rooms of four, in teams of two. Teams are mixed at random or chosen by hand.
+- Players sit in rooms of four, in teams of two. Teams are mixed at random or chosen by hand. For Pasur, the host can choose 2 players in a room, one against one.
 - The winning teams of the rooms meet until one team is left.
 - The computer fills empty seats. It can also play for someone who loses their connection, if another player agrees.
 - Everyone can see the results of all rooms live.
