@@ -1,0 +1,221 @@
+/* One tournament: players, host, rooms, rounds, time limits, lost connections.
+   No network code here. The server runs it online; the page runs it for "Play alone". */
+import {newGame, startHand, hStart, hChoose, hSuit, hApply, hBest, hLegal, hWin, apply, best, takes, isSur, stepBot, shuf} from './engine.js';
+
+export const LENS = {pasur: [0, 62], hokm: [1, 3, 7]}, TURNS = [15, 20, 30, 45, 60], MAX = 16;
+const GRACE = 6000;        // a short break in the connection is not shown to the others
+const HAND_PAUSE = 20000;  // next hand starts by itself after this time
+const ROUND_PAUSE = 30000; // next match starts by itself after this time
+const HOST_GAME = 30000, HOST_LOBBY = 180000; // the host role moves after this time offline
+
+/* how long the page shows one move */
+export const animMs = e => !e ? 0 : e.k === 'hokm' ? 1700 : e.win != null ? (e.win >= 0 ? 1500 : 420) : e.sur ? 2100 : e.t.length ? 1250 : 650;
+export const cleanName = s => String(s ?? '').replace(/[\p{C}\u2028\u2029]/gu, '').replace(/\s+/g, ' ').trim().slice(0, 14);
+
+export class Core {
+  constructor(S) { this.S = S }
+  static make(code, solo) {
+    return new Core({code, solo: !!solo, scr: 'lobby', ppl: [], next: 1, host: 0, owner: 0, moved: false, kind: 'pasur', len: {pasur: 0, hokm: 1}, turn: 30, cover: true, mode: 'rand', fast: false, rooms: [], T: null, resAt: 0, say: [], sayN: 0});
+  }
+  /* ---- helpers ---- */
+  P(id) { return this.S.ppl.find(p => p.id === id) }
+  isBot(id) { const p = id > 0 && this.P(id); return !p || p.bot }
+  live(id) { const p = this.P(id); return !!p && p.on && !p.bot }
+  anyone() { return this.S.ppl.some(p => p.on) }
+  get round() { const r = this.S.T?.rounds; return r ? r[r.length - 1] : null }
+  matchOf(id) { return this.S.scr === 'lobby' ? null : this.round?.ms.find(m => m.seats.includes(id)) || null }
+  tell(k, id, to) { this.S.say = [...this.S.say, {n: ++this.S.sayN, k, id, to: to || null}].slice(-10) }
+  sp() { return this.S.fast ? .45 : 1 }
+
+  /* ---- players ---- */
+  join(key, name, now) {
+    const S = this.S; let p = S.ppl.find(p => p.key === key);
+    if (!p) {
+      if (S.ppl.length >= MAX) return {err: 'full'};
+      const base = cleanName(name) || 'Player'; let n = base, i = 2;
+      while (S.ppl.some(q => q.name.toLowerCase() === n.toLowerCase())) n = base.slice(0, 11) + ' ' + i++;
+      p = {id: S.next++, key, name: n, on: false, lost: now, told: false, bot: false, left: false};
+      S.ppl.push(p); if (!S.host) S.host = S.owner = p.id;
+      if (S.scr === 'lobby') this.place(p.id);
+    }
+    this.online(p.id, true, now); return {id: p.id};
+  }
+  online(id, on, now) {
+    const S = this.S, p = this.P(id); if (!p || p.on === on) return false;
+    const first = on && !this.anyone(); p.on = on;
+    if (on) {
+      const m = this.matchOf(id);
+      if (m && (p.told || p.bot)) this.tell('back', id, m.seats);
+      p.bot = p.left = p.told = false;
+      if (S.moved && id === S.owner && S.host !== id) { S.host = id; S.moved = false; this.tell('host', id) }
+      if (!this.live(S.host) && S.host !== id && S.scr !== 'lobby' && !S.ppl.some(q => q.id !== id && q.on)) { S.host = id; S.moved = true }
+    } else p.lost = now;
+    if (S.scr === 'game') for (const m of this.round.ms) {
+      const t = m.seats[m.g.turn];
+      if (first || m.g.phase !== 'hand' && (t === id || m.seats.includes(id) && t > 0 && !this.isBot(t) && !this.P(t).on)) this.plan(m, now);
+      else if (m.g.phase === 'hand') this.ready(m, now);
+    }
+    if (first && S.scr === 'res') S.resAt = now + ROUND_PAUSE;
+    return true;
+  }
+  /* ---- seats in the lobby ---- */
+  renum() { let k = 0; this.S.rooms = this.S.rooms.map(r => r.map(x => x < 0 ? -(++k) : x)) }
+  mix() {
+    const S = this.S, p = shuf(S.ppl.map(x => x.id)), n = Math.max(1, Math.ceil(p.length / 4));
+    if (S.solo) { S.rooms = [[p[0], -1, -2, -3]]; return }
+    S.rooms = Array.from({length: n}, () => []); p.forEach((x, i) => S.rooms[i % n].push(x));
+    S.rooms = S.rooms.map(r => { while (r.length < 4) r.push(-1); return shuf(r) }); this.renum();
+  }
+  place(id) {
+    const S = this.S; if (S.mode === 'rand' || !S.rooms.length) return this.mix();
+    const r = S.rooms.find(r => r.some(x => x < 0)); if (r) r[r.findIndex(x => x < 0)] = id; else S.rooms.push([id, -1, -1, -1]); this.renum();
+  }
+  drop(id) {
+    const S = this.S; S.ppl = S.ppl.filter(p => p.id !== id);
+    if (S.owner === id) S.owner = 0;
+    if (S.host === id) S.host = (S.ppl.find(p => p.on) || S.ppl[0])?.id || 0;
+    if (S.mode === 'rand') return this.mix();
+    S.rooms = S.rooms.map(r => r.map(x => x === id ? -1 : x));
+    while (S.rooms.length > Math.max(1, Math.ceil(S.ppl.length / 4))) {
+      S.rooms.sort((a, b) => b.filter(x => x > 0).length - a.filter(x => x > 0).length);
+      for (const x of S.rooms.pop()) if (x > 0) { const r = S.rooms.find(r => r.some(y => y < 0)); r[r.findIndex(y => y < 0)] = x }
+    }
+    this.renum();
+  }
+
+  /* ---- matches ---- */
+  mk(seats, now) { const S = this.S, m = {seats, g: newGame(S.len[S.kind], S.kind), n: 1, ev: null, do: null, at: 0, dl: 0, ask: null, askN: 0, ready: []}; this.plan(m, now, 600); return m }
+  /* decide what happens next in a match, and when */
+  plan(m, now, wait = 0) {
+    const S = this.S, g = m.g; m.do = null; m.at = m.dl = 0; m.ask = null;
+    if (g.phase === 'over') return;
+    if (g.phase === 'hand') { if (!S.solo) { m.do = 'hand'; m.at = now + wait + HAND_PAUSE } return }
+    const id = m.seats[g.turn], t = now + wait, sec = S.turn * 1000;
+    if (this.isBot(id)) { m.do = 'bot'; m.at = t + (g.phase === 'hokm' ? 1300 : g.kind === 'hokm' ? 450 : 700) * this.sp(); return }
+    const p = this.P(id);
+    if (p.on) { m.dl = t + sec; if (S.cover) { m.do = 'late'; m.at = m.dl + 800 } return }
+    const t0 = Math.max(t, p.lost + GRACE);
+    if (m.seats.some(x => x !== id && this.live(x))) { m.do = 'ask'; m.at = t0 }
+    else { m.do = 'auto'; m.at = t0 + sec }   // nobody in the room can answer the popup
+  }
+  run(m, now) {
+    const S = this.S, g = m.g, id = m.seats[g.turn];
+    if (m.do === 'bot' || m.do === 'late') this.step(m, this.auto(g), now, m.do === 'late');
+    else if (m.do === 'ask') { m.ask = {id, n: ++m.askN}; m.at = now + S.turn * 1000 }
+    else if (m.do === 'auto') this.sub(m, id, now);
+    else if (m.do === 'hand') this.nextHand(m, now);
+  }
+  auto(g) { return g.phase === 'hokm' ? {s: hSuit(g)} : g.kind === 'hokm' ? {c: hBest(g, g.turn)} : best(g, g.turn) }
+  sub(m, id, now) { this.P(id).bot = true; this.tell('bot', id, m.seats); this.plan(m, now) }
+  step(m, mv, now, late) {
+    const g = m.g, s = g.turn; let ev;
+    if (g.phase === 'hokm') { hChoose(g, mv.s); ev = {k: 'hokm', s, suit: mv.s} }
+    else if (g.kind === 'hokm') { const win = g.trick.length === 3 ? hWin(g, [...g.trick, {s, c: mv.c}]).s : -1; hApply(g, mv.c); ev = {s, c: mv.c, t: [], win} }
+    else { const n = apply(g, mv); ev = {s, c: n.c, t: n.t, sur: n.sur, cancel: n.cancel} }
+    ev.n = ++m.n; if (late) ev.late = 1; m.ev = ev; m.ready = [];
+    const w = animMs(ev) * this.sp(); this.plan(m, now, w); if (g.phase === 'over') this.check(now + w);
+  }
+  nextHand(m, now) { m.g.kind === 'hokm' ? hStart(m.g) : startHand(m.g); m.ready = []; m.ev = null; m.n++; this.plan(m, now, 600) }
+  ready(m, now) { const l = m.seats.filter(x => this.live(x)); if (l.length && l.every(x => m.ready.includes(x))) this.nextHand(m, now) }
+  finish(m) { while (m.g.phase !== 'over') stepBot(m.g); m.n++; m.ev = null; m.do = m.ask = null; m.at = m.dl = 0 }
+
+  /* ---- rounds ---- */
+  won(m) { const g = m.g, w = g.score[0] > g.score[1] ? 0 : 1; return {t: [m.seats[w], m.seats[w + 2]], p: g.score[w] + (g.kind === 'hokm' ? (g.tricks[w] - g.tricks[1 - w]) / 100 : 0)} }
+  check(now) {
+    const S = this.S, r = this.round, hum = m => m.seats.some(x => !this.isBot(x));
+    // when all rooms with people are finished, nobody waits for a room of computers
+    if (r.ms.some(hum) && r.ms.every(m => m.g.phase === 'over' || !hum(m))) for (const m of r.ms) if (m.g.phase !== 'over') this.finish(m);
+    if (!r.ms.every(m => m.g.phase === 'over')) return;
+    if (r.ms.length === 1 && !r.bye) S.scr = 'end'; else { S.scr = 'res'; S.resAt = now + ROUND_PAUSE }
+  }
+  nextRound(now) {
+    const S = this.S, r = this.round, w = r.ms.map(m => this.won(m)).sort((a, b) => b.p - a.p).map(x => x.t); if (r.bye) w.push(r.bye);
+    const bye = w.length % 2 ? w.shift() : null, ms = [];
+    while (w.length) { const a = w.shift(), b = w.pop(); ms.push(this.mk([a[0], b[0], a[1], b[1]], now)) }
+    S.T.rounds.push({ms, bye}); S.scr = 'game'; S.resAt = 0;
+  }
+  lobby() { const S = this.S; S.scr = 'lobby'; S.T = null; S.resAt = 0; for (const p of S.ppl.filter(p => p.left)) this.drop(p.id); for (const p of S.ppl) p.bot = p.told = false; if (S.mode === 'rand' || S.rooms.flat().filter(x => x > 0).length !== S.ppl.length) this.mix() }
+
+  /* ---- messages from a player. Everything is checked here. ---- */
+  msg(id, m, now) {
+    const S = this.S, p = this.P(id); if (!p || !m || typeof m !== 'object') return false;
+    const host = S.host === id, lob = S.scr === 'lobby', my = S.scr === 'game' ? this.matchOf(id) : null, g = my?.g;
+    switch (m.t) {
+      case 'set':
+        if (!host || !lob) return false;
+        if (m.kind === 'pasur' || m.kind === 'hokm') S.kind = m.kind;
+        if (LENS[S.kind].includes(m.len)) S.len[S.kind] = m.len;
+        if (TURNS.includes(m.turn)) S.turn = m.turn;
+        if (typeof m.cover === 'boolean') S.cover = m.cover;
+        if (m.mode === 'hand') S.mode = 'hand'; if (m.mode === 'rand') { S.mode = 'rand'; this.mix() }
+        return true;
+      case 'swap': {
+        if (!host || !lob) return false; const [a, b] = Array.isArray(m.s) ? m.s : [], ok = q => Array.isArray(q) && S.rooms[q[0]] && Number.isInteger(q[1]) && q[1] >= 0 && q[1] < 4;
+        if (!ok(a) || !ok(b)) return false; S.mode = 'hand';
+        [S.rooms[a[0]][a[1]], S.rooms[b[0]][b[1]]] = [S.rooms[b[0]][b[1]], S.rooms[a[0]][a[1]]]; this.renum(); return true;
+      }
+      case 'kick': if (!host || !lob || m.id === id || !this.P(m.id)) return false; this.drop(m.id); return true;
+      case 'host': if (!host || m.id === id || !this.P(m.id)) return false; S.host = m.id; S.owner = m.id; S.moved = false; this.tell('host', m.id); return true;
+      case 'name': { const v = cleanName(m.name); if (!lob || !v || S.ppl.some(q => q !== p && q.name.toLowerCase() === v.toLowerCase())) return false; p.name = v; return true }
+      case 'start':
+        if (!host || !lob || !S.rooms.length) return false;
+        S.T = {rounds: [{ms: S.rooms.map(s => this.mk([...s], now)), bye: null}]}; S.scr = 'game'; for (const m of this.round.ms) this.plan(m, now, 600); return true;
+      case 'next': if (!host || S.scr !== 'res') return false; this.nextRound(now); return true;
+      case 'again': if (!host || S.scr !== 'end') return false; this.lobby(); return true;
+      case 'skip': // only when computers play and people watch
+        if (!host || S.scr !== 'game' || this.round.ms.some(m => m.seats.some(x => !this.isBot(x)))) return false;
+        for (const m of this.round.ms) this.finish(m); this.check(now); return true;
+      case 'play': {
+        if (!g || g.phase !== 'play' || my.seats[g.turn] !== id || !g.hands[g.turn].includes(m.c)) return false;
+        if (g.kind === 'hokm') { if (!hLegal(g, g.turn).includes(m.c)) return false; this.step(my, {c: m.c}, now); return true }
+        const k = takes(g.table, m.c), want = Array.isArray(m.s) ? m.s : []; let t = [];
+        if (k.length) { t = k.find(a => a.length === want.length && a.every(c => want.includes(c))); if (!t) return false }
+        this.step(my, {c: m.c, t}, now); return true;
+      }
+      case 'hokm': if (!g || g.phase !== 'hokm' || my.seats[g.turn] !== id || ![0, 1, 2, 3].includes(m.s)) return false; this.step(my, {s: m.s}, now); return true;
+      case 'ready': if (!g || g.phase !== 'hand' || my.ready.includes(id)) return false; my.ready.push(id); this.ready(my, now); return true;
+      case 'sub': { const a = my?.ask; if (!a || a.id !== m.id || a.id === id || !this.live(id) || this.isBot(a.id)) return false; this.sub(my, a.id, now); return true }
+      case 'leave':
+        if (lob) { this.drop(id); return true }
+        p.left = true; p.bot = true; p.on = false; p.lost = now; { const x = this.matchOf(id); if (x && x.g.phase !== 'over') { this.tell('left', id, x.seats); if (S.scr === 'game') { if (x.seats[x.g.turn] === id) this.plan(x, now); else if (x.g.phase === 'hand') this.ready(x, now); this.check(now) } } }
+        if (host) this.moveHost(); return true;
+      case 'fast': if (!S.solo) return false; S.fast = !!m.v; return true;
+    }
+    return false;
+  }
+  moveHost() { const S = this.S, q = S.ppl.find(p => p.on && p.id !== S.host); if (!q) return false; S.host = q.id; S.moved = true; this.tell('host', q.id); return true }
+
+  /* ---- clock ---- */
+  nextAt() {
+    const S = this.S, a = []; if (!this.anyone()) return 0; // everybody is away: the game waits for them
+    if (S.scr === 'game') { for (const m of this.round.ms) if (m.at) a.push(m.at); for (const p of S.ppl) if (!p.on && !p.told && !p.left && this.matchOf(p.id)) a.push(p.lost + GRACE) }
+    if (S.scr === 'res') a.push(S.resAt);
+    const h = this.P(S.host); if (h && !h.on) a.push(h.lost + (S.scr === 'lobby' ? HOST_LOBBY : HOST_GAME));
+    return a.length ? Math.min(...a) : 0;
+  }
+  tick(now) {
+    const S = this.S; if (!this.anyone()) return false; let ch = false;
+    if (S.scr === 'game') {
+      for (const p of S.ppl) if (!p.on && !p.told && !p.left && p.lost + GRACE <= now) { const m = this.matchOf(p.id); if (m) { p.told = true; if (m.g.phase !== 'over') this.tell('lost', p.id, m.seats); ch = true } }
+      for (const m of this.round.ms) if (S.scr === 'game' && m.at && m.at <= now) { this.run(m, now); ch = true }
+    }
+    if (S.scr === 'res' && S.resAt <= now) { this.nextRound(now); ch = true }
+    const h = this.P(S.host); if (h && !h.on && h.lost + (S.scr === 'lobby' ? HOST_LOBBY : HOST_GAME) <= now && this.moveHost()) ch = true;
+    return ch;
+  }
+
+  /* ---- what one player may see. Other hands and the undealt cards are never sent. ---- */
+  view(id, now) {
+    const S = this.S, lite = m => ({seats: m.seats, g: this.pub(m.g)}), cur = this.round, left = t => t ? Math.max(0, t - now) : 0; let my = null;
+    if (S.scr !== 'lobby') {
+      let k = cur.ms.findIndex(m => m.seats.includes(id)); const mine = k >= 0; if (!mine) k = 0; const m = cur.ms[k], g = m.g, s = mine ? m.seats.indexOf(id) : -1;
+      my = {k, mine, n: m.n, ev: m.ev, dl: left(m.dl), ask: mine ? m.ask : null, ready: m.ready.length, wait: m.seats.filter(x => this.live(x)).length, okd: m.ready.includes(id), next: g.phase === 'hand' ? left(m.at) : 0,
+        g: {...this.pub(g), hands: g.hands.map((h, i) => i === s ? h : h.length), turn: g.turn, dealer: g.dealer, table: g.table, surs: g.surs, deal: g.deal, log: g.log, res: g.res, trick: g.trick, lastT: g.lastT}};
+    }
+    return {you: id, on: !!this.P(id)?.on, code: S.code, solo: S.solo, scr: S.scr, host: S.host, kind: S.kind, len: S.len, turn: S.turn, cover: S.cover, mode: S.mode, fast: S.fast, rooms: S.rooms,
+      ppl: S.ppl.map(p => ({id: p.id, name: p.name, on: p.on || !p.told && now - p.lost < GRACE, bot: p.bot})),
+      rounds: S.T ? S.T.rounds.map(r => ({bye: r.bye, ms: r.ms.map(lite)})) : null, my, resIn: S.scr === 'res' ? left(S.resAt) : 0,
+      say: S.say.filter(x => !x.to || x.to.includes(id)).map(({n, k, id}) => ({n, k, id}))};
+  }
+  pub(g) { return {kind: g.kind, target: g.target, score: g.score, no: g.no, phase: g.phase, trump: g.trump, hakem: g.hakem, tricks: g.tricks, piles: g.piles?.map(p => p.length)} }
+}

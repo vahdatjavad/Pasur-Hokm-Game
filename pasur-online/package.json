@@ -1,0 +1,15 @@
+{
+  "name": "pasur-online",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy",
+    "test": "node test/sim.mjs",
+    "build:offline": "node tools/build-offline.mjs"
+  },
+  "devDependencies": {
+    "wrangler": "^4.175.0"
+  }
+}

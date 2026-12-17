@@ -1,0 +1,74 @@
+# Pasur and Hokm: plan and decisions
+
+Last updated: 17 December 2026
+
+## Decided by Javad
+- Two games: Pasur and Hokm.
+- Tournament: rooms of 4 (two teams of 2). Room winners meet until there is a final winner.
+- Teams are mixed randomly or chosen by hand. The computer fills empty seats.
+- Phones first. Most people will play on a small screen.
+- Persian card names: pik, del, khesht, geshniz (or khâj); âs (tak), shâh, bibi, sarbâz.
+- Final version: Javad sends a web address. Friends open it, write their name and play.
+- Players can see the results of all rooms live, at the same time.
+- The players choose the game length themselves. There is no fixed rule for rooms or the final.
+- Time limit to play a card, chosen in the settings: 15, 20, 30, 45 seconds or 1 minute.
+- If a player loses internet, a popup asks the other players. The computer takes the seat only if another player presses Yes.
+- The host can turn "Computer plays for slow players" on or off.
+- One player is the host. The host starts the group game and others join. The host role can move to another player if something happens.
+- The first page has three choices: "Join a game" (with a code), "Open a new game" (makes a code) and "Play alone" (no code).
+- A game code has 5 letters and one number from 1 to 9, for example KTRMB7. The letters I, L and O are not used. Friends can also use the link.
+- Any group in the world can open its own game. No playing with strangers ("Play with anyone") for now.
+- Players can look at the last cards that were collected.
+- Much later: sign in with a Gmail account.
+
+## Online version (built 17 December 2026, not yet on the internet)
+- Decided by Javad: run it on the free Cloudflare plan.
+- The code is in the folder `pasur-online`. Its README has the setup steps.
+- The web address is chosen, but it is not written here because it may change.
+- To put it online or update it: run `publish.sh` in the main folder.
+- Tested on Cloudflare's local system with up to 5 browsers. Not yet tested on the real internet or on real phones.
+- Up to 16 players in one game. A game that nobody uses for one day is deleted.
+- If a player loses internet and nobody else in the room is connected, the computer plays for them after the time limit, so the other rooms do not wait forever.
+- A host who is away for 30 seconds in a game, or 3 minutes in the lobby, loses the role to another player. The first host gets it back after returning.
+
+## Demo
+- The first demo is in the folder `demo`.
+- One person plays; the computer plays everyone else. It is not online yet.
+
+## Rules used in the demo (not yet confirmed by Javad)
+- Pasur: one hand, or first to 62. No Sur in the last deal or with 50 points or more. A Sur cancels a Sur of the other team.
+- Hokm: one hand, or first to 3 or 7 points. The hâkem sees 5 cards and chooses the hokm. 7 tricks win a hand (1 point). Kot (7 to 0) is 2 points, or 3 points against the hâkem's team. The first hâkem is random.
+
+## How rooms and rounds work in the demo (not yet confirmed by Javad)
+- Every room plays at its own speed. A team that finishes early waits and watches the live scores.
+- The next round starts when all rooms are finished.
+- 2 rooms: the two winning teams play the final.
+- 3 rooms: the winning team with the best score goes straight to the final. The other two play a semi-final.
+- 4 rooms: best score against lowest score, and the two middle teams against each other. Then the final.
+- The score starts again from 0 in each round.
+
+## Time limit details in the demo (not yet confirmed by Javad)
+- The first setting is 30 seconds.
+- If a connected player is too slow, the computer plays one card for them. If they already selected a card, that card is played. They keep their seat.
+
+- With "Computer plays for slow players" off, the game waits for the slow player.
+
+## Host details (proposed, not yet confirmed by Javad)
+- The host chooses the game, length, time limit and teams, and starts the game. Each player chooses their own card names.
+- The host can give the role to another player at any time.
+- If the host loses internet, another connected player becomes host automatically.
+- The game is kept on the server, not on the host's phone, so it continues without the host.
+
+## Last cards in the demo (not yet confirmed by Javad)
+- Hokm: the last trick only. Pasur: the last 4 cards played and what each one took.
+- Older cards are not shown, because remembering cards is part of the game.
+
+## Lost internet in the online version
+- The server keeps the game, so nothing is lost. The player's seat and cards are kept.
+- When it is that player's turn, the popup opens for the other players in the room: "Yes, let the computer play" or "No, wait". One Yes is enough (not yet confirmed by Javad).
+- After "No, wait", the room waits for the chosen time limit, and then the popup asks again.
+- The player can come back at any time and take the seat again, also in a later round.
+- The player's phone keeps a secret key, so another person cannot take the seat by typing the same name.
+
+## Still open
+- Is the final winner a team of 2, or one person?

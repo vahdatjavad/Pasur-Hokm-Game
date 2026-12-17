@@ -1,0 +1,223 @@
+<div align="center">
+
+# Pasur & Hokm
+
+### پاسور و حکم
+
+Two classic Persian card games for the browser. Made for phones, works on computers too.
+
+## [▶ Play now against the computer](https://vahdatjavad.github.io/Pasur-Hokm-Game/)
+
+Free. No sign-in. Nothing to install.
+
+<img src="docs/images/first-page.png" width="230" alt="First page: write your name and press Play"> <img src="docs/images/pasur-choose.png" width="230" alt="A Pasur table. An ace can take several groups of cards that make 11"> <img src="docs/images/hokm-play.png" width="230" alt="A Hokm table. The player must follow del (hearts)">
+
+</div>
+
+## Contents
+
+- [Start in one minute](#start-in-one-minute)
+- [The cards and their Persian names](#the-cards-and-their-persian-names)
+- [How to play Pasur](#how-to-play-pasur)
+- [How to play Hokm](#how-to-play-hokm)
+- [Play with friends](#play-with-friends)
+- [For developers](#for-developers)
+
+## Start in one minute
+
+1. Open the [game](https://vahdatjavad.github.io/Pasur-Hokm-Game/) and write your name.
+2. Choose **Pasur** or **Hokm**, and press **Start playing**.
+3. Tap a card to select it. Then tap the yellow button to play it.
+
+You play in a team of two. Your partner sits opposite you, and the computer plays the other three seats.
+
+**New to both games?** Start with Pasur. You only need to make 11.
+
+**No internet?** Download [`docs/index.html`](docs/index.html) (use the download button on that page) and open it in a browser. The whole game is in that one file.
+
+## The cards and their Persian names
+
+Both games use a normal pack of 52 cards without jokers. The game shows Persian names. You can change them to Persian script or English in the settings.
+
+| Suit | Persian name | In Persian | | Card | Persian name | In Persian |
+|:---:|---|:---:|---|:---:|---|:---:|
+| ♠ Spades | Pik | پیک | | A | Âs, or Tak | آس / تک |
+| ♥ Hearts | Del | دل | | K | Shâh | شاه |
+| ♦ Diamonds | Khesht | خشت | | Q | Bibi | بی‌بی |
+| ♣ Clubs | Geshniz, or Khâj | گشنیز / خاج | | J | Sarbâz | سرباز |
+
+So the king of hearts is *shâh-e del*, and the 10 of diamonds is *10 khesht*.
+
+---
+
+## How to play Pasur
+
+Pasur is a fishing game. You use one card from your hand to take cards from the table. It is also known as *Haft Khâj* ("seven clubs") and *Chahâr Barg* ("four cards").
+
+**Goal:** take the cards that give points. The most important are the clubs (geshniz).
+
+### The deal
+
+- Four cards are placed face up on the table. There is never a sarbâz (J) among them.
+- Each player gets 4 cards. When everyone has played them, each player gets 4 more, and then 4 more. That is three deals, and the pack is finished.
+
+### Your turn
+
+Play one card. What it takes depends on the card:
+
+| You play | It takes |
+|---|---|
+| **A number card** (âs = 1, and 2 to 10) | Number cards that make **11** together with your card |
+| **Shâh** (K) | One shâh |
+| **Bibi** (Q) | One bibi |
+| **Sarbâz** (J) | **All** number cards and all sarbâz cards. It leaves shâh and bibi on the table |
+
+If your card takes nothing, it stays on the table. If it can take something, it must take. When there is more than one way to do that, you choose.
+
+**Examples for making 11**
+
+| Your card | On the table | You can take |
+|:---:|---|---|
+| 4 | 7, 9, K | 7, because 4 + 7 = 11 |
+| 5 | 2, 4, 10 | 2 and 4, because 5 + 2 + 4 = 11 |
+| A | 10, 6, 4 | either 10, or 6 and 4. Not both |
+| 8 | 5, 6, Q | nothing, so the 8 stays on the table |
+
+Your card and the cards it takes go to your team's pile. After the last card of the hand, the team that took cards most recently also gets everything left on the table.
+
+### Sur
+
+If you take **every** card on the table, that is a **Sur**. It is worth 5 points. There are four special rules:
+
+- A sarbâz never makes a Sur.
+- If the other team already has a Sur, yours cancels one of theirs and you do not get a new one.
+- There is no Sur in the third (last) deal.
+- A team that already has 50 points or more cannot make a Sur.
+
+### Points
+
+| What your team took | Points |
+|---|:---:|
+| 7 or more geshniz (♣) | 7 |
+| 10 khesht (10♦) | 3 |
+| 2 geshniz (2♣) | 2 |
+| Each âs (A) | 1 |
+| Each sarbâz (J) | 1 |
+| Each Sur | 5 |
+
+There are 20 points in each hand, plus the Surs.
+
+<img src="docs/images/pasur-points.png" width="230" align="right" alt="The points table after a hand of Pasur">
+
+**Example.** In the picture, one team took 8 geshniz (7 points), 2 âs (2 points), 1 sarbâz (1 point) and the 2 geshniz (2 points). That makes 12. The other team has 8.
+
+### Who wins?
+
+- **One hand:** the team with more points wins.
+- **First to 62:** you play more hands and add the points. When a team has 62 or more, the team with the higher score wins.
+
+If the scores are equal, you play one more hand.
+
+### Tips for beginners
+
+- Take geshniz (♣) whenever you can. The seventh one gives all 7 points.
+- Do not leave a total of 10 or less on the table without thinking. One card can take it all and make a Sur.
+- Keep a sarbâz until the table is full of good cards.
+- Remember which cards have been played. **Last cards** shows only the last four.
+
+<br clear="right">
+
+---
+
+## How to play Hokm
+
+Hokm is a game of tricks with a trump suit. In each trick (*dast*), everyone plays one card and the best card wins. *Hokm* means "command": the hokm suit beats all the others.
+
+**Goal:** your team must be the first to win **7 tricks**.
+
+### The start
+
+1. One player is the **hâkem** (the ruler). The first hâkem is chosen at random.
+2. Everyone gets 5 cards. The hâkem looks at their own 5 cards and chooses the **hokm**, the strongest suit for this hand.
+3. The rest of the cards are dealt. Now everyone has 13.
+
+<img src="docs/images/hokm-choose.png" width="230" alt="The hâkem chooses the hokm after seeing five cards"> <img src="docs/images/hokm-result.png" width="230" alt="The result: 7 tricks to 4">
+
+### Playing a trick
+
+- The hâkem plays the first card of the hand. It can be any card.
+- The others must play the **same suit** if they have it.
+- If you do not have that suit, you can play any card. You can use a hokm card to win the trick, or throw away a card you do not need.
+- The winner of the trick starts the next one.
+
+**Which card wins?** If there are hokm cards in the trick, the highest hokm wins. If not, the highest card of the suit that was played first wins. The order is A (highest), K, Q, J, 10, 9, down to 2.
+
+**Example.** The hokm is ♠ pik.
+
+| | First card | Second | Third | Fourth | Winner |
+|---|:---:|:---:|:---:|:---:|---|
+| Trick 1 | 9♥ | K♥ | 3♥ | A♥ | **A♥**, the highest del |
+| Trick 2 | A♦ | 5♦ | 2♠ | 10♦ | **2♠**, because even a small hokm beats an âs |
+| Trick 3 | 7♣ | A♥ | Q♣ | 4♣ | **Q♣**. The A♥ is not geshniz and not hokm |
+
+### Points
+
+| Result | Points |
+|---|:---:|
+| Your team wins 7 tricks | 1 |
+| **Kot:** the hâkem's team wins 7 to 0 | 2 |
+| **Kot against the hâkem:** the other team wins 7 to 0 | 3 |
+
+If the hâkem's team wins the hand, the same player is hâkem again. If not, the player to the right becomes hâkem.
+
+You can play **one hand**, or be the **first to 3** or **first to 7** points.
+
+### Tips for beginners
+
+- As hâkem, choose a suit in which you have many cards. High cards help too.
+- If your partner is already winning the trick, do not waste a high card.
+- If you have only one card of a suit, play it early. Later you can use a hokm when that suit is played.
+- Count the hokm cards. There are 13.
+
+---
+
+## Play with friends
+
+There is also an **online version** for groups of 1 to 16 people. The person who organises the game shares the link.
+
+- One person presses **Open a new game** and gets a code with 5 letters and 1 number, such as `KTRMB7`. Friends join with the code or the link.
+- Players sit in rooms of four, in teams of two. Teams are mixed at random or chosen by hand.
+- The winning teams of the rooms meet until one team is left.
+- The computer fills empty seats. It can also play for someone who loses their connection, if another player agrees.
+- Everyone can see the results of all rooms live.
+
+The public page on GitHub has only the one-player version, because GitHub Pages cannot run a game server.
+
+---
+
+## For developers
+
+Plain JavaScript, HTML and CSS. The online version runs on Cloudflare Workers with Durable Objects. You need [Node.js](https://nodejs.org) 22 or newer.
+
+```bash
+git clone https://github.com/vahdatjavad/Pasur-Hokm-Game.git
+cd Pasur-Hokm-Game/pasur-online
+npm install
+npm run dev              # online version at http://localhost:8787
+npm test                 # plays hundreds of games to find errors
+npm run build:offline    # makes docs/index.html again
+```
+
+To put your own online version on the internet, run `bash publish.sh` in the main folder. The [code README](pasur-online/README.md) explains the steps and how the server works.
+
+| Folder or file | What is in it |
+|---|---|
+| [`pasur-online/`](pasur-online) | The full game: rules, computer players, page and server |
+| [`docs/`](docs) | The offline one-player version (GitHub Pages) and the pictures |
+| [`planning/`](planning) | The first idea and the decisions |
+| [`demo/`](demo) | The first demo, kept for history |
+| [`publish.sh`](publish.sh) | Publishes the online version to Cloudflare |
+
+The offline page is built from the same files as the online game, so both always have the same rules.
+
+Fonts: [Lalezar](pasur-online/public/fonts/LICENSE-Lalezar.txt) and [Vazirmatn](pasur-online/public/fonts/LICENSE-Vazirmatn.txt), SIL Open Font License 1.1.
