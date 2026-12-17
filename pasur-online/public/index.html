@@ -108,6 +108,7 @@ form{display:flex;gap:8px}input{flex:1;width:100%;min-height:44px;border:2px sol
    <section id="secp"><h2 id="pcount">Players</h2><ul id="plist"></ul>
     <p class="hint" id="addmsg" role="status"></p><div class="hst"><p id="hl"></p><button id="hb">Change host</button></div></section>
    <section><h2>Game length</h2><div class="seg" id="len"></div><p class="hint" id="lenh"></p></section>
+   <section id="secc"><h2>Sur cut-off</h2><div class="seg" id="cut"></div><p class="hint" id="cuth"></p></section>
    <section><h2>Time to play a card</h2><div class="seg" id="tl"></div></section>
    <section><h2>Computer plays for slow players</h2><div class="seg" id="cv"><button id="cv1" data-v="1">On</button><button id="cv0" data-v="0">Off</button></div><p class="hint" id="cvh"></p></section>
    <section id="secr"><h2>Allow redeal on weak hand <small>(no ace/face cards)</small></h2><div class="seg" id="rdl"><button id="rdl1" data-v="1">On</button><button id="rdl0" data-v="0">Off</button></div><p class="hint" id="rdlh"></p></section>
@@ -133,7 +134,7 @@ form{display:flex;gap:8px}input{flex:1;width:100%;min-height:44px;border:2px sol
 #felt{display:grid;grid-template:"l t r" auto "c c c" minmax(0,1fr) "b b b" auto/1fr 1fr 1fr;margin:0 2px 2px;padding:26px 22px 26px;gap:2px}
 #felt>div{z-index:1}
 .pl{text-align:center;display:grid;justify-items:center;align-content:start;gap:3px}.pl .pill{font-size:14px;padding:3px 10px}.pl.turn .pill,.mine .tn{outline:3px solid var(--sun);outline-offset:1px}
-.fan{display:flex;--cw:24px;min-height:35px;align-items:center}.fan .card+.card{margin-left:-15px}.fan b{margin-left:5px;font-size:14px}.pl small,.mine small{font-size:13px;font-weight:800;color:var(--ink);background:var(--sun);border-radius:6px;padding:0 7px}
+.fan{display:flex;justify-content:center;position:relative;width:100%;--cw:24px;--st:9px;min-height:35px;align-items:center}.fan .card+.card{margin-left:calc(min(var(--st),(100% - var(--cw))/(var(--n) - 1)) - var(--cw))}.fan b{position:absolute;bottom:-7px;left:50%;translate:-50% 0;font-size:13px;line-height:1.35;padding:0 7px;border-radius:9px;background:var(--ivory);color:var(--ink);box-shadow:0 0 0 1.500px var(--ind)}.fan.hk{margin-bottom:6px}.pl small,.mine small{font-size:13px;font-weight:800;color:var(--ink);background:var(--sun);border-radius:6px;padding:0 7px}
 #p1{grid-area:r}#p2{grid-area:t}#p3{grid-area:l}
 #tab{grid-area:c;display:flex;flex-wrap:wrap;gap:6px;place-content:center;align-items:center;position:relative;padding:4px 0}
 #tab.many .card{width:calc(var(--cw)*.74)}
@@ -155,6 +156,7 @@ form{display:flex;gap:8px}input{flex:1;width:100%;min-height:44px;border:2px sol
 #act{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;align-items:center;min-height:54px;max-height:158px;overflow-y:auto;width:min(100%,560px);background:var(--ind);border-radius:12px;padding:5px 8px;text-align:center;font-size:15px;line-height:1.3}
 #act button{background:var(--sun);color:var(--ink);font-weight:800;padding:6px 14px}#act .su{background:var(--ivory);padding:6px 10px;flex:1 1 40%}#act.tall{max-height:210px}#act #redeal{flex:1 1 100%}#act svg,.mine svg{width:15px;height:15px;vertical-align:-2px;fill:#24130f}#act svg.r,.mine svg.r{fill:#b3202f}
 .mine{display:flex;gap:4px 10px;align-items:center;flex-wrap:wrap;justify-content:center;font-size:14px;font-weight:600}.mine .trump{background:var(--ivory);color:var(--ink);border-radius:8px;padding:1px 9px;font-weight:800}
+.ln{flex:1 1 100%;display:flex;justify-content:center;align-items:center;gap:8px}.pp{display:inline-flex;gap:2px;font-style:normal}.pp u{width:7px;height:7px;border-radius:9px;border:1.500px solid currentColor;opacity:.55}.pp .on{background:currentColor;opacity:1}.set .pp .on{background:var(--sun);border-color:var(--sun)}.tly{display:flex;align-items:center;gap:6px;border-radius:9px;padding:2px 9px;font-weight:800;max-width:50%}.tly>span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.tly b{font:400 20px/1.1 var(--disp)}.tly .pp{flex:none}
 .mine>span{text-shadow:0 1px 2px var(--red2)}.mine .trump{text-shadow:none}
 .pk{animation:come .28s ease-out}.gone{animation:leave .3s ease-in forwards;animation-delay:var(--wait)}.pk.gone{animation:come .28s ease-out,leave .3s ease-in var(--wait) forwards}
 @keyframes come{from{translate:var(--fx) var(--fy);opacity:.3}}@keyframes leave{to{translate:var(--x) var(--y);scale:.5;opacity:0}}
@@ -163,9 +165,10 @@ form{display:flex;gap:8px}input{flex:1;width:100%;min-height:44px;border:2px sol
 #end{grid-area:1/1/-1/-1;place-self:center;z-index:5!important;background:var(--ivory);color:var(--ink);border-radius:16px;padding:16px;width:min(480px,100%);max-height:100%;overflow:auto}
 #end .a{box-shadow:inset 0 0 0 2px #bfa77c}#end h2{font-size:28px;color:var(--red)}#end table{width:100%;border-collapse:collapse;margin:8px 0}#end td,#end th{padding:4px;text-align:center;border-bottom:1px solid #dcc9a4;font-size:15px;line-height:1.35}#end td:first-child,#end th:first-child{text-align:left}#end tr:last-child td{font:400 24px/1.2 var(--disp);border:0}#end th .pill{font-size:13px;white-space:normal;border-radius:10px;line-height:1.25}#end .go{width:100%}
 @media(hover:hover){#hand button:not(:disabled):hover{transform:translateY(-7px)}#hand button[aria-pressed=true]:hover{transform:translateY(-12px)}}
-@media(max-height:610px){#felt{padding-block:20px}.pl .fan{display:none}}
+@media(max-width:374px){.pp u{width:5px;height:5px;border-width:1px}.tly{padding:2px 7px;gap:5px}}
+@media(max-height:610px){#felt{padding-block:20px}.pl .fan{display:none}.pl .fan.hk{display:flex;min-height:0;margin:0}.pl .fan.hk .card{display:none}.pl .fan.hk b{position:static;translate:none}#tab.trick{--cw:44px}.tp.q0{transform:translateY(34%)}.tp.q2{transform:translateY(-34%)}}
 @media(min-width:760px){#score i{display:inline}#score em{display:none}#game{--cw:clamp(50px,min(8.5vw,11vh),88px)}.bar{padding:8px 16px}.bar h2{font-size:24px;max-width:none}.sc .pill{font-size:15px;padding:4px 12px}
-#felt{grid-template:". t ." auto "l c r" minmax(0,1fr) "b b b" auto/130px 1fr 130px;margin:0 10px 8px;padding:46px 52px 50px;gap:4px}#p1,#p3{align-self:center}.fan{--cw:34px;min-height:49px}.fan .card+.card{margin-left:-20px}
+#felt{grid-template:". t ." auto "l c r" minmax(0,1fr) "b b b" auto/130px 1fr 130px;margin:0 10px 8px;padding:46px 52px 50px;gap:4px}#p1,#p3{align-self:center}.fan{--cw:34px;--st:14px;min-height:49px}
 #tab{gap:8px}#hand.big .rw{display:contents}#hand.big{display:flex;justify-content:center;width:min(100%,760px)}#hand.big .rw:not(:last-child) button:last-child{flex-shrink:1!important}#act .su,#act #redeal{flex:0 1 auto}}
 </style>
 <main id="game" hidden>
@@ -203,11 +206,12 @@ dialog h2{font-size:32px;color:var(--red)}dialog h3{font-size:22px;margin:18px 0
 <dialog id="sdlg" aria-labelledby="sdt"><h2 id="sdt" tabindex="-1" autofocus style="outline:0">Do you want to play now?</h2><p>The game has already started. You can take the seat of a computer player and continue with its cards and score.</p><div class="ml" id="sdb"></div><button class="go" id="sdx">No, just watch</button></dialog>
 <dialog id="rdlg" aria-labelledby="rdt"><h2 id="rdt" tabindex="-1" autofocus style="outline:0">All rooms, live</h2><div class="bd" id="rb"></div><button class="go" id="rdx">Back to the game</button></dialog>
 <dialog id="rules" aria-labelledby="rt"><h2 id="rt">Rules</h2>
-<div id="rp"><h3>Pasur</h3><p>Two teams of two, or one against one. Partners sit opposite each other. Everyone gets 4 cards, three times. Four cards start open on the table.</p>
+<div id="rp"><h3>Pasur</h3><p>Two teams of two, or one against one. Partners sit opposite each other. Everyone gets 4 cards, three times. Each time is one set. Four cards start open on the table.</p>
 <ul><li>Number cards must make 11. A 4 takes a 7. A 5 takes a 4 and a 2. An âs counts as 1.</li><li>A shâh takes one shâh. A bibi takes one bibi.</li><li>A sarbâz takes all number cards and sarbâz cards. It leaves shâh and bibi.</li><li>If your card takes nothing, it stays on the table.</li><li>After the last card, the team that took cards last gets what is left.</li></ul>
-<p><b>Sur:</b> take every card on the table without a sarbâz. If the other team has a Sur, yours cancels one of theirs instead. There is no Sur in the last 4 cards, or for a team that has 50 points or more.</p>
+<p><b>Sur:</b> take every card on the table without a sarbâz. If the other team has a Sur, yours cancels one of theirs instead. There is no Sur in the last set.</p>
+<p><b>Sur cut-off:</b> in a game to 62, a team with many points cannot score a Sur any more. They still play and take cards. The host chooses the limit: 40, 45, 50, 55 or no limit. Normally it is 50. The points of the finished hands count, not the points of the hand that you play now.</p>
 <p><b>Points:</b> 7 or more geshniz 7, 10 khesht 3, 2 geshniz 2, each âs 1, each sarbâz 1, each Sur 5.</p>
-<p><b>2 players:</b> one against one, no teams. Everyone gets 4 cards, six times. There is no Sur in the sixth deal. All other rules are the same.</p></div>
+<p><b>2 players:</b> one against one, no teams. Everyone gets 4 cards, six times. There are 6 sets, and no Sur in the sixth set. All other rules are the same.</p></div>
 <div id="rh"><h3>Hokm</h3><p>Two teams of two. Partners sit opposite each other. Everyone gets 13 cards.</p>
 <ul><li>One player is the hâkem. The hâkem sees 5 cards and chooses the hokm. The hokm is the strongest suit.</li><li><b>Redeal (پخش مجدد):</b> a house rule that the host can turn on. If the 5 cards of the hâkem have no âs, shâh, bibi or sarbâz, the hâkem can ask for new cards for everyone. This is possible 2 times in a hand.</li><li>The hâkem plays first. Everyone must play the same suit if they have it.</li><li>If you do not have that suit, you can play any card. A hokm card beats the other suits.</li><li>The best card wins the trick (dast). That player starts the next trick. Âs is the highest, then shâh, bibi, sarbâz, 10, down to 2.</li><li>The first team with 7 tricks wins the hand and gets 1 point.</li><li><b>Kot:</b> winning 7 to 0 gives 2 points. If the hâkem's team loses 7 to 0, the other team gets 3 points.</li><li>If the hâkem's team wins, the hâkem stays. If not, the next player on the right is hâkem.</li></ul></div>
 <h3>Card names</h3><table class="gl" id="gl"></table>

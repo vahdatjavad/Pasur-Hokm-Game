@@ -110,6 +110,7 @@ form{display:flex;gap:8px}input{flex:1;width:100%;min-height:44px;border:2px sol
    <section id="secp"><h2 id="pcount">Players</h2><ul id="plist"></ul>
     <p class="hint" id="addmsg" role="status"></p><div class="hst"><p id="hl"></p><button id="hb">Change host</button></div></section>
    <section><h2>Game length</h2><div class="seg" id="len"></div><p class="hint" id="lenh"></p></section>
+   <section id="secc"><h2>Sur cut-off</h2><div class="seg" id="cut"></div><p class="hint" id="cuth"></p></section>
    <section><h2>Time to play a card</h2><div class="seg" id="tl"></div></section>
    <section><h2>Computer plays for slow players</h2><div class="seg" id="cv"><button id="cv1" data-v="1">On</button><button id="cv0" data-v="0">Off</button></div><p class="hint" id="cvh"></p></section>
    <section id="secr"><h2>Allow redeal on weak hand <small>(no ace/face cards)</small></h2><div class="seg" id="rdl"><button id="rdl1" data-v="1">On</button><button id="rdl0" data-v="0">Off</button></div><p class="hint" id="rdlh"></p></section>
@@ -135,7 +136,7 @@ form{display:flex;gap:8px}input{flex:1;width:100%;min-height:44px;border:2px sol
 #felt{display:grid;grid-template:"l t r" auto "c c c" minmax(0,1fr) "b b b" auto/1fr 1fr 1fr;margin:0 2px 2px;padding:26px 22px 26px;gap:2px}
 #felt>div{z-index:1}
 .pl{text-align:center;display:grid;justify-items:center;align-content:start;gap:3px}.pl .pill{font-size:14px;padding:3px 10px}.pl.turn .pill,.mine .tn{outline:3px solid var(--sun);outline-offset:1px}
-.fan{display:flex;--cw:24px;min-height:35px;align-items:center}.fan .card+.card{margin-left:-15px}.fan b{margin-left:5px;font-size:14px}.pl small,.mine small{font-size:13px;font-weight:800;color:var(--ink);background:var(--sun);border-radius:6px;padding:0 7px}
+.fan{display:flex;justify-content:center;position:relative;width:100%;--cw:24px;--st:9px;min-height:35px;align-items:center}.fan .card+.card{margin-left:calc(min(var(--st),(100% - var(--cw))/(var(--n) - 1)) - var(--cw))}.fan b{position:absolute;bottom:-7px;left:50%;translate:-50% 0;font-size:13px;line-height:1.35;padding:0 7px;border-radius:9px;background:var(--ivory);color:var(--ink);box-shadow:0 0 0 1.500px var(--ind)}.fan.hk{margin-bottom:6px}.pl small,.mine small{font-size:13px;font-weight:800;color:var(--ink);background:var(--sun);border-radius:6px;padding:0 7px}
 #p1{grid-area:r}#p2{grid-area:t}#p3{grid-area:l}
 #tab{grid-area:c;display:flex;flex-wrap:wrap;gap:6px;place-content:center;align-items:center;position:relative;padding:4px 0}
 #tab.many .card{width:calc(var(--cw)*.74)}
@@ -157,6 +158,7 @@ form{display:flex;gap:8px}input{flex:1;width:100%;min-height:44px;border:2px sol
 #act{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;align-items:center;min-height:54px;max-height:158px;overflow-y:auto;width:min(100%,560px);background:var(--ind);border-radius:12px;padding:5px 8px;text-align:center;font-size:15px;line-height:1.3}
 #act button{background:var(--sun);color:var(--ink);font-weight:800;padding:6px 14px}#act .su{background:var(--ivory);padding:6px 10px;flex:1 1 40%}#act.tall{max-height:210px}#act #redeal{flex:1 1 100%}#act svg,.mine svg{width:15px;height:15px;vertical-align:-2px;fill:#24130f}#act svg.r,.mine svg.r{fill:#b3202f}
 .mine{display:flex;gap:4px 10px;align-items:center;flex-wrap:wrap;justify-content:center;font-size:14px;font-weight:600}.mine .trump{background:var(--ivory);color:var(--ink);border-radius:8px;padding:1px 9px;font-weight:800}
+.ln{flex:1 1 100%;display:flex;justify-content:center;align-items:center;gap:8px}.pp{display:inline-flex;gap:2px;font-style:normal}.pp u{width:7px;height:7px;border-radius:9px;border:1.500px solid currentColor;opacity:.55}.pp .on{background:currentColor;opacity:1}.set .pp .on{background:var(--sun);border-color:var(--sun)}.tly{display:flex;align-items:center;gap:6px;border-radius:9px;padding:2px 9px;font-weight:800;max-width:50%}.tly>span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.tly b{font:400 20px/1.1 var(--disp)}.tly .pp{flex:none}
 .mine>span{text-shadow:0 1px 2px var(--red2)}.mine .trump{text-shadow:none}
 .pk{animation:come .28s ease-out}.gone{animation:leave .3s ease-in forwards;animation-delay:var(--wait)}.pk.gone{animation:come .28s ease-out,leave .3s ease-in var(--wait) forwards}
 @keyframes come{from{translate:var(--fx) var(--fy);opacity:.3}}@keyframes leave{to{translate:var(--x) var(--y);scale:.5;opacity:0}}
@@ -165,9 +167,10 @@ form{display:flex;gap:8px}input{flex:1;width:100%;min-height:44px;border:2px sol
 #end{grid-area:1/1/-1/-1;place-self:center;z-index:5!important;background:var(--ivory);color:var(--ink);border-radius:16px;padding:16px;width:min(480px,100%);max-height:100%;overflow:auto}
 #end .a{box-shadow:inset 0 0 0 2px #bfa77c}#end h2{font-size:28px;color:var(--red)}#end table{width:100%;border-collapse:collapse;margin:8px 0}#end td,#end th{padding:4px;text-align:center;border-bottom:1px solid #dcc9a4;font-size:15px;line-height:1.35}#end td:first-child,#end th:first-child{text-align:left}#end tr:last-child td{font:400 24px/1.2 var(--disp);border:0}#end th .pill{font-size:13px;white-space:normal;border-radius:10px;line-height:1.25}#end .go{width:100%}
 @media(hover:hover){#hand button:not(:disabled):hover{transform:translateY(-7px)}#hand button[aria-pressed=true]:hover{transform:translateY(-12px)}}
-@media(max-height:610px){#felt{padding-block:20px}.pl .fan{display:none}}
+@media(max-width:374px){.pp u{width:5px;height:5px;border-width:1px}.tly{padding:2px 7px;gap:5px}}
+@media(max-height:610px){#felt{padding-block:20px}.pl .fan{display:none}.pl .fan.hk{display:flex;min-height:0;margin:0}.pl .fan.hk .card{display:none}.pl .fan.hk b{position:static;translate:none}#tab.trick{--cw:44px}.tp.q0{transform:translateY(34%)}.tp.q2{transform:translateY(-34%)}}
 @media(min-width:760px){#score i{display:inline}#score em{display:none}#game{--cw:clamp(50px,min(8.5vw,11vh),88px)}.bar{padding:8px 16px}.bar h2{font-size:24px;max-width:none}.sc .pill{font-size:15px;padding:4px 12px}
-#felt{grid-template:". t ." auto "l c r" minmax(0,1fr) "b b b" auto/130px 1fr 130px;margin:0 10px 8px;padding:46px 52px 50px;gap:4px}#p1,#p3{align-self:center}.fan{--cw:34px;min-height:49px}.fan .card+.card{margin-left:-20px}
+#felt{grid-template:". t ." auto "l c r" minmax(0,1fr) "b b b" auto/130px 1fr 130px;margin:0 10px 8px;padding:46px 52px 50px;gap:4px}#p1,#p3{align-self:center}.fan{--cw:34px;--st:14px;min-height:49px}
 #tab{gap:8px}#hand.big .rw{display:contents}#hand.big{display:flex;justify-content:center;width:min(100%,760px)}#hand.big .rw:not(:last-child) button:last-child{flex-shrink:1!important}#act .su,#act #redeal{flex:0 1 auto}}
 </style>
 <main id="game" hidden>
@@ -205,11 +208,12 @@ dialog h2{font-size:32px;color:var(--red)}dialog h3{font-size:22px;margin:18px 0
 <dialog id="sdlg" aria-labelledby="sdt"><h2 id="sdt" tabindex="-1" autofocus style="outline:0">Do you want to play now?</h2><p>The game has already started. You can take the seat of a computer player and continue with its cards and score.</p><div class="ml" id="sdb"></div><button class="go" id="sdx">No, just watch</button></dialog>
 <dialog id="rdlg" aria-labelledby="rdt"><h2 id="rdt" tabindex="-1" autofocus style="outline:0">All rooms, live</h2><div class="bd" id="rb"></div><button class="go" id="rdx">Back to the game</button></dialog>
 <dialog id="rules" aria-labelledby="rt"><h2 id="rt">Rules</h2>
-<div id="rp"><h3>Pasur</h3><p>Two teams of two, or one against one. Partners sit opposite each other. Everyone gets 4 cards, three times. Four cards start open on the table.</p>
+<div id="rp"><h3>Pasur</h3><p>Two teams of two, or one against one. Partners sit opposite each other. Everyone gets 4 cards, three times. Each time is one set. Four cards start open on the table.</p>
 <ul><li>Number cards must make 11. A 4 takes a 7. A 5 takes a 4 and a 2. An âs counts as 1.</li><li>A shâh takes one shâh. A bibi takes one bibi.</li><li>A sarbâz takes all number cards and sarbâz cards. It leaves shâh and bibi.</li><li>If your card takes nothing, it stays on the table.</li><li>After the last card, the team that took cards last gets what is left.</li></ul>
-<p><b>Sur:</b> take every card on the table without a sarbâz. If the other team has a Sur, yours cancels one of theirs instead. There is no Sur in the last 4 cards, or for a team that has 50 points or more.</p>
+<p><b>Sur:</b> take every card on the table without a sarbâz. If the other team has a Sur, yours cancels one of theirs instead. There is no Sur in the last set.</p>
+<p><b>Sur cut-off:</b> in a game to 62, a team with many points cannot score a Sur any more. They still play and take cards. The host chooses the limit: 40, 45, 50, 55 or no limit. Normally it is 50. The points of the finished hands count, not the points of the hand that you play now.</p>
 <p><b>Points:</b> 7 or more geshniz 7, 10 khesht 3, 2 geshniz 2, each âs 1, each sarbâz 1, each Sur 5.</p>
-<p><b>2 players:</b> one against one, no teams. Everyone gets 4 cards, six times. There is no Sur in the sixth deal. All other rules are the same.</p></div>
+<p><b>2 players:</b> one against one, no teams. Everyone gets 4 cards, six times. There are 6 sets, and no Sur in the sixth set. All other rules are the same.</p></div>
 <div id="rh"><h3>Hokm</h3><p>Two teams of two. Partners sit opposite each other. Everyone gets 13 cards.</p>
 <ul><li>One player is the hâkem. The hâkem sees 5 cards and chooses the hokm. The hokm is the strongest suit.</li><li><b>Redeal (پخش مجدد):</b> a house rule that the host can turn on. If the 5 cards of the hâkem have no âs, shâh, bibi or sarbâz, the hâkem can ask for new cards for everyone. This is possible 2 times in a hand.</li><li>The hâkem plays first. Everyone must play the same suit if they have it.</li><li>If you do not have that suit, you can play any card. A hokm card beats the other suits.</li><li>The best card wins the trick (dast). That player starts the next trick. Âs is the highest, then shâh, bibi, sarbâz, 10, down to 2.</li><li>The first team with 7 tricks wins the hand and gets 1 point.</li><li><b>Kot:</b> winning 7 to 0 gives 2 points. If the hâkem's team loses 7 to 0, the other team gets 3 points.</li><li>If the hâkem's team wins, the hâkem stays. If not, the next player on the right is hâkem.</li></ul></div>
 <h3>Card names</h3><table class="gl" id="gl"></table>
@@ -225,8 +229,9 @@ const NL=[['Pik','پیک'],['Del','دل'],['Khesht','خشت'],['Geshniz','گشن
 function shuf(a){for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a}
 /* Pasur is for 4 players (two teams, 3 deals) or 2 players (one against one, 6 deals) */
 const np=g=>g.n||4,deals=g=>12/np(g);
-function newGame(target,kind,n=4){if(kind==='hokm'){const g={kind,target,score:[0,0],hakem:Math.random()*4|0,no:0};hStart(g);return g}
- const g={target,n,score:[0,0],dealer:Math.random()*n|0,no:0};startHand(g);return g}
+/* cut: a team with this many points cannot score a Sur any more. 0 = no limit */
+function newGame(target,kind,n=4,cut=50){if(kind==='hokm'){const g={kind,target,score:[0,0],hakem:Math.random()*4|0,no:0};hStart(g);return g}
+ const g={target,n,cut,score:[0,0],dealer:Math.random()*n|0,no:0};startHand(g);return g}
 function startHand(g){
  let d,t,n=r=>t.filter(c=>rk(c)===r).length;
  do{d=shuf([...Array(52).keys()]);t=d.splice(0,4)}while(n(11)>1||n(12)>2||n(13)>2);
@@ -240,7 +245,7 @@ function takes(t,c){const r=rk(c);
  const n=t.filter(x=>rk(x)<11),out=[];
  (function go(i,left,p){if(!left){out.push(p);return}for(let k=i;k<n.length;k++)if(rk(n[k])<=left)go(k+1,left-rk(n[k]),[...p,n[k]])})(0,11-r,[]);
  return out.sort((a,b)=>b.length-a.length)}
-const surOk=(g,tm)=>g.deal<deals(g)&&!(g.target&&g.score[tm]>=50);
+const surCut=(g,tm)=>{const x=g.cut??50;return!!(g.target&&x&&g.score[tm]>=x)},surOk=(g,tm)=>g.deal<deals(g)&&!surCut(g,tm);
 const isSur=(g,s,c,t)=>t.length>0&&t.length===g.table.length&&rk(c)!==11&&surOk(g,s%2);
 function apply(g,m){const s=g.turn,tm=s%2,{c,t}=m,sur=isSur(g,s,c,t);
  g.hands[s]=g.hands[s].filter(x=>x!==c);g.seen.push(c);
@@ -269,6 +274,11 @@ function stepBot(g){if(g.phase==='over')return;if(g.kind==='hokm'){if(g.phase===
 /* hokm */
 const st=c=>rk(c)===1?14:rk(c),ORD=[0,1,3,2];
 const hSort=a=>a.sort((x,y)=>ORD.indexOf(su(x))-ORD.indexOf(su(y))||st(y)-st(x));
+/* the order on the screen: the hokm first, then black and red suits in turn as far as possible */
+function hShow(h,trump){const on=ORD.filter(s=>h.some(c=>su(c)===s)),red=s=>s===1||s===2;let b=[],bv=9;
+ (function go(p,r){if(!r.length){let v=0;for(let i=1;i<p.length;i++)if(red(p[i])===red(p[i-1]))v++;if(v<bv){bv=v;b=p}return}
+  for(const s of r)if(p.length||!on.includes(trump)||s===trump)go([...p,s],r.filter(x=>x!==s))})([],on);
+ return[...h].sort((x,y)=>b.indexOf(su(x))-b.indexOf(su(y))||st(y)-st(x))}
 function hStart(g){if(g.no)g.hakem=g.next;g.no++;g.redeals=0;hDeal(g)}
 /* house rule: new cards for everyone, same hâkem, at most 2 times in a hand */
 const REDEALS=2,hWeak=g=>g.hands[g.hakem].every(c=>st(c)<=10),hCanRedeal=g=>g.kind==='hokm'&&g.phase==='hokm'&&(g.redeals||0)<REDEALS&&hWeak(g);
@@ -297,13 +307,13 @@ function hBest(g,s){const L=hLegal(g,s);if(L.length===1)return L[0];const T=g.tr
  const top=win.filter(boss);if(top.length)return cheap(top);
  return g.trick.length===2?win.reduce((x,c)=>st(c)>st(x)?c:x):lo(L)}
 
-return {C2, D10, FL, NL, ORD, RN, SN, apply, best, cname, deal, deals, finish, hApply, hBest, hCanRedeal, hChoose, hLegal, hRedeal, hSort, hStart, hSuit, hWin, isSur, moves, newGame, pw, rk, shuf, st, startHand, stepBot, su, surOk, takes, val};
+return {C2, D10, FL, NL, ORD, RN, SN, apply, best, cname, deal, deals, finish, hApply, hBest, hCanRedeal, hChoose, hLegal, hRedeal, hShow, hSort, hStart, hSuit, hWin, isSur, moves, newGame, pw, rk, shuf, st, startHand, stepBot, su, surCut, surOk, takes, val};
 })();
 const core = (() => {
 /* One tournament: players, host, rooms, rounds, time limits, lost connections.
    No network code here. The server runs it online; the page runs it for "Play alone". */
 const {newGame, startHand, hStart, hCanRedeal, hRedeal, hChoose, hSuit, hApply, hBest, hLegal, hWin, apply, best, takes, isSur, stepBot, shuf} = engine;
-const LENS = {pasur: [0, 62], hokm: [1, 3, 7]}, TURNS = [15, 20, 30, 45, 60], MAX = 16;
+const LENS = {pasur: [0, 62], hokm: [1, 3, 7]}, CUTS = [0, 40, 45, 50, 55], TURNS = [15, 20, 30, 45, 60], MAX = 16;
 const GRACE = 6000;        // a short break in the connection is not shown to the others
 const HAND_PAUSE = 20000;  // next hand starts by itself after this time
 const ROUND_PAUSE = 30000; // next match starts by itself after this time
@@ -316,7 +326,7 @@ const cleanName = s => String(s ?? '').replace(/[\p{C}\u2028\u2029]/gu, '').repl
 class Core {
   constructor(S) { this.S = S }
   static make(code, solo) {
-    return new Core({code, solo: !!solo, scr: 'lobby', ppl: [], next: 1, host: 0, owner: 0, moved: false, kind: 'pasur', len: {pasur: 0, hokm: 1}, turn: 30, cover: true, redeal: false, two: false, mode: 'rand', fast: false, rooms: [], T: null, resAt: 0, say: [], sayN: 0});
+    return new Core({code, solo: !!solo, scr: 'lobby', ppl: [], next: 1, host: 0, owner: 0, moved: false, kind: 'pasur', len: {pasur: 0, hokm: 1}, turn: 30, cover: true, redeal: false, two: false, cut: 50, mode: 'rand', fast: false, rooms: [], T: null, resAt: 0, say: [], sayN: 0});
   }
   /* ---- helpers ---- */
   P(id) { return this.S.ppl.find(p => p.id === id) }
@@ -386,7 +396,7 @@ class Core {
   }
 
   /* ---- matches ---- */
-  mk(seats, now) { const S = this.S, m = {seats, g: newGame(S.len[S.kind], S.kind, seats.length), n: 1, ev: null, do: null, at: 0, dl: 0, ask: null, askN: 0, ready: []}; this.plan(m, now, 600); return m }
+  mk(seats, now) { const S = this.S, m = {seats, g: newGame(S.len[S.kind], S.kind, seats.length, S.cut ?? 50), n: 1, ev: null, do: null, at: 0, dl: 0, ask: null, askN: 0, ready: []}; this.plan(m, now, 600); return m }
   /* decide what happens next in a match, and when */
   plan(m, now, wait = 0) {
     const S = this.S, g = m.g; m.do = null; m.at = m.dl = 0; m.ask = null;
@@ -457,6 +467,7 @@ class Core {
         if (typeof m.two === 'boolean') S.two = m.two;
         if (this.size !== z) this.mix();   // tables of 2 and tables of 4 need new seats
         if (LENS[S.kind].includes(m.len)) S.len[S.kind] = m.len;
+        if (CUTS.includes(m.cut)) S.cut = m.cut;
         if (TURNS.includes(m.turn)) S.turn = m.turn;
         if (typeof m.cover === 'boolean') S.cover = m.cover;
         if (typeof m.redeal === 'boolean') S.redeal = m.redeal;
@@ -533,22 +544,22 @@ class Core {
       let k = cur.ms.findIndex(m => m.seats.includes(id)); const mine = k >= 0; if (!mine) k = 0; const m = cur.ms[k], g = m.g, s = mine ? m.seats.indexOf(id) : -1;
       my = {k, mine, n: m.n, ev: m.ev, dl: left(m.dl), ask: mine ? m.ask : null, ready: m.ready.length, wait: m.seats.filter(x => this.live(x)).length, okd: m.ready.includes(id), next: g.phase === 'hand' ? left(m.at) : 0,
         ...(s >= 0 && s === g.hakem && this.canRedeal(g) ? {canRedeal: true} : {}), // only the hâkem gets this
-        g: {...this.pub(g), hands: g.hands.map((h, i) => i === s ? h : h.length), turn: g.turn, dealer: g.dealer, table: g.table, surs: g.surs, deal: g.deal, log: g.log, res: g.res, trick: g.trick, lastT: g.lastT}};
+        g: {...this.pub(g), hands: g.hands.map((h, i) => i === s ? h : h.length), turn: g.turn, dealer: g.dealer, table: g.table, surs: g.surs, log: g.log, res: g.res, trick: g.trick, lastT: g.lastT}};
     }
-    return {you: id, on: !!this.P(id)?.on, code: S.code, solo: S.solo, scr: S.scr, host: S.host, kind: S.kind, len: S.len, turn: S.turn, cover: S.cover, redeal: !!S.redeal, two: !!S.two, mode: S.mode, fast: S.fast, rooms: S.rooms,
+    return {you: id, on: !!this.P(id)?.on, code: S.code, solo: S.solo, scr: S.scr, host: S.host, kind: S.kind, len: S.len, turn: S.turn, cover: S.cover, redeal: !!S.redeal, two: !!S.two, cut: S.cut ?? 50, mode: S.mode, fast: S.fast, rooms: S.rooms,
       ppl: S.ppl.map(p => ({id: p.id, name: p.name, on: p.on || !p.told && now - p.lost < GRACE, bot: p.bot})),
       rounds: S.T ? S.T.rounds.map(r => ({bye: r.bye, ms: r.ms.map(lite)})) : null, my, resIn: S.scr === 'res' ? left(S.resAt) : 0,
       say: S.say.filter(x => !x.to || x.to.includes(id)).map(({n, k, id}) => ({n, k, id}))};
   }
-  pub(g) { return {kind: g.kind, target: g.target, score: g.score, no: g.no, phase: g.phase, trump: g.trump, hakem: g.hakem, tricks: g.tricks, piles: g.piles?.map(p => p.length)} }
+  pub(g) { return {kind: g.kind, n: g.n, cut: g.cut, deal: g.deal, target: g.target, score: g.score, no: g.no, phase: g.phase, trump: g.trump, hakem: g.hakem, tricks: g.tricks, piles: g.piles?.map(p => p.length)} }
 }
 
-return {LENS, TURNS, MAX, animMs, cleanName, Core};
+return {LENS, CUTS, TURNS, MAX, animMs, cleanName, Core};
 })();
 /* There is no server here: the page gets an empty address, so it never tries to open or join an online game. */
 ((location, history) => {
 /* The page: draws what the server sends, and sends back what the player does. */
-const {rk, su, C2, D10, SN, RN, NL, FL, ORD, takes, isSur, deals, hLegal} = engine;
+const {rk, su, C2, D10, SN, RN, NL, FL, ORD, takes, isSur, surCut, deals, hLegal, hShow} = engine;
 const {Core, animMs} = core;
 const $ = i => document.getElementById(i), esc = s => String(s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
 /* drawing */
@@ -601,6 +612,7 @@ const mini = c => `${RN[rk(c)]}${sv(su(c))}`;
 const P = id => V?.ppl.find(p => p.id === id), nm = id => id < 0 ? 'Computer ' + -id : P(id)?.name || 'A player';
 const team = a => [...a].sort((x, y) => (y === V.you) - (x === V.you)).map(nm).join(' + ');
 const side = (seats, t) => seats.filter((_, i) => i % 2 === t), duel = m => m.seats.length === 2; // one team, or one player when 2 people play
+const pips = (n, of) => `<i class="pp" aria-hidden="true">${Array.from({length: of}, (_, i) => `<u${i < n ? ' class="on"' : ''}></u>`).join('')}</i>`;
 const cap = s => s[0].toUpperCase() + s.slice(1);
 const host = () => V.host === V.you;
 
@@ -723,21 +735,23 @@ function lobby() {
   $('hl').innerHTML = lock ? `<b>${esc(hn)}</b> is the host. Only the host can change the game.` : '<b>You</b> are the host.'; $('hb').hidden = lock || n < 2;
   $('len').innerHTML = LEN[V.kind].map(([v, t]) => `<button id="len${v}" data-v="${v}" aria-pressed="${v === len}">${t}</button>`).join('');
   $('lenh').textContent = len < 2 ? (len ? 'Quick. The first team with 7 tricks wins.' : 'Quick. The best score after one hand wins.') : len === 3 ? 'A shorter game. A normal hand gives 1 point.' : 'The full game. It takes several hands.';
+  $('secc').hidden = V.kind !== 'pasur'; $('cut').innerHTML = [0, 40, 45, 50, 55].map(v => `<button id="cut${v}" data-v="${v}" aria-pressed="${v === V.cut}">${v || 'No limit'}</button>`).join('');
+  $('cuth').textContent = (!len ? 'This is only for "First to 62". In one hand, everyone starts from 0.' : V.cut ? `A ${two ? 'player' : 'team'} with ${V.cut} points or more gets no points for a Sur. They still play and take cards.` : 'A Sur always counts, also with a high score.') + ' The last set never has a Sur.';
   $('tl').innerHTML = [15, 20, 30, 45, 60].map(t => `<button id="tl${t}" data-v="${t}" aria-pressed="${t === V.turn}">${t === 60 ? '1 min' : t + ' s'}</button>`).join('');
   $('kp').innerHTML = `<span class="cs">${card(35, 'plain')}${card(49, 'plain')}</span><span><b>Pasur</b><span lang="fa">پاسور</span></span>`; $('kh').innerHTML = `<span class="cs">${card(13, 'plain')}${card(12, 'plain')}</span><span><b>Hokm</b><span lang="fa">حکم</span></span>`;
   seg('kind', v => v === V.kind); seg('names', v => v === PF.names); seg('mode', v => v === V.mode); seg('cv', v => +v === +V.cover); seg('rdl', v => +v === +V.redeal); seg('npl', v => (v === '2') === V.two); $('secn').hidden = V.kind !== 'pasur'; $('secmh').textContent = two ? 'Who plays against whom' : 'Teams';
-  $('nplh').textContent = two ? 'One against one, no teams. Each player gets 4 cards, six times.' : 'Two teams of two. Each player gets 4 cards, three times.'; $('secr').hidden = V.kind !== 'hokm';
+  $('nplh').textContent = two ? 'One against one, no teams. Each player gets 4 cards, six times (6 sets).' : 'Two teams of two. Each player gets 4 cards, three times (3 sets).'; $('secr').hidden = V.kind !== 'hokm';
   $('rdlh').textContent = V.redeal ? 'If the first 5 cards of the hâkem are all 10 or lower, the hâkem can ask for new cards. At most 2 times in a hand.' : 'The hâkem always chooses the hokm from the first 5 cards.';
   $('cvh').textContent = V.cover ? 'If the time ends, the computer plays one card for that player.' : 'If the time ends, the game waits for that player.';
   if (ui.pick && !V.rooms[ui.pick[0]]) ui.pick = null;
   $('modeh').textContent = lock ? `${hn} chooses ${two ? 'who plays against whom' : 'the teams'}.` : V.mode === 'rand' ? `Tap "Mix randomly" again for new ${two ? 'pairs' : 'teams'}.` : ui.pick ? `Now tap the person to swap with ${nm(V.rooms[ui.pick[0]][ui.pick[1]])}.` : 'Tap two names to swap their seats.' + (two ? '' : ' Partners sit opposite each other.');
   $('rooms').innerHTML = V.rooms.map((r, i) => `<div class="room"><div class="rugbox"><h3>Room ${i + 1}</h3>${r.map((p, j) => `<button class="seat${p < 0 ? ' bot' : p === V.you ? ' me' : ''}" id="st${i}-${j}" data-s="${i},${j}" style="grid-area:${(two ? 'bt' : 'brtl')[j]}" aria-pressed="${!!ui.pick && ui.pick[0] === i && ui.pick[1] === j}"><span class="pill ${j % 2 ? 'b' : 'a'}">${esc(nm(p))}</span></button>`).join('')}</div><p>${esc(team(side(r, 0)))} <b>against</b> ${esc(team(side(r, 1)))}</p></div>`).join('');
   $('plan').textContent = (bots ? `The computer fills ${bots} empty ${bots === 1 ? 'seat' : 'seats'}. ` : '') + (two ? k === 1 ? 'One room, one winner.' : k === 2 ? 'The two winners meet in the final.' : `${k} rooms. The winners meet until one is left.` : k === 1 ? 'One room, one winning team.' : k === 2 ? 'The two winning teams meet in the final.' : `${k} rooms. Winning teams meet until one is left.`);
-  document.querySelectorAll('#kind button,#npl button,#len button,#tl button,#cv button,#rdl button,#mode button,#rooms button').forEach(b => b.disabled = lock);
+  document.querySelectorAll('#kind button,#npl button,#cut button,#len button,#tl button,#cv button,#rdl button,#mode button,#rooms button').forEach(b => b.disabled = lock); if (!len) $('cut').querySelectorAll('button').forEach(b => b.disabled = true);
   $('start').disabled = lock; $('start').textContent = lock ? `Waiting for ${hn} to start` : 'Start playing'; rugs(); if (fid) $(fid)?.focus({preventScroll: true});
 }
 const pickV = (el, f) => $(el).onclick = e => { const b = e.target.closest('[data-v]'); if (b && !b.disabled) f(b.dataset.v) };
-pickV('kind', v => { ui.pick = null; send({t: 'set', kind: v}) }); pickV('npl', v => { ui.pick = null; send({t: 'set', two: v === '2'}) }); pickV('len', v => send({t: 'set', len: +v})); pickV('tl', v => send({t: 'set', turn: +v})); pickV('cv', v => send({t: 'set', cover: v === '1'})); pickV('rdl', v => send({t: 'set', redeal: v === '1'}));
+pickV('kind', v => { ui.pick = null; send({t: 'set', kind: v}) }); pickV('npl', v => { ui.pick = null; send({t: 'set', two: v === '2'}) }); pickV('len', v => send({t: 'set', len: +v})); pickV('cut', v => send({t: 'set', cut: +v})); pickV('tl', v => send({t: 'set', turn: +v})); pickV('cv', v => send({t: 'set', cover: v === '1'})); pickV('rdl', v => send({t: 'set', redeal: v === '1'}));
 pickV('mode', v => { ui.pick = null; send({t: 'set', mode: v}) }); pickV('names', v => { PF.names = v; keep(); lobby() });
 $('rooms').onclick = e => { const b = e.target.closest('[data-s]'); if (!b || b.disabled) return; const s = b.dataset.s.split(',').map(Number), p = ui.pick; if (p) { ui.pick = null; if (p[0] === s[0] && p[1] === s[1]) lobby(); else send({t: 'swap', s: [p, s]}) } else { ui.pick = s; if (V.mode !== 'hand') send({t: 'set', mode: 'hand'}); else lobby() } };
 $('plist').onclick = e => { const id = +e.target.dataset?.rm; if (id) send({t: 'kick', id}) };
@@ -756,7 +770,7 @@ const won = m => { const w = m.g.score[0] > m.g.score[1] ? 0 : 1; return {t: sid
 const cur = () => ({seats: V.rounds.at(-1).ms[V.my.k].seats, g: V.my.g}), lastR = () => V.rounds.length - 1;
 const stage = r => { const n = r.ms.length * 2 + (r.bye ? 1 : 0); return n === 2 ? 'Final' : n < 5 ? 'Semi-final' : 'Quarter-final' };
 const rname = (i, k) => { const r = V.rounds[i]; return i === 0 ? 'Room ' + (k + 1) : stage(r) + (r.ms.length > 1 ? ' ' + (k + 1) : '') };
-const stat = g => { const k = g.kind === 'hokm', u = k ? 'Tricks' : 'Cards taken'; if (g.phase === 'over') return PT(g) ? 'Final number of tricks.' : 'Final points.'; const t = g.phase === 'hokm' ? 'The hâkem is choosing the hokm.' : k && g.trump != null ? `The hokm is ${sn(g.trump)}.` : ''; return g.target > 1 ? `Hand ${g.no}. ${u} now: ${live(g).join(' : ')}. ${t}` : `${u} so far. ${t}` };
+const stat = g => { const k = g.kind === 'hokm', u = k ? 'Tricks' : 'Cards taken'; if (g.phase === 'over') return PT(g) ? 'Final number of tricks.' : 'Final points.'; const t = g.phase === 'hokm' ? 'The hâkem is choosing the hokm.' : k && g.trump != null ? `The hokm is ${sn(g.trump)}.` : ''; const z = !k && g.phase === 'play' ? `Set ${g.deal} of ${deals(g)}. ` : ''; return z + (g.target > 1 ? `Hand ${g.no}. ${u} now: ${live(g).join(' : ')}. ${t}` : `${u} so far. ${t}`) };
 const board = () => V.rounds.at(-1).ms.map((m, i) => { const o = m.g.phase === 'over', w = o ? won(m).w : -1; return `<div class="mt"><h3>${rname(lastR(), i)}${V.my.mine && V.my.k === i ? ' (you)' : ''}<small>${o ? 'Finished' : 'Playing'}</small></h3>${[0, 1].map(t => `<div class="${o && t !== w ? 'lost' : ''}"><span class="pill ${t ? 'b' : 'a'}">${esc(team(side(m.seats, t)))}</span><b>${nums(m.g)[t]}</b></div>`).join('')}<p>${stat(m.g)}</p></div>` }).join('');
 function line() {
   const ms = V.rounds.at(-1).ms, q = ms.map((m, i) => [m, i]).filter(x => x[1] !== V.my.k); $('others').hidden = !q.length && V.my.mine; $('rdt').textContent = q.length ? 'All rooms, live' : 'The score, live';
@@ -779,12 +793,12 @@ const DIR = [[0, 200], [280, 0], [0, -200], [-280, 0]], HK = g => g.kind === 'ho
 const onlyBots = () => V.rounds.at(-1).ms.every(m => m.seats.every(x => x < 0 || P(x)?.bot !== false));
 function draw() {
   view('game'); const m = cur(), g = m.g, k = HK(g), me = V.my.mine ? m.seats.indexOf(V.you) : -1, v = me < 0 ? 0 : me, R = lastR(), sh = ui.show, fid = document.activeElement?.id, two = duel(m), ps = s => two ? s === v ? 0 : 2 : (s - v + 4) % 4, on = g.phase === 'play' || g.phase === 'hokm';
-  $('gname').innerHTML = rname(R, V.my.k) + (k ? (g.target > 1 ? `<small>Hand ${g.no}</small>` : '') : on ? `<small>Deal ${g.deal} of ${deals({n: m.seats.length})}</small>` : '');
-  const T = [team(side(m.seats, 0)), team(side(m.seats, 1))], f = v % 2, l = 1 - f, cls = ['a', 'b'];
-  const us = t => me < 0 || two && t !== f ? esc(T[t]) : two ? 'You' : t === f ? 'Us' : 'Them', hn = t => me < 0 ? esc(T[t]) : `<i>${esc(T[t])}</i><em>${us(t)}</em>`; $('score').innerHTML = `<span class="pill ${cls[f]}">${hn(f)}</span><b>${g.score[f]}</b><span>:</span><b>${g.score[l]}</b><span class="pill ${cls[l]}">${hn(l)}</span>`;
+  $('gname').innerHTML = rname(R, V.my.k) + (g.target > 1 ? `<small>Hand ${g.no}</small>` : '');
+  const T = [team(side(m.seats, 0)), team(side(m.seats, 1))], f = v % 2, l = 1 - f, cls = ['a', 'b'], pt = PT(g) ? g.tricks : g.score;
+  const us = t => me < 0 || two && t !== f ? esc(T[t]) : two ? 'You' : t === f ? 'Us' : 'Them', hn = t => me < 0 ? esc(T[t]) : `<i>${esc(T[t])}</i><em>${us(t)}</em>`; $('score').innerHTML = `<span class="pill ${cls[f]}">${hn(f)}</span><b>${pt[f]}</b><span>:</span><b>${pt[l]}</b><span class="pill ${cls[l]}">${hn(l)}</span>`;
   line(); $('lastb').disabled = !(k ? g.lastT : g.log?.length);
   const tag = s => { const p = P(m.seats[s]); return (k && g.hakem === s ? '<small>Hâkem</small>' : '') + (p?.bot ? '<small class="no">Computer plays</small>' : p && !p.on ? '<small class="no">No internet</small>' : '') };
-  for (let p = 1; p < 4; p++) { $('p' + p).hidden = two && p !== 2; if (two && p !== 2) continue; const s = two ? 1 - v : (v + p) % 4, n = Math.max(0, g.hands[s].length - (sh?.s === s ? 1 : 0)), el = $('p' + p); el.className = 'pl' + (on && ui.flash == null && (sh ? sh.s : g.turn) === s ? ' turn' : ''); el.innerHTML = `<span class="pill ${cls[s % 2]}">${esc(nm(m.seats[s]))}</span><span class="fan" aria-label="${n} cards">${backs(Math.min(n, k ? 3 : 4))}${k && n ? `<b>${n}</b>` : ''}</span>${tag(s)}` }
+  for (let p = 1; p < 4; p++) { $('p' + p).hidden = two && p !== 2; if (two && p !== 2) continue; const s = two ? 1 - v : (v + p) % 4, n = Math.max(0, g.hands[s].length - (sh?.s === s ? 1 : 0)), el = $('p' + p); el.className = 'pl' + (on && ui.flash == null && (sh ? sh.s : g.turn) === s ? ' turn' : ''); el.innerHTML = `<span class="pill ${cls[s % 2]}">${esc(nm(m.seats[s]))}</span><span class="fan${k ? ' hk' : ''}" style="--n:${n}" aria-label="${n} cards">${backs(n)}${k && n ? `<b>${n}</b>` : ''}</span>${tag(s)}` }
   const pv = ui.sel && ui.sel.opts[ui.sel.k]?.t || [], tb = $('tab'), to = sh ? DIR[ps(sh.win >= 0 ? sh.win : sh.s)] : 0, fr = sh ? DIR[ps(sh.s)] : 0, dv = sh ? `--fx:${fr[0]}px;--fy:${fr[1]}px;--x:${to[0]}px;--y:${to[1]}px;--wait:${sh.d - 330 | 0}ms` : '';
   const key = sh ? 'e' + sh.n : ui.flash != null ? 'f' : ''; // do not restart an animation that is running
   if (!key || tb.dataset.k !== key) {
@@ -798,19 +812,20 @@ function draw() {
     }
   }
   const my = on && g.turn === me && !sh && ui.flash == null && !ui.sent;
-  $('mine').innerHTML = k ? `${g.trump != null ? `<span class="trump">Hokm ${sv(g.trump)} ${sn(g.trump)}</span>` : ''}<span>Tricks ${g.tricks[f]} : ${g.tricks[l]}</span>${g.hakem === v ? `<small>${me < 0 ? esc(nm(m.seats[v])) + ' is hâkem' : 'You are hâkem'}</small>` : ''}` : [f, l].map(t => `<span>${us(t)}: ${g.piles[t].length} cards, ${g.surs[t]} Sur</span>`).join('');
-  const H = $('hand'), hd = me < 0 ? [] : g.hands[me].filter(c => !(sh && sh.s === me && sh.c === c)), legal = k && my && g.phase === 'play' ? hLegal(g, me) : null, rows = k && hd.length > 6 ? [hd.slice(0, Math.ceil(hd.length / 2)), hd.slice(Math.ceil(hd.length / 2))] : [hd];
+  $('mine').innerHTML = k ? `${g.trump != null ? `<span class="trump">Hokm ${sv(g.trump)} ${sn(g.trump)}</span>` : ''}${g.hakem === v ? `<small>${me < 0 ? esc(nm(m.seats[v])) + ' is hâkem' : 'You are hâkem'}</small>` : ''}${g.trump != null ? `<div class="ln" aria-label="Tricks">${[f, l].map(t => `<span class="tly ${cls[t]}"><span>${us(t)}</span><b>${g.tricks[t]}</b>${pips(g.tricks[t], 7)}</span>`).join('')}</div>` : ''}` : (on ? `<div class="ln set"><b>Set ${g.deal} of ${deals(g)}</b>${pips(g.deal, deals(g))}<span>${g.deal < deals(g) ? `${deals(g) - g.deal} left` : 'Last set: no Sur'}</span></div>` : '') + [f, l].map(t => `<span>${us(t)}: ${g.piles[t].length} cards, ${surCut(g, t) ? 'Sur closed' : g.surs[t] + ' Sur'}</span>`).join('');
+  const H = $('hand'), hd = me < 0 ? [] : (k ? hShow(g.hands[me], g.trump) : g.hands[me]).filter(c => !(sh && sh.s === me && sh.c === c)), legal = k && my && g.phase === 'play' ? hLegal(g, me) : null, rows = k && hd.length > 6 ? [hd.slice(0, Math.ceil(hd.length / 2)), hd.slice(Math.ceil(hd.length / 2))] : [hd];
   H.className = k ? 'big' : ''; H.hidden = me < 0;
   H.innerHTML = rows.map(q => `<div class="rw">${q.map(c => { const no = legal && !legal.includes(c); return `<button id="h${c}" data-c="${c}" aria-label="${cn(c)}" class="${!k && my && takes(g.table, c).length ? 'can' : no ? 'no' : ''}" aria-pressed="${ui.sel?.c === c}" ${my && g.phase === 'play' && !no ? '' : 'disabled'}>${card(c, 'plain')}</button>` }).join('')}</div>`).join('');
+  const noSur = x => x.t.length && x.t.length === g.table.length && rk(x.c) !== 11 && !isSur(g, x.s ?? me, x.c, x.t), why = x => g.deal >= deals(g) ? 'last set' : `${g.cut ?? 50} points or more`;
   let a; const who = s => esc(nm(m.seats[s])), u = sh && sh.s === me, tp = P(m.seats[g.turn]);
   if (ui.flash != null) a = `${g.hakem === me ? 'You chose' : who(g.hakem) + ' chose'} ${sn(ui.flash)}`;
   else if (sh && sh.win >= 0) a = `${sh.win === me ? 'You win' : who(sh.win) + ' wins'} the trick with ${cn([...g.trick, {s: sh.s, c: sh.c}].find(x => x.s === sh.win).c)}`;
-  else if (sh) a = `${u ? 'You play' : who(sh.s) + ' played'} ${cn(sh.c)}${sh.t.length ? ` and ${u ? 'take' : 'took'} ${sh.t.length} ${sh.t.length === 1 ? 'card' : 'cards'}` : ''}`;
+  else if (sh) a = `${u ? 'You play' : who(sh.s) + ' played'} ${cn(sh.c)}${sh.t.length ? ` and ${u ? 'take' : 'took'} ${sh.t.length} ${sh.t.length === 1 ? 'card' : 'cards'}` : ''}${noSur(sh) ? `. No Sur: ${why(sh)}` : ''}`;
   else if (g.phase === 'hokm' && my) a = '<span style="flex-basis:100%">You are the hâkem. Choose the hokm.</span>' + ORD.map(s => `<button class="su" id="su${s}" data-su="${s}">${sv(s)} ${sn(s)}</button>`).join('') + (V.my.canRedeal ? '<button id="redeal">Request redeal <span lang="fa">پخش مجدد</span></button>' : '');
   else if (on && !my && g.turn !== me && tp && !tp.on && !tp.bot) a = `Waiting for ${esc(tp.name)} to come back`;
   else if (g.phase === 'hokm' && g.turn !== me) a = `${who(g.hakem)} is the hâkem and is choosing the hokm`;
   else if (my && ui.sel && k) a = `<button data-k="0" id="op0">Play ${cn(ui.sel.c)}</button>`;
-  else if (my && ui.sel) a = ui.sel.opts.map((o, i) => `<button data-k="${i}" id="op${i}">${!o.t.length ? 'Put it on the table' : isSur(g, me, o.c, o.t) ? 'Take all for a Sur' : o.t.length > 4 ? `Take ${o.t.length} cards` : 'Take ' + o.t.map(mini).join(' + ')}</button>`).join('');
+  else if (my && ui.sel) a = ui.sel.opts.map((o, i) => `<button data-k="${i}" id="op${i}">${!o.t.length ? 'Put it on the table' : isSur(g, me, o.c, o.t) ? 'Take all for a Sur' : noSur(o) ? `Take all (no Sur: ${why(o)})` : o.t.length > 4 ? `Take ${o.t.length} cards` : 'Take ' + o.t.map(mini).join(' + ')}</button>`).join('');
   else if (my) a = k ? (g.trick.length ? (legal.some(c => su(c) === su(g.trick[0].c)) ? `Your turn. You must play ${sn(su(g.trick[0].c))}.` : `Your turn. You have no ${sn(su(g.trick[0].c))}, so play any card.`) : 'Your turn. You start. Play any card.') : 'Your turn. A yellow dot means the card can take something.';
   else a = on && g.turn !== me ? `${who(g.turn)} is thinking` : '';
   if (me < 0 && on) a += host() && onlyBots() ? ' <button id="skip">Skip to the result</button>' : `<span style="flex-basis:100%;font-size:14px">${V.rounds.some(r => r.ms.some(q => q.seats.includes(V.you))) ? 'You are watching.' : free().length ? 'You are watching. A computer player has a seat, so you can play now.' : 'You are watching. You can play in the next game.'}</span>` + (free().length ? '<button data-sit="1">Play now: take a seat</button>' : '');
@@ -818,7 +833,7 @@ function draw() {
   const E = $('end'); E.hidden = on || !!sh || me < 0 && g.phase === 'over';
   if (!E.hidden) {
     const z = g.res, w = won(m), ro = (n, x) => `<tr><td>${n}</td><td>${x(f)}</td><td>${x(l)}</td></tr>`, over = g.phase === 'over';
-    E.innerHTML = `<h2>${over ? (w.w === f ? two ? 'You win!' : 'Your team wins!' : two ? 'You lost this one' : 'Your team lost this one') : !k && g.score[0] === g.score[1] && !g.target ? 'A tie! One more hand' : k ? (me < 0 ? esc(T[z.t]) + ' win this hand' : z.t === f ? 'You win this hand' : 'You lose this hand') : 'End of hand ' + g.no}</h2>${k && z.kot ? `<p>${z.p === 3 ? 'Kot against the hâkem! 3 points.' : 'Kot! 7 to 0 gives 2 points.'}</p>` : ''}<table><tr><th></th><th><span class="pill ${cls[f]}">${esc(T[f])}</span></th><th><span class="pill ${cls[l]}">${esc(T[l])}</span></th></tr>${k ? ro('Tricks', i => z.tricks[i]) + ro('Points this hand', i => i === z.t ? z.p : 0) + (g.target > 1 ? ro(`Total (first to ${g.target})`, i => g.score[i]) : '') : ro(cap(sn(3)) + ' (7 or more: 7 points)', i => z.cl[i]) + ro(cap(rn(1)), i => z.ac[i]) + ro(cap(rn(11)), i => z.ja[i]) + ro(cap(cn(C2)) + ' (2 points)', i => z.c2[i] ? 'Yes' : '') + ro(cap(cn(D10)) + ' (3 points)', i => z.d10[i] ? 'Yes' : '') + ro('Surs (5 points each)', i => z.surs[i]) + ro('Points this hand', i => z.pts[i]) + (g.no > 1 ? ro('Total', i => g.score[i]) : '')}</table>${over ? '<button class="go" id="cont">See the results</button>' : me < 0 ? '' : `<button class="go" id="cont" ${V.my.okd ? 'disabled' : ''}>${V.my.okd ? `Waiting for the others (${V.my.ready} of ${V.my.wait})` : 'Next hand'}</button>`}${over || V.solo ? '' : '<p id="nx" style="text-align:center;font-size:14px;margin-top:6px"></p>'}`;
+    E.innerHTML = `<h2>${over ? (w.w === f ? two ? 'You win!' : 'Your team wins!' : two ? 'You lost this one' : 'Your team lost this one') : !k && g.score[0] === g.score[1] && !g.target ? 'A tie! One more hand' : k ? (me < 0 ? esc(T[z.t]) + ' win this hand' : z.t === f ? 'You win this hand' : 'You lose this hand') : 'End of hand ' + g.no}</h2>${k && z.kot ? `<p>${z.p === 3 ? 'Kot against the hâkem! 3 points.' : 'Kot! 7 to 0 gives 2 points.'}</p>` : ''}<table><tr><th></th>${[f, l].map(t => `<th><span class="pill ${cls[t]}">${me < 0 || two ? '' : `<b>${us(t)}</b><br>`}${esc(T[t])}</span></th>`).join('')}</tr>${k ? ro('Tricks', i => z.tricks[i]) + ro('Points this hand', i => i === z.t ? z.p : 0) + (g.target > 1 ? ro(`Total (first to ${g.target})`, i => g.score[i]) : '') : ro(cap(sn(3)) + ' (7 or more: 7 points)', i => z.cl[i]) + ro(cap(rn(1)), i => z.ac[i]) + ro(cap(rn(11)), i => z.ja[i]) + ro(cap(cn(C2)) + ' (2 points)', i => z.c2[i] ? 'Yes' : '') + ro(cap(cn(D10)) + ' (3 points)', i => z.d10[i] ? 'Yes' : '') + ro('Surs (5 points each)', i => z.surs[i]) + ro('Points this hand', i => z.pts[i]) + (g.no > 1 ? ro('Total', i => g.score[i]) : '')}</table>${over ? '<button class="go" id="cont">See the results</button>' : me < 0 ? '' : `<button class="go" id="cont" ${V.my.okd ? 'disabled' : ''}>${V.my.okd ? `Waiting for the others (${V.my.ready} of ${V.my.wait})` : 'Next hand'}</button>`}${over || V.solo ? '' : '<p id="nx" style="text-align:center;font-size:14px;margin-top:6px"></p>'}`;
   }
   clock(); seats();
   const q = V.my.ask, O = $('odlg'); // the popup about a player without internet

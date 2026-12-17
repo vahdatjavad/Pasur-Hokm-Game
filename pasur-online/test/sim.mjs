@@ -1,13 +1,13 @@
 /* Plays many tournaments with people who are slow, leave, lose internet and come back. Run: npm test */
 import {Core} from '../public/core.js';
-import {takes, hLegal, newGame, apply, best, startHand, isSur} from '../public/engine.js';
+import {takes, hLegal, newGame, apply, best, startHand, isSur, hShow} from '../public/engine.js';
 const weak = h => h.every(c => c % 13 > 0 && c % 13 < 10); // 2 to 10 only: no ace, jack, queen, king
 const R = n => Math.random() * n | 0, bad = [], st = {tours: 0, ask: 0, sub: 0, late: 0, steps: 0, hostMoves: 0, backs: 0, paused: 0, redeals: 0, duels: 0, sits: 0}, T = +process.argv[2] || 400;
 for (let i = 0; i < T; i++) {
   let now = 1e12; const c = Core.make('TESTS'), S = c.S, n = 1 + R(13);
   for (let k = 0; k < n; k++) c.join('key' + k, k % 3 ? 'P' + k : 'Same', now);
   if (new Set(S.ppl.map(p => p.name)).size !== n) bad.push('names');
-  c.msg(S.host, {t: 'set', kind: R(2) ? 'hokm' : 'pasur'}, now); c.msg(S.host, {t: 'set', len: S.kind === 'hokm' ? [1, 3][R(2)] : [0, 62][R(4) ? 0 : 1], turn: 15, cover: !!R(2), redeal: !!R(2), two: !!R(2)}, now);
+  c.msg(S.host, {t: 'set', kind: R(2) ? 'hokm' : 'pasur'}, now); c.msg(S.host, {t: 'set', len: S.kind === 'hokm' ? [1, 3][R(2)] : [0, 62][R(4) ? 0 : 1], turn: 15, cover: !!R(2), redeal: !!R(2), two: !!R(2), cut: [0, 40, 45, 50, 55][R(5)]}, now);
   const z = S.kind === 'pasur' && S.two ? 2 : 4; if (z === 2) st.duels++;
   if (S.rooms.some(r => r.length !== z) || S.rooms.length !== Math.ceil(n / z) || z === 2 && S.rooms.flat().filter(x => x < 0).length !== n % 2) bad.push('table size');
   if (R(2)) { c.msg(S.host, {t: 'set', mode: 'hand'}, now); for (let k = 0; k < 5; k++) c.msg(S.host, {t: 'swap', s: [[R(S.rooms.length), R(4)], [R(S.rooms.length), R(4)]]}, now) }
@@ -61,10 +61,10 @@ for (let i = 0; i < T; i++) {
 }
 /* Pasur for 2 players: 6 deals of 4 cards, turns go 0-1-0-1, no Sur in the sixth deal, 20 points and the Surs */
 for (let r = 0; r < 600; r++) {
-  const two = r % 3 > 0, n = two ? 2 : 4, last = two ? 6 : 3, g = newGame(r % 2 ? 62 : 0, 'pasur', n), ok = (x, t) => x || bad.push(n + ' players: ' + t); if (r % 9 === 0) delete g.n; let h = 0;   // games saved before this change have no n
+  const two = r % 3 > 0, n = two ? 2 : 4, last = two ? 6 : 3, cut = [50, 0, 40, 45, 55][r % 5], g = newGame(r % 2 ? 62 : 0, 'pasur', n, cut), ok = (x, t) => x || bad.push(n + ' players: ' + t); if (r % 9 === 0) delete g.n; if (r % 10 === 0) delete g.cut; let h = 0;   // games saved before this change have no n
   while (g.phase !== 'over' && h++ < 60) {
     if (g.phase === 'hand') startHand(g); ok(g.hands.length === n && g.hands.every(x => x.length === 4) && g.table.length === 4 && g.deck.length === 48 - 4 * n, 'deal'); const was = [...g.score]; let k = 0;
-    while (g.phase === 'play') { const q = g.turn, d = g.deal, m = best(g, q), clear = m.t.length && m.t.length === g.table.length && m.c % 13 !== 10; ok(isSur(g, q, m.c, m.t) === !!(clear && d < last && !(g.target && g.score[q % 2] >= 50)), 'Sur in deal ' + d); apply(g, m); k++; if (g.phase === 'play') ok(g.turn === (q + 1) % n, 'turn') }
+    while (g.phase === 'play') { const q = g.turn, d = g.deal, m = best(g, q), clear = m.t.length && m.t.length === g.table.length && m.c % 13 !== 10; ok(isSur(g, q, m.c, m.t) === !!(clear && d < last && !(g.target && cut && g.score[q % 2] >= cut)), 'Sur in deal ' + d); apply(g, m); k++; if (g.phase === 'play') ok(g.turn === (q + 1) % n, 'turn') }
     ok(k === 48 && g.deal === last, 'all cards'); ok(g.piles[0].length + g.piles[1].length === 52, 'piles'); ok(g.res.pts[0] + g.res.pts[1] === 20 + 5 * (g.res.surs[0] + g.res.surs[1]), 'points'); ok(!(g.res.surs[0] && g.res.surs[1]), 'Surs cancel'); ok(g.score.every((x, i) => x === was[i] + g.res.pts[i]), 'score');
   }
 }
@@ -75,6 +75,22 @@ for (let r = 0; r < 600; r++) {
   c.msg(1, {t: 'set', kind: 'hokm'}, now); is('2/4', 'hokm'); c.msg(1, {t: 'set', kind: 'pasur'}, now); is('2/2', 'pasur again'); c.join('c', 'C', now); is('1/2 2/2', 'three people'); c.msg(1, {t: 'set', mode: 'hand'}, now); c.join('d', 'D', now); is('2/2 2/2', 'by hand'); if (c.msg(1, {t: 'swap', s: [[0, 2], [1, 0]]}, now)) bad.push('no third seat');
   c.msg(4, {t: 'leave'}, now); c.msg(3, {t: 'leave'}, now); is('2/2', 'two left'); c.msg(1, {t: 'start'}, now); const m = c.round.ms[0]; if (c.round.ms.length !== 1 || m.g.hands.length !== 2 || m.do === 'bot') bad.push('start with two people'); if (c.view(1, now).my.g.hands.filter(Array.isArray).length !== 1) bad.push('two players: hand leak');
   const solo = Core.make('', true); solo.join('k', 'A', now); solo.mix(); solo.msg(1, {t: 'set', two: true}, now); if (solo.S.rooms.join() !== '1,-1') bad.push('play alone with two');
+}
+/* Sur cut-off: a full table is taken, the cards count, the Sur does not */
+for (const [cut, score, sur] of [[50, 49, true], [50, 50, false], [40, 40, false], [45, 44, true], [55, 54, true], [0, 61, true], [undefined, 50, false]]) {
+  const g = newGame(62, 'pasur', 2, cut); if (cut === undefined) delete g.cut; g.turn = 0; g.score = [score, 0]; g.table = [0]; g.hands[0] = [9, 20, 21, 22]; g.surs = [0, 1];
+  if (isSur(g, 0, 9, [0]) !== sur) bad.push(`cut-off ${cut} with ${score}`); apply(g, {c: 9, t: [0]}); if (g.piles[0].length !== 2 || g.surs[0] !== 0 || g.surs[1] !== (sur ? 0 : 1)) bad.push('cut-off result');
+}
+{
+  const now = 1e12, c = Core.make('TESTS'), S = c.S; c.join('a', 'A', now); c.join('b', 'B', now); if (c.view(1, now).cut !== 50) bad.push('cut-off at first'); for (const x of [41, '40', null, -1]) { c.msg(1, {t: 'set', cut: x}, now); if (S.cut !== 50) bad.push('wrong cut-off') }
+  if (c.msg(2, {t: 'set', cut: 40}, now)) bad.push('only the host sets the cut-off'); c.msg(1, {t: 'set', cut: 0, len: 62, two: true}, now); if (c.view(2, now).cut !== 0) bad.push('everybody sees the cut-off'); c.msg(1, {t: 'start'}, now); const g = c.view(2, now).my.g; if (g.cut !== 0 || g.n !== 2 || g.deal !== 1 || c.msg(1, {t: 'set', cut: 40}, now)) bad.push('cut-off in the game');
+  delete S.cut; if (c.view(2, now).cut !== 50) bad.push('old games keep 50');
+}
+/* the order of the cards in Hokm: all cards, hokm first, high to low, red and black in turn when that is possible */
+for (let r = 0; r < 4000; r++) {
+  const n = 1 + R(13), h = [...Array(52).keys()].sort(() => Math.random() - .5).slice(0, n), t = [null, 0, 1, 2, 3][R(5)], o = hShow(h, t), su = o.map(c => c / 13 | 0), q = su.filter((x, i) => x !== su[i - 1]), red = q.map(x => x === 1 || x === 2), st = c => c % 13 || 13;
+  if ([...o].sort().join() !== [...h].sort().join() || new Set(q).size !== q.length) bad.push('cards lost or a suit in two places'); if (t !== null && su.includes(t) && su[0] !== t) bad.push('hokm is not first');
+  if (o.some((c, i) => i && su[i] === su[i - 1] && st(c) > st(o[i - 1]))) bad.push('high to low'); const same = red.filter((x, i) => i && x === red[i - 1]).length, reds = red.filter(Boolean).length, best = Math.max(0, Math.abs(2 * reds - red.length) - 1, red.length > 1 && t !== null && su.includes(t) && 2 * reds === red.length + (red[0] ? -1 : 1) ? 1 : 0); if (same > best) bad.push('colours ' + q);
 }
 /* two late friends want the same computer seat; after the game everybody has a seat */
 {

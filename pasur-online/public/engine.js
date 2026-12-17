@@ -5,8 +5,9 @@ const NL=[['Pik','پیک'],['Del','دل'],['Khesht','خشت'],['Geshniz','گشن
 function shuf(a){for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a}
 /* Pasur is for 4 players (two teams, 3 deals) or 2 players (one against one, 6 deals) */
 const np=g=>g.n||4,deals=g=>12/np(g);
-function newGame(target,kind,n=4){if(kind==='hokm'){const g={kind,target,score:[0,0],hakem:Math.random()*4|0,no:0};hStart(g);return g}
- const g={target,n,score:[0,0],dealer:Math.random()*n|0,no:0};startHand(g);return g}
+/* cut: a team with this many points cannot score a Sur any more. 0 = no limit */
+function newGame(target,kind,n=4,cut=50){if(kind==='hokm'){const g={kind,target,score:[0,0],hakem:Math.random()*4|0,no:0};hStart(g);return g}
+ const g={target,n,cut,score:[0,0],dealer:Math.random()*n|0,no:0};startHand(g);return g}
 function startHand(g){
  let d,t,n=r=>t.filter(c=>rk(c)===r).length;
  do{d=shuf([...Array(52).keys()]);t=d.splice(0,4)}while(n(11)>1||n(12)>2||n(13)>2);
@@ -20,7 +21,7 @@ function takes(t,c){const r=rk(c);
  const n=t.filter(x=>rk(x)<11),out=[];
  (function go(i,left,p){if(!left){out.push(p);return}for(let k=i;k<n.length;k++)if(rk(n[k])<=left)go(k+1,left-rk(n[k]),[...p,n[k]])})(0,11-r,[]);
  return out.sort((a,b)=>b.length-a.length)}
-const surOk=(g,tm)=>g.deal<deals(g)&&!(g.target&&g.score[tm]>=50);
+const surCut=(g,tm)=>{const x=g.cut??50;return!!(g.target&&x&&g.score[tm]>=x)},surOk=(g,tm)=>g.deal<deals(g)&&!surCut(g,tm);
 const isSur=(g,s,c,t)=>t.length>0&&t.length===g.table.length&&rk(c)!==11&&surOk(g,s%2);
 function apply(g,m){const s=g.turn,tm=s%2,{c,t}=m,sur=isSur(g,s,c,t);
  g.hands[s]=g.hands[s].filter(x=>x!==c);g.seen.push(c);
@@ -49,6 +50,11 @@ function stepBot(g){if(g.phase==='over')return;if(g.kind==='hokm'){if(g.phase===
 /* hokm */
 const st=c=>rk(c)===1?14:rk(c),ORD=[0,1,3,2];
 const hSort=a=>a.sort((x,y)=>ORD.indexOf(su(x))-ORD.indexOf(su(y))||st(y)-st(x));
+/* the order on the screen: the hokm first, then black and red suits in turn as far as possible */
+function hShow(h,trump){const on=ORD.filter(s=>h.some(c=>su(c)===s)),red=s=>s===1||s===2;let b=[],bv=9;
+ (function go(p,r){if(!r.length){let v=0;for(let i=1;i<p.length;i++)if(red(p[i])===red(p[i-1]))v++;if(v<bv){bv=v;b=p}return}
+  for(const s of r)if(p.length||!on.includes(trump)||s===trump)go([...p,s],r.filter(x=>x!==s))})([],on);
+ return[...h].sort((x,y)=>b.indexOf(su(x))-b.indexOf(su(y))||st(y)-st(x))}
 function hStart(g){if(g.no)g.hakem=g.next;g.no++;g.redeals=0;hDeal(g)}
 /* house rule: new cards for everyone, same hâkem, at most 2 times in a hand */
 const REDEALS=2,hWeak=g=>g.hands[g.hakem].every(c=>st(c)<=10),hCanRedeal=g=>g.kind==='hokm'&&g.phase==='hokm'&&(g.redeals||0)<REDEALS&&hWeak(g);
@@ -76,4 +82,4 @@ function hBest(g,s){const L=hLegal(g,s);if(L.length===1)return L[0];const T=g.tr
  if(last||su(L[0])!==l)return b.s===pal&&su(L[0])!==l&&st(b.c)>11?lo(L):cheap(win);
  const top=win.filter(boss);if(top.length)return cheap(top);
  return g.trick.length===2?win.reduce((x,c)=>st(c)>st(x)?c:x):lo(L)}
-export {C2, D10, FL, NL, ORD, RN, SN, apply, best, cname, deal, deals, finish, hApply, hBest, hCanRedeal, hChoose, hLegal, hRedeal, hSort, hStart, hSuit, hWin, isSur, moves, newGame, pw, rk, shuf, st, startHand, stepBot, su, surOk, takes, val};
+export {C2, D10, FL, NL, ORD, RN, SN, apply, best, cname, deal, deals, finish, hApply, hBest, hCanRedeal, hChoose, hLegal, hRedeal, hShow, hSort, hStart, hSuit, hWin, isSur, moves, newGame, pw, rk, shuf, st, startHand, stepBot, su, surCut, surOk, takes, val};

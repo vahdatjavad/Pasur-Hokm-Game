@@ -45,6 +45,13 @@ Last updated: 17 December 2026
 - More than 2 people: they play in pairs, and the winners meet until one person is left. If the number of people is odd, one person plays against the computer.
 - "Play alone" with 2 players: you against one computer player.
 
+## Easier to read, and the Sur cut-off (18 December 2026)
+- Hokm: the cards are in order. The hokm is first (top left), then black and red suits in turn. When a suit is finished, two suits of the same colour can be next to each other.
+- Hokm: the tricks are shown as "Us" and "Them" with 7 small dots each. In a one-hand game, the top of the page also shows the tricks.
+- Hokm: the exact number of cards of each player is shown with card backs and a number. On very short screens only the number is shown.
+- Pasur: the host chooses the Sur cut-off for a game to 62: no limit, 40, 45, 50 or 55. The first setting is 50. The points of the finished hands count. A team over the limit still takes cards, but its Sur gives no points and does not cancel a Sur of the other team.
+- Pasur: the table shows the set ("Set 2 of 6, 4 left") and "Last set: no Sur".
+
 ## Coming late (added 17 December 2026)
 - A person who enters the code after the start can take the seat of a computer player and continue with its cards and score. A popup shows the free seats, with the partner, the opponents and the score.
 - If no computer player has a seat, the person watches: the table and the live scores of all rooms, but no hidden cards. They get a seat in the next game.

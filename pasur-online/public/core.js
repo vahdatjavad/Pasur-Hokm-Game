@@ -2,7 +2,7 @@
    No network code here. The server runs it online; the page runs it for "Play alone". */
 import {newGame, startHand, hStart, hCanRedeal, hRedeal, hChoose, hSuit, hApply, hBest, hLegal, hWin, apply, best, takes, isSur, stepBot, shuf} from './engine.js';
 
-export const LENS = {pasur: [0, 62], hokm: [1, 3, 7]}, TURNS = [15, 20, 30, 45, 60], MAX = 16;
+export const LENS = {pasur: [0, 62], hokm: [1, 3, 7]}, CUTS = [0, 40, 45, 50, 55], TURNS = [15, 20, 30, 45, 60], MAX = 16;
 const GRACE = 6000;        // a short break in the connection is not shown to the others
 const HAND_PAUSE = 20000;  // next hand starts by itself after this time
 const ROUND_PAUSE = 30000; // next match starts by itself after this time
@@ -15,7 +15,7 @@ export const cleanName = s => String(s ?? '').replace(/[\p{C}\u2028\u2029]/gu, '
 export class Core {
   constructor(S) { this.S = S }
   static make(code, solo) {
-    return new Core({code, solo: !!solo, scr: 'lobby', ppl: [], next: 1, host: 0, owner: 0, moved: false, kind: 'pasur', len: {pasur: 0, hokm: 1}, turn: 30, cover: true, redeal: false, two: false, mode: 'rand', fast: false, rooms: [], T: null, resAt: 0, say: [], sayN: 0});
+    return new Core({code, solo: !!solo, scr: 'lobby', ppl: [], next: 1, host: 0, owner: 0, moved: false, kind: 'pasur', len: {pasur: 0, hokm: 1}, turn: 30, cover: true, redeal: false, two: false, cut: 50, mode: 'rand', fast: false, rooms: [], T: null, resAt: 0, say: [], sayN: 0});
   }
   /* ---- helpers ---- */
   P(id) { return this.S.ppl.find(p => p.id === id) }
@@ -85,7 +85,7 @@ export class Core {
   }
 
   /* ---- matches ---- */
-  mk(seats, now) { const S = this.S, m = {seats, g: newGame(S.len[S.kind], S.kind, seats.length), n: 1, ev: null, do: null, at: 0, dl: 0, ask: null, askN: 0, ready: []}; this.plan(m, now, 600); return m }
+  mk(seats, now) { const S = this.S, m = {seats, g: newGame(S.len[S.kind], S.kind, seats.length, S.cut ?? 50), n: 1, ev: null, do: null, at: 0, dl: 0, ask: null, askN: 0, ready: []}; this.plan(m, now, 600); return m }
   /* decide what happens next in a match, and when */
   plan(m, now, wait = 0) {
     const S = this.S, g = m.g; m.do = null; m.at = m.dl = 0; m.ask = null;
@@ -156,6 +156,7 @@ export class Core {
         if (typeof m.two === 'boolean') S.two = m.two;
         if (this.size !== z) this.mix();   // tables of 2 and tables of 4 need new seats
         if (LENS[S.kind].includes(m.len)) S.len[S.kind] = m.len;
+        if (CUTS.includes(m.cut)) S.cut = m.cut;
         if (TURNS.includes(m.turn)) S.turn = m.turn;
         if (typeof m.cover === 'boolean') S.cover = m.cover;
         if (typeof m.redeal === 'boolean') S.redeal = m.redeal;
@@ -232,12 +233,12 @@ export class Core {
       let k = cur.ms.findIndex(m => m.seats.includes(id)); const mine = k >= 0; if (!mine) k = 0; const m = cur.ms[k], g = m.g, s = mine ? m.seats.indexOf(id) : -1;
       my = {k, mine, n: m.n, ev: m.ev, dl: left(m.dl), ask: mine ? m.ask : null, ready: m.ready.length, wait: m.seats.filter(x => this.live(x)).length, okd: m.ready.includes(id), next: g.phase === 'hand' ? left(m.at) : 0,
         ...(s >= 0 && s === g.hakem && this.canRedeal(g) ? {canRedeal: true} : {}), // only the hâkem gets this
-        g: {...this.pub(g), hands: g.hands.map((h, i) => i === s ? h : h.length), turn: g.turn, dealer: g.dealer, table: g.table, surs: g.surs, deal: g.deal, log: g.log, res: g.res, trick: g.trick, lastT: g.lastT}};
+        g: {...this.pub(g), hands: g.hands.map((h, i) => i === s ? h : h.length), turn: g.turn, dealer: g.dealer, table: g.table, surs: g.surs, log: g.log, res: g.res, trick: g.trick, lastT: g.lastT}};
     }
-    return {you: id, on: !!this.P(id)?.on, code: S.code, solo: S.solo, scr: S.scr, host: S.host, kind: S.kind, len: S.len, turn: S.turn, cover: S.cover, redeal: !!S.redeal, two: !!S.two, mode: S.mode, fast: S.fast, rooms: S.rooms,
+    return {you: id, on: !!this.P(id)?.on, code: S.code, solo: S.solo, scr: S.scr, host: S.host, kind: S.kind, len: S.len, turn: S.turn, cover: S.cover, redeal: !!S.redeal, two: !!S.two, cut: S.cut ?? 50, mode: S.mode, fast: S.fast, rooms: S.rooms,
       ppl: S.ppl.map(p => ({id: p.id, name: p.name, on: p.on || !p.told && now - p.lost < GRACE, bot: p.bot})),
       rounds: S.T ? S.T.rounds.map(r => ({bye: r.bye, ms: r.ms.map(lite)})) : null, my, resIn: S.scr === 'res' ? left(S.resAt) : 0,
       say: S.say.filter(x => !x.to || x.to.includes(id)).map(({n, k, id}) => ({n, k, id}))};
   }
-  pub(g) { return {kind: g.kind, target: g.target, score: g.score, no: g.no, phase: g.phase, trump: g.trump, hakem: g.hakem, tricks: g.tricks, piles: g.piles?.map(p => p.length)} }
+  pub(g) { return {kind: g.kind, n: g.n, cut: g.cut, deal: g.deal, target: g.target, score: g.score, no: g.no, phase: g.phase, trump: g.trump, hakem: g.hakem, tricks: g.tricks, piles: g.piles?.map(p => p.length)} }
 }

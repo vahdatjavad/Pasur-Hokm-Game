@@ -59,7 +59,7 @@ Pasur is a fishing game. You use one card from your hand to take cards from the 
 ### The deal
 
 - Four cards are placed face up on the table. There is never a sarbâz (J) among them.
-- Each player gets 4 cards. When everyone has played them, each player gets 4 more, and then 4 more. That is three deals, and the pack is finished. (With 2 players there are six deals. See [Pasur for 2 players](#pasur-for-2-players).)
+- Each player gets 4 cards. When everyone has played them, each player gets 4 more, and then 4 more. That is three **sets**, and the pack is finished. The table shows which set you are in and how many are left. (With 2 players there are six sets. See [Pasur for 2 players](#pasur-for-2-players).)
 
 ### Your turn
 
@@ -91,8 +91,8 @@ If you take **every** card on the table, that is a **Sur**. It is worth 5 points
 
 - A sarbâz never makes a Sur.
 - If the other team already has a Sur, yours cancels one of theirs and you do not get a new one.
-- There is no Sur in the third (last) deal.
-- A team that already has 50 points or more cannot make a Sur.
+- There is no Sur in the third (last) set.
+- **Sur cut-off:** in a game to 62, a team that already has 50 points or more cannot make a Sur. It still plays and takes cards. You can change the limit before the game: 40, 45, 50, 55 or no limit. Only the points of finished hands count for this limit.
 
 ### Points
 
@@ -123,7 +123,7 @@ If the scores are equal, you play one more hand.
 Choose **2 players** before the game. There are no teams: you play one against one. The rules are the same, with two differences:
 
 - Each player gets 4 cards **six** times, because only two people share the pack.
-- There is no Sur in the **sixth** (last) deal. In the first five deals you can make a Sur.
+- There is no Sur in the **sixth** (last) set. In the first five sets you can make a Sur.
 
 Rules checked with [Pagat](https://www.pagat.com/fishing/pasur.html) and [Ali Jahanshiri's page](https://www.jahanshiri.ir/cardgames/en/pasur).
 
@@ -153,6 +153,8 @@ Hokm is a game of tricks with a trump suit. In each trick (*dast*), everyone pla
 **House rule: redeal (پخش مجدد).** You can turn this on before the game. If the hâkem's 5 cards are all 10 or lower (no âs, shâh, bibi or sarbâz), the hâkem can ask for new cards for everyone. This is possible 2 times in a hand. After that, the hâkem must choose.
 
 <img src="docs/images/hokm-choose.png" width="230" alt="The hâkem chooses the hokm after seeing five cards"> <img src="docs/images/hokm-result.png" width="230" alt="The result: 7 tricks to 4">
+
+Your cards are in order: the hokm first (top left), then black and red suits in turn, so they are easy to see.
 
 ### Playing a trick
 
