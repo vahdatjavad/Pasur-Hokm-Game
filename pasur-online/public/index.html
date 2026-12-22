@@ -53,13 +53,13 @@ button:hover{border-color:var(--ivory)}button.go{background:var(--sun);color:var
 #hello h1{font-size:clamp(34px,11.5vw,68px)}#hello h1 span{display:block;color:var(--sun);font-size:.8em}
 #hello form{display:grid;gap:10px;width:min(100%,280px)}#hello label{font-weight:800}#hello input{text-align:center;font-size:18px}#hello .go,#go3{font-size:20px}#h3,#hj,#hcode{display:grid;gap:10px}#h3{margin-top:6px}#h3 button{padding:9px 14px}#h3 span{display:block;font-size:14px;font-weight:600;margin-top:2px}#go3,#jback{border-color:var(--ivory)}#hello button:disabled{opacity:.6}
 @media(max-height:660px){#hello .rugbox{gap:10px;padding:36px 34px;min-height:calc(100vh - 24px)}#hello .two{--cw:58px}#hello h1{font-size:min(42px,11vw)}}
-#hello #jc{letter-spacing:.2em;text-transform:uppercase;font-weight:800;font-size:22px}#hello small:empty{display:none}#hello small{font-size:14px;max-width:30ch;background:var(--red2);padding:6px 12px;border-radius:10px}
+#hello #jc{letter-spacing:.2em;text-transform:uppercase;font-weight:800;font-size:22px}#hello small:empty{display:none}#adm{color:var(--sun);font-weight:800;padding:8px 14px;text-shadow:0 1px 2px var(--red2)}#hello small{font-size:14px;max-width:30ch;background:var(--red2);padding:6px 12px;border-radius:10px}
 </style>
 <main id="hello" hidden><div class="rugbox"><div class="two" id="hc"></div><h1>Pasur &amp; Hokm<span lang="fa" dir="rtl">پاسور و حکم</span></h1>
  <form id="hf"><label for="hn">Write your name</label><input id="hn" maxlength="14" autocomplete="off" enterkeyhint="done">
   <div id="h3"><button type="button" class="go" id="go1">Join a game<span>You have a code from a friend</span></button><button type="button" class="go" id="go2">Open a new game<span>You get a code for your friends</span></button><button type="button" id="go3">Play alone<span>Against the computer</span></button></div>
   <div id="hj" hidden><div id="hcode"><label for="jc">Write the game code</label><input id="jc" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" enterkeyhint="go" placeholder="KTRMB7"></div><button class="go" id="jgo">Join the game</button><button type="button" id="jback">Back</button></div></form>
- <small id="hmsg" role="status"></small></div></main>
+ <small id="shut" role="status" hidden>The game is closed for now. Please come back later. You can still play alone.</small><small id="hmsg" role="status"></small><a id="adm" href="/admin" hidden>Admin page</a></div></main>
 
 <!-- LOBBY -->
 <style>
@@ -106,10 +106,11 @@ form{display:flex;gap:8px}input{flex:1;width:100%;min-height:44px;border:2px sol
   <div class="side">
    <section id="secs" class="inv"><h2>Invite your friends</h2><p>Tell them the game code, or send the link.</p><p id="cod"></p><p class="lk" id="lk"></p><div class="ib"><button class="go" id="shr">Share link</button><button id="cpy">Copy link</button></div></section>
    <section id="secp"><h2 id="pcount">Players</h2><ul id="plist"></ul>
-    <p class="hint" id="addmsg" role="status"></p><div class="hst"><p id="hl"></p><button id="hb">Change host</button></div></section>
+    <p class="hint" id="addmsg" role="status">Player names and results of online games are saved in the game history.</p><div class="hst"><p id="hl"></p><button id="hb">Change host</button></div></section>
    <section><h2>Game length</h2><div class="seg" id="len"></div><p class="hint" id="lenh"></p></section>
    <section id="secc"><h2>Sur cut-off</h2><div class="seg" id="cut"></div><p class="hint" id="cuth"></p></section>
    <section><h2>Time to play a card</h2><div class="seg" id="tl"></div></section>
+   <section><h2>Computer speed</h2><div class="seg" id="pace"></div><p class="hint">How fast the computer players play their cards.</p></section>
    <section><h2>Computer plays for slow players</h2><div class="seg" id="cv"><button id="cv1" data-v="1">On</button><button id="cv0" data-v="0">Off</button></div><p class="hint" id="cvh"></p></section>
    <section id="secr"><h2>Allow redeal on weak hand <small>(no ace/face cards)</small></h2><div class="seg" id="rdl"><button id="rdl1" data-v="1">On</button><button id="rdl0" data-v="0">Off</button></div><p class="hint" id="rdlh"></p></section>
    <section class="cnm"><h2>Card names</h2><div class="seg" id="names"><button id="nl" data-v="latn">Shâh-e del</button><button id="nf" data-v="fa" lang="fa">شاه دل</button><button id="ne" data-v="en">King of hearts</button></div></section>
@@ -130,7 +131,7 @@ form{display:flex;gap:8px}input{flex:1;width:100%;min-height:44px;border:2px sol
 .bar{display:grid;grid-template:"n s m" auto "o o o" auto/auto 1fr auto;gap:2px 8px;align-items:center;padding:6px 10px}
 .bar h2{font-size:19px;grid-area:n;max-width:82px}.sc{grid-area:s;display:flex;gap:6px;align-items:center;justify-content:center;font-weight:800}.sc b{font:400 25px/1 var(--disp)}
 .sc .pill{font-size:13px;padding:3px 8px;flex:0 1 auto}#score i,#score em{font-style:normal}#score i{display:none}.bar h2 small{display:block;font:600 13px/1.2 Vazirmatn,sans-serif;white-space:nowrap}#menu{grid-area:m;padding:6px 12px;font-size:15px}
-.ob{grid-area:o;display:flex;gap:6px;justify-content:center}.ob button{min-height:36px;padding:3px 10px;font-size:14px}#lastb{flex:none}#lastb:disabled{opacity:.6;cursor:default}#others{display:flex;gap:8px;align-items:center;justify-content:space-between;flex:0 1 460px}#others>span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#others b{color:var(--sun);flex:none}
+.ob{grid-area:o;display:flex;gap:6px;justify-content:center}.ob button{min-height:36px;padding:3px 10px;font-size:14px}#lastb,#stkb{flex:none}#lastb:disabled{opacity:.6;cursor:default}#others{display:flex;gap:8px;align-items:center;justify-content:space-between;flex:0 1 460px}#others>span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#others b{color:var(--sun);flex:none}
 #felt{display:grid;grid-template:"l t r" auto "c c c" minmax(0,1fr) "b b b" auto/1fr 1fr 1fr;margin:0 2px 2px;padding:26px 22px 26px;gap:2px}
 #felt>div{z-index:1}
 .pl{text-align:center;display:grid;justify-items:center;align-content:start;gap:3px}.pl .pill{font-size:14px;padding:3px 10px}.pl.turn .pill,.mine .tn{outline:3px solid var(--sun);outline-offset:1px}
@@ -151,6 +152,8 @@ form{display:flex;gap:8px}input{flex:1;width:100%;min-height:44px;border:2px sol
 #hand button:disabled{cursor:default}
 #clk{display:flex;align-items:center;gap:8px;padding-inline:6px;width:min(100%,560px);height:18px;visibility:hidden}#clk.on{visibility:visible}#clk span{flex:1;height:8px;border-radius:9px;background:var(--red2);overflow:hidden}#clk i{display:block;height:100%;background:var(--sun);border-radius:9px;transition:width .25s linear}#clk b{font-size:15px;line-height:1;min-width:46px;text-align:right;white-space:nowrap}#clk.hot i{background:var(--ivory)}#clk.hot b{background:var(--ivory);color:var(--red);border-radius:6px;padding:2px 6px;text-align:center}
 #toast{position:fixed;left:50%;top:92px;translate:-50% 0;z-index:20;background:var(--ivory);color:var(--ink);font-weight:800;border-radius:12px;padding:10px 18px;width:max-content;max-width:86%;text-align:center;box-shadow:0 0 0 3px var(--ind)}
+#stk div{position:fixed;z-index:15;pointer-events:none;display:grid;justify-items:center;width:clamp(96px,min(31vw,20vh),180px);animation:stk 3.2s ease-out both}#stk img{width:100%;display:block;filter:drop-shadow(0 4px 8px #03292b99)}#stk .pill{font-size:13px;padding:2px 10px;margin-top:-4px}
+@keyframes stk{0%{transform:scale(.3);opacity:0}8%{transform:scale(1.08);opacity:1}13%,88%{transform:none;opacity:1}100%{transform:scale(.8);opacity:0}}
 #net{position:fixed;inset:0 0 auto 0;z-index:30;background:var(--ink);color:var(--ivory);font-weight:800;text-align:center;padding:10px}
 .pl small.no{background:var(--ink);color:var(--ivory)}
 #act{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;align-items:center;min-height:54px;max-height:158px;overflow-y:auto;width:min(100%,560px);background:var(--ind);border-radius:12px;padding:5px 8px;text-align:center;font-size:15px;line-height:1.3}
@@ -172,11 +175,11 @@ form{display:flex;gap:8px}input{flex:1;width:100%;min-height:44px;border:2px sol
 #tab{gap:8px}#hand.big .rw{display:contents}#hand.big{display:flex;justify-content:center;width:min(100%,760px)}#hand.big .rw:not(:last-child) button:last-child{flex-shrink:1!important}#act .su,#act #redeal{flex:0 1 auto}}
 </style>
 <main id="game" hidden>
- <div class="bar"><h2 id="gname"></h2><div class="sc" id="score"></div><button id="menu">Menu</button><div class="ob"><button id="others" aria-haspopup="dialog"></button><button id="lastb" aria-haspopup="dialog">Last cards</button></div></div>
+ <div class="bar"><h2 id="gname"></h2><div class="sc" id="score"></div><button id="menu">Menu</button><div class="ob"><button id="others" aria-haspopup="dialog"></button><button id="stkb" aria-haspopup="dialog">Stickers</button><button id="lastb" aria-haspopup="dialog">Last cards</button></div></div>
  <div class="rugbox" id="felt"><div class="pl" id="p3"></div><div class="pl" id="p2"></div><div class="pl" id="p1"></div><div id="tab"></div>
   <div id="me"><div class="mine" id="mine"></div><div id="clk" role="timer"><span><i></i></span><b></b></div><div id="act" role="status"></div><div id="hand"></div></div><div id="end" hidden></div></div>
 </main>
-<div id="toast" role="status" hidden></div><div id="net" role="status" hidden>Connection lost. Connecting again…</div>
+<div id="stk" role="status"></div><div id="toast" role="status" hidden></div><div id="net" role="status" hidden>Connection lost. Connecting again…</div>
 
 <!-- RESULTS -->
 <style>
@@ -198,7 +201,9 @@ dialog{border:0;border-radius:16px;background:var(--ivory);color:var(--ink);max-
 dialog h2{font-size:32px;color:var(--red)}dialog h3{font-size:22px;margin:18px 0 4px}dialog ul{margin:0;padding-left:20px}dialog li{margin:4px 0}dialog button{margin-top:18px}
 </style>
 <style>.gl{width:100%;border-collapse:collapse;margin-top:6px}.gl td{padding:5px 4px;border-bottom:1px solid #dcc9a4}.gl svg{width:18px;height:18px;vertical-align:-3px;fill:var(--ink)}.gl svg.r{fill:#b3202f}.gl td:last-child{text-align:right;font-size:18px}.ml{display:grid;gap:10px;margin-top:12px}.ml button{margin:0;background:var(--floor)}#sdb small{display:block;font-size:14px;font-weight:600;line-height:1.35;margin-top:3px}</style>
-<dialog id="mdlg" aria-labelledby="mt"><h2 id="mt">Menu</h2><p id="mcode"></p><div class="ml"><button id="speed"></button><button id="nmt"></button><button id="rulesB">Rules and card names</button><button id="hb2"></button><button id="leave">Leave the game</button><button class="go" id="mx" style="background:var(--sun)">Back to the game</button></div></dialog>
+<dialog id="mdlg" aria-labelledby="mt"><h2 id="mt">Menu</h2><p id="mcode"></p><div class="ml"><button id="speed"></button><button id="stkm"></button><button id="nmt"></button><button id="rulesB">Rules and card names</button><button id="hb2"></button><button id="leave">Leave the game</button><button class="go" id="mx" style="background:var(--sun)">Back to the game</button></div></dialog>
+<style>#tdb{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px;margin:12px 0}#tdb button{margin:0;padding:8px;background:none;border-color:#dcc9a4;border-radius:14px}#tdb button:hover{border-color:var(--red)}#tdb img{display:block;width:100%;aspect-ratio:1;object-fit:contain}</style>
+<dialog id="tdlg" aria-labelledby="tdt"><h2 id="tdt" tabindex="-1" autofocus style="outline:0">Stickers</h2><p>Everybody at your table sees it.</p><div id="tdb"></div><button class="go" id="tdx" style="background:var(--sun)">Back to the game</button></dialog>
 <dialog id="odlg" aria-labelledby="odt"><h2 id="odt"></h2><p id="odp"></p><div class="ml"><button class="go" id="oy" style="background:var(--sun)"></button><button id="on"></button></div></dialog>
 <style>.hs{display:grid;gap:10px;margin-top:12px;--cw:54px}.hs div{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.hs p{flex:1 1 100%;font-weight:600}.hs .w{box-shadow:0 0 0 4px var(--sun);border-radius:8px}.ht{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:14px;--cw:min(64px,18vw);text-align:center;justify-items:center}.ht span.n{display:block;font-size:14px;font-weight:600;overflow:hidden;text-overflow:ellipsis;max-width:100%;margin-top:6px}.ht .w{box-shadow:0 0 0 4px var(--sun);border-radius:8px}</style>
 <dialog id="hdlg" aria-labelledby="hdt"><h2 id="hdt" tabindex="-1" autofocus style="outline:0">Last cards</h2><div id="hdb"></div><button class="go" id="hdx" style="background:var(--sun)">Back to the game</button></dialog>

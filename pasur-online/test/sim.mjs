@@ -10,6 +10,8 @@ for (let i = 0; i < T; i++) {
   c.msg(S.host, {t: 'set', kind: R(2) ? 'hokm' : 'pasur'}, now); c.msg(S.host, {t: 'set', len: S.kind === 'hokm' ? [1, 3][R(2)] : [0, 62][R(4) ? 0 : 1], turn: 15, cover: !!R(2), redeal: !!R(2), two: !!R(2), cut: [0, 40, 45, 50, 55][R(5)]}, now);
   const z = S.kind === 'pasur' && S.two ? 2 : 4; if (z === 2) st.duels++;
   if (S.rooms.some(r => r.length !== z) || S.rooms.length !== Math.ceil(n / z) || z === 2 && S.rooms.flat().filter(x => x < 0).length !== n % 2) bad.push('table size');
+  c.msg(S.host, {t: 'pace', v: ['slow', 'norm', 'fast'][R(3)]}, now); if (c.msg(S.host, {t: 'pace', v: 'turbo'}, now) || c.msg(S.host, {t: 'pace', v: 'constructor'}, now) || n > 1 && c.msg(S.ppl.find(p => p.id !== S.host).id, {t: 'pace', v: 'slow'}, now)) bad.push('pace rule');
+  if (c.sticker(S.host, 'respect-w')) bad.push('sticker in the lobby');
   if (R(2)) { c.msg(S.host, {t: 'set', mode: 'hand'}, now); for (let k = 0; k < 5; k++) c.msg(S.host, {t: 'swap', s: [[R(S.rooms.length), R(4)], [R(S.rooms.length), R(4)]]}, now) }
   if (S.rooms.flat().filter(x => x > 0).sort((a, b) => a - b).join() !== S.ppl.map(p => p.id).join()) bad.push('seats');
   if (n > 1 && c.msg(S.ppl.find(p => p.id !== S.host).id, {t: 'start'}, now)) bad.push('non-host started');
@@ -28,6 +30,8 @@ for (let i = 0; i < T; i++) {
       if (ok) { st.sits++; const v = c.view(id, now); if (c.matchOf(id) !== x.m || v.my.g.hands[x.s].join() !== h.join() || !v.my.mine) bad.push('sit result'); if (x.m.g.phase !== 'hand' && x.m.g.turn === x.s && x.m.do === 'bot') bad.push('computer still plays'); const y = all.find(q => q.b < 0 && q !== x && q.m.g.phase !== 'over'); if (y && c.msg(id, {t: 'sit', r: y.r, s: y.s, b: y.b}, now)) bad.push('two seats') }
       const p = S.ppl.find(p => p.on && S.T.rounds[0].ms.some(m => m.seats.includes(p.id))), z = c.round.ms.flatMap((m, r) => m.seats.map((b, s) => ({t: 'sit', r, s, b}))).find(q => q.b < 0); if (p && z && c.msg(p.id, z, now)) bad.push('a player took a second seat');
     }
+    /* stickers: only from a seat, only to people who look at the same table */
+    if (R(60) === 0) { const p = S.ppl[R(S.ppl.length)], m = c.matchOf(p.id), to = c.sticker(p.id, 'respect-m'); st.stickers = (st.stickers || 0) + !!to; if (!!to !== !!m || c.sticker(p.id, 'x')) bad.push('sticker rule'); if (to) for (const q of S.ppl) { const v = c.view(q.id, now); if (to.includes(q.id) !== (q.on && c.round.ms[v.my.k] === m)) bad.push('sticker to') } }
     /* people act */
     if (S.scr === 'game') for (const m of c.round.ms) {
       const g = m.g, id = m.seats[g.turn];

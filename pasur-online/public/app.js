@@ -1,6 +1,6 @@
 /* The page: draws what the server sends, and sends back what the player does. */
 import {rk, su, C2, D10, SN, RN, NL, FL, ORD, takes, isSur, surCut, deals, hLegal, hShow} from '/engine.js';
-import {Core, animMs} from '/core.js';
+import {Core, animMs, STICKERS, STICKER_WAIT} from '/core.js';
 
 const $ = i => document.getElementById(i), esc = s => String(s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
 /* drawing */
@@ -31,7 +31,7 @@ const rugs=()=>document.querySelectorAll('.rugbox').forEach(b=>rugRO.observe(b))
 
 
 /* what this phone remembers */
-let PF = {name: '', names: 'latn', key: '', games: []};
+let PF = {name: '', names: 'latn', key: '', games: [], stk: true}; // stk: show stickers
 try { PF = {...PF, ...JSON.parse(localStorage.getItem('pasur') || '{}')} } catch {}
 if (!/^[\w-]{20,60}$/.test(PF.key)) PF.key = [...crypto.getRandomValues(new Uint8Array(20))].map(x => x.toString(16).padStart(2, '0')).join('');
 const keep = () => { try { localStorage.setItem('pasur', JSON.stringify(PF)) } catch {} };
@@ -65,15 +65,15 @@ const net = {
     clearTimeout(this.tm); if (this.stop) return; const old = this.ws; this.ws = null; if (old) { old.onclose = old.onmessage = null; try { old.close() } catch {} }
     const ws = this.ws = new WebSocket(`${location.protocol === 'https:' ? 'wss' : 'ws'}://${location.host}/api/ws/${this.code}`);
     this.born = this.pong = Date.now();
-    ws.onopen = () => { this.pong = Date.now(); ws.send(JSON.stringify({t: 'hello', key: PF.key, name: this.name})); ws.send('p') };
-    ws.onmessage = e => { if (ws !== this.ws) return; this.pong = Date.now(); if (e.data === 'q') return; this.tries = 0; $('net').hidden = true; const m = JSON.parse(e.data); m.err ? this.fail(m.err) : take(m) };
+    ws.onopen = () => { this.pong = Date.now(); ws.send(JSON.stringify({t: 'hello', key: PF.key, name: this.name, k: 1})); ws.send('p') };
+    ws.onmessage = e => { if (ws !== this.ws) return; this.pong = Date.now(); if (e.data === 'q') return; this.tries = 0; $('net').hidden = true; const m = JSON.parse(e.data); m.err ? this.fail(m.err) : m.stk ? showStk(m.stk) : m.note ? toast('The game is closed for now. New games cannot start.') : take(m) };
     ws.onclose = () => { if (ws === this.ws) this.again() };
   },
   again() { this.ws = null; if (this.stop) return; if (V) $('net').hidden = false; else if (this.tries > 1) $('hmsg').textContent = 'No connection. Trying again…'; clearTimeout(this.tm); this.tm = setTimeout(() => this.go(), Math.min(5000, 400 * 2 ** this.tries++)) },
   fail(e) {
     this.stop = true; const ws = this.ws; this.ws = null; try { ws?.close() } catch {}
     if (e !== 'other') PF.games = PF.games.filter(g => g !== this.code); keep();
-    home({nogame: `There is no game with the code ${this.code}. Please check it, or ask your friend for a new one.`, full: 'This game is full. It can have 16 players.', kicked: 'The host removed you from the game.', other: 'You opened this game in another window. Press Join to play here.', name: 'Please write your name.'}[e] || 'Something went wrong. Please try again.', e === 'other' || e === 'name', e === 'nogame', this.code);
+    home({nogame: `There is no game with the code ${this.code}. Please check it, or ask your friend for a new one.`, full: 'This game is full. It can have 16 players.', kicked: 'The host removed you from the game.', ended: 'The admin ended this game. Thank you for playing.', other: 'You opened this game in another window. Press Join to play here.', name: 'Please write your name.'}[e] || 'Something went wrong. Please try again.', e === 'other' || e === 'name', e === 'nogame', this.code);
   },
   send(m) { if (this.ws?.readyState === 1) { this.ws.send(typeof m === 'string' ? m : JSON.stringify(m)); return true } return false },
   close() { this.stop = true; clearTimeout(this.tm); const w = this.ws; this.ws = null; if (w) { w.onclose = null; try { w.close() } catch {} } $('net').hidden = true }
@@ -106,8 +106,8 @@ function pump() {
   const o = V, e = v.my?.ev; news(v, e && o?.my && v.my.n === o.my.n + 1);
   if (o?.my && e && v.scr !== 'lobby' && o.rounds.length === v.rounds.length && o.my.k === v.my.k && v.my.n === o.my.n + 1 && e.n === v.my.n && !document.hidden && Q.length < 3) {
     busy = v; ui.sel = null;
-    if (e.k === 'hokm') { V = v; ui.flash = e.suit } else { V = {...v, scr: 'game', my: {...o.my, dl: 0, ask: null}}; ui.show = {...e, d: animMs(e) * (v.fast ? .45 : 1)} }
-    render(); atm = setTimeout(() => { V = busy; ui.show = ui.flash = null; render(); pump() }, animMs(e) * (v.fast ? .45 : 1)); return;
+    if (e.k === 'hokm') { V = v; ui.flash = e.suit } else { V = {...v, scr: 'game', my: {...o.my, dl: 0, ask: null}}; ui.show = {...e, d: animMs(e) * (v.pace === 'turbo' ? .45 : 1)} }
+    render(); atm = setTimeout(() => { V = busy; ui.show = ui.flash = null; render(); pump() }, animMs(e) * (v.pace === 'turbo' ? .45 : 1)); return;
   }
   if (!same(o, v)) ui.sel = null;
   V = v; ui.show = ui.flash = null; render(); if (Q.length) pump();
@@ -122,7 +122,7 @@ function news(v, step) {
 function toast(t) { clearTimeout(tt); $('toast').textContent = t; $('toast').hidden = false; tt = setTimeout(() => $('toast').hidden = true, 2800) }
 
 /* ---------- which page ---------- */
-const DL = ['sdlg', 'mdlg', 'rules', 'rdlg', 'hdlg', 'gdlg', 'odlg'];
+const DL = ['tdlg', 'sdlg', 'mdlg', 'rules', 'rdlg', 'hdlg', 'gdlg', 'odlg'];
 function view(s) { for (const i of ['hello', 'lobby', 'game', 'res']) $(i).hidden = i !== (s === 'wait' ? 'res' : s); if (scr !== s) { scrollTo(0, 0); for (const d of DL) if (d !== 'rules' && $(d).open) $(d).close() } scr = s; if (s === 'game') lock(); rugs() }
 function render() {
   if (V.scr === 'lobby') { ui.past = 0; return lobby() }
@@ -139,9 +139,13 @@ function home(msg, stay, join, code) {
   const c = urlCode(); view('hello'); $('hc').innerHTML = card(49, 'plain') + card(12, 'plain') + card(24, 'plain'); $('hn').value = PF.name;
   $('h3').hidden = !!(c || join); $('hj').hidden = !c && !join; $('hcode').hidden = !!c; $('jc').value = c || code || '';
   $('jgo').textContent = c ? `Join game ${c}` : 'Join the game'; $('jback').textContent = c ? 'Go to the first page' : 'Back'; wait3(false);
-  $('hmsg').textContent = msg || (c ? 'Your friend invited you to a game.' : '');
+  $('hmsg').textContent = msg || (c ? 'Your friend invited you to a game.' : ''); shut(shutNow); state();
 }
-const wait3 = on => { for (const i of ['go1', 'go2', 'go3', 'jgo']) $(i).disabled = on };
+/* the admin can close the game for a while. "Play alone" always works. */
+let shutNow = false;
+function shut(v) { shutNow = v; $('shut').hidden = !v; $('go2').disabled = v }
+async function state() { if (!location.host) return; try { $('adm').hidden = !localStorage.getItem('pasur-admin') } catch {} try { const r = await fetch('/api/state'); if (r.ok && scr === 'hello') shut((await r.json()).closed) } catch {} }
+const wait3 = on => { for (const i of ['go1', 'go2', 'go3', 'jgo']) $(i).disabled = on || i === 'go2' && shutNow };
 const myName = () => { const v = $('hn').value.replace(/\s+/g, ' ').trim(); if (!v) { $('hn').focus(); $('hmsg').textContent = 'Please write your name first.'; return '' } PF.name = v; keep(); return v };
 /* people also type small letters and spaces, or paste the whole link */
 const readCode = t => { t = t.toUpperCase(); return t.match(/(?:^|[^A-Z0-9])([A-HJKMNP-Z]{5}[1-9])(?![A-Z0-9])/)?.[1] || t.replace(/[^A-Z0-9]/g, '') };
@@ -149,7 +153,7 @@ function enter(code, name) { if (!PF.games.includes(code)) PF.games = [code, ...
 $('go1').onclick = () => { PF.name = $('hn').value.replace(/\s+/g, ' ').trim() || PF.name; keep(); history.pushState({join: 1}, '', '/'); home('', true, true); $(PF.name ? 'jc' : 'hn').focus() };
 $('go2').onclick = async () => {
   const v = myName(); if (!v) return; wait3(true); $('hmsg').textContent = 'Opening a new game…';
-  try { const r = await fetch('/api/new', {method: 'POST'}); if (!r.ok) throw 0; enter((await r.json()).code, v) } catch { wait3(false); $('hmsg').textContent = 'No connection. Please try again.' }
+  try { const r = await fetch('/api/new', {method: 'POST'}); if (r.status === 423) { wait3(false); $('hmsg').textContent = ''; return shut(true) } if (!r.ok) throw 0; enter((await r.json()).code, v) } catch { wait3(false); $('hmsg').textContent = 'No connection. Please try again.' }
 };
 $('go3').onclick = () => { const v = myName(); if (v) solo(v) };
 $('jback').onclick = () => { history.replaceState(null, '', '/'); home() };
@@ -179,6 +183,7 @@ function lobby() {
   $('secc').hidden = V.kind !== 'pasur'; $('cut').innerHTML = [0, 40, 45, 50, 55].map(v => `<button id="cut${v}" data-v="${v}" aria-pressed="${v === V.cut}">${v || 'No limit'}</button>`).join('');
   $('cuth').textContent = (!len ? 'This is only for "First to 62". In one hand, everyone starts from 0.' : V.cut ? `A ${two ? 'player' : 'team'} with ${V.cut} points or more gets no points for a Sur. They still play and take cards.` : 'A Sur always counts, also with a high score.') + ' The last set never has a Sur.';
   $('tl').innerHTML = [15, 20, 30, 45, 60].map(t => `<button id="tl${t}" data-v="${t}" aria-pressed="${t === V.turn}">${t === 60 ? '1 min' : t + ' s'}</button>`).join('');
+  $('pace').innerHTML = Object.entries(PACES).filter(([v]) => v !== 'turbo' || V.solo).map(([v, t]) => `<button id="pc${v}" data-v="${v}" aria-pressed="${v === V.pace}">${t}</button>`).join('');
   $('kp').innerHTML = `<span class="cs">${card(35, 'plain')}${card(49, 'plain')}</span><span><b>Pasur</b><span lang="fa">پاسور</span></span>`; $('kh').innerHTML = `<span class="cs">${card(13, 'plain')}${card(12, 'plain')}</span><span><b>Hokm</b><span lang="fa">حکم</span></span>`;
   seg('kind', v => v === V.kind); seg('names', v => v === PF.names); seg('mode', v => v === V.mode); seg('cv', v => +v === +V.cover); seg('rdl', v => +v === +V.redeal); seg('npl', v => (v === '2') === V.two); $('secn').hidden = V.kind !== 'pasur'; $('secmh').textContent = two ? 'Who plays against whom' : 'Teams';
   $('nplh').textContent = two ? 'One against one, no teams. Each player gets 4 cards, six times (6 sets).' : 'Two teams of two. Each player gets 4 cards, three times (3 sets).'; $('secr').hidden = V.kind !== 'hokm';
@@ -188,11 +193,11 @@ function lobby() {
   $('modeh').textContent = lock ? `${hn} chooses ${two ? 'who plays against whom' : 'the teams'}.` : V.mode === 'rand' ? `Tap "Mix randomly" again for new ${two ? 'pairs' : 'teams'}.` : ui.pick ? `Now tap the person to swap with ${nm(V.rooms[ui.pick[0]][ui.pick[1]])}.` : 'Tap two names to swap their seats.' + (two ? '' : ' Partners sit opposite each other.');
   $('rooms').innerHTML = V.rooms.map((r, i) => `<div class="room"><div class="rugbox"><h3>Room ${i + 1}</h3>${r.map((p, j) => `<button class="seat${p < 0 ? ' bot' : p === V.you ? ' me' : ''}" id="st${i}-${j}" data-s="${i},${j}" style="grid-area:${(two ? 'bt' : 'brtl')[j]}" aria-pressed="${!!ui.pick && ui.pick[0] === i && ui.pick[1] === j}"><span class="pill ${j % 2 ? 'b' : 'a'}">${esc(nm(p))}</span></button>`).join('')}</div><p>${esc(team(side(r, 0)))} <b>against</b> ${esc(team(side(r, 1)))}</p></div>`).join('');
   $('plan').textContent = (bots ? `The computer fills ${bots} empty ${bots === 1 ? 'seat' : 'seats'}. ` : '') + (two ? k === 1 ? 'One room, one winner.' : k === 2 ? 'The two winners meet in the final.' : `${k} rooms. The winners meet until one is left.` : k === 1 ? 'One room, one winning team.' : k === 2 ? 'The two winning teams meet in the final.' : `${k} rooms. Winning teams meet until one is left.`);
-  document.querySelectorAll('#kind button,#npl button,#cut button,#len button,#tl button,#cv button,#rdl button,#mode button,#rooms button').forEach(b => b.disabled = lock); if (!len) $('cut').querySelectorAll('button').forEach(b => b.disabled = true);
+  document.querySelectorAll('#kind button,#npl button,#cut button,#len button,#tl button,#pace button,#cv button,#rdl button,#mode button,#rooms button').forEach(b => b.disabled = lock); if (!len) $('cut').querySelectorAll('button').forEach(b => b.disabled = true);
   $('start').disabled = lock; $('start').textContent = lock ? `Waiting for ${hn} to start` : 'Start playing'; rugs(); if (fid) $(fid)?.focus({preventScroll: true});
 }
 const pickV = (el, f) => $(el).onclick = e => { const b = e.target.closest('[data-v]'); if (b && !b.disabled) f(b.dataset.v) };
-pickV('kind', v => { ui.pick = null; send({t: 'set', kind: v}) }); pickV('npl', v => { ui.pick = null; send({t: 'set', two: v === '2'}) }); pickV('len', v => send({t: 'set', len: +v})); pickV('cut', v => send({t: 'set', cut: +v})); pickV('tl', v => send({t: 'set', turn: +v})); pickV('cv', v => send({t: 'set', cover: v === '1'})); pickV('rdl', v => send({t: 'set', redeal: v === '1'}));
+pickV('kind', v => { ui.pick = null; send({t: 'set', kind: v}) }); pickV('npl', v => { ui.pick = null; send({t: 'set', two: v === '2'}) }); pickV('len', v => send({t: 'set', len: +v})); pickV('cut', v => send({t: 'set', cut: +v})); pickV('tl', v => send({t: 'set', turn: +v})); pickV('pace', v => send({t: 'pace', v})); pickV('cv', v => send({t: 'set', cover: v === '1'})); pickV('rdl', v => send({t: 'set', redeal: v === '1'}));
 pickV('mode', v => { ui.pick = null; send({t: 'set', mode: v}) }); pickV('names', v => { PF.names = v; keep(); lobby() });
 $('rooms').onclick = e => { const b = e.target.closest('[data-s]'); if (!b || b.disabled) return; const s = b.dataset.s.split(',').map(Number), p = ui.pick; if (p) { ui.pick = null; if (p[0] === s[0] && p[1] === s[1]) lobby(); else send({t: 'swap', s: [p, s]}) } else { ui.pick = s; if (V.mode !== 'hand') send({t: 'set', mode: 'hand'}); else lobby() } };
 $('plist').onclick = e => { const id = +e.target.dataset?.rm; if (id) send({t: 'kick', id}) };
@@ -237,7 +242,7 @@ function draw() {
   $('gname').innerHTML = rname(R, V.my.k) + (g.target > 1 ? `<small>Hand ${g.no}</small>` : '');
   const T = [team(side(m.seats, 0)), team(side(m.seats, 1))], f = v % 2, l = 1 - f, cls = ['a', 'b'], pt = PT(g) ? g.tricks : g.score;
   const us = t => me < 0 || two && t !== f ? esc(T[t]) : two ? 'You' : t === f ? 'Us' : 'Them', hn = t => me < 0 ? esc(T[t]) : `<i>${esc(T[t])}</i><em>${us(t)}</em>`; $('score').innerHTML = `<span class="pill ${cls[f]}">${hn(f)}</span><b>${pt[f]}</b><span>:</span><b>${pt[l]}</b><span class="pill ${cls[l]}">${hn(l)}</span>`;
-  line(); $('lastb').disabled = !(k ? g.lastT : g.log?.length);
+  line(); $('stkb').hidden = me < 0 || !PF.stk; $('lastb').disabled = !(k ? g.lastT : g.log?.length);
   const tag = s => { const p = P(m.seats[s]); return (k && g.hakem === s ? '<small>Hâkem</small>' : '') + (p?.bot ? '<small class="no">Computer plays</small>' : p && !p.on ? '<small class="no">No internet</small>' : '') };
   for (let p = 1; p < 4; p++) { $('p' + p).hidden = two && p !== 2; if (two && p !== 2) continue; const s = two ? 1 - v : (v + p) % 4, n = Math.max(0, g.hands[s].length - (sh?.s === s ? 1 : 0)), el = $('p' + p); el.className = 'pl' + (on && ui.flash == null && (sh ? sh.s : g.turn) === s ? ' turn' : ''); el.innerHTML = `<span class="pill ${cls[s % 2]}">${esc(nm(m.seats[s]))}</span><span class="fan${k ? ' hk' : ''}" style="--n:${n}" aria-label="${n} cards">${backs(n)}${k && n ? `<b>${n}</b>` : ''}</span>${tag(s)}` }
   const pv = ui.sel && ui.sel.opts[ui.sel.k]?.t || [], tb = $('tab'), to = sh ? DIR[ps(sh.win >= 0 ? sh.win : sh.s)] : 0, fr = sh ? DIR[ps(sh.s)] : 0, dv = sh ? `--fx:${fr[0]}px;--fy:${fr[1]}px;--x:${to[0]}px;--y:${to[1]}px;--wait:${sh.d - 330 | 0}ms` : '';
@@ -309,10 +314,11 @@ $('odlg').addEventListener('close', () => ui.ask = +$('odlg').dataset.n);
 
 /* ---------- menu, rules, last cards ---------- */
 const dlg = $('rules'), md = $('mdlg'), NX = {latn: 'fa', fa: 'en', en: 'latn'};
-function mlab() { $('mcode').hidden = V.solo; $('mcode').innerHTML = `Game code: <b>${V.code}</b>`; $('speed').hidden = !V.solo; $('speed').textContent = V.fast ? 'Speed: fast' : 'Speed: normal'; $('nmt').textContent = 'Card names: ' + cn(26); $('hb2').hidden = V.solo || !host() || V.ppl.length < 2; $('hb2').textContent = 'You are the host. Change host'; $('leave').textContent = 'Leave the game'; ui.leave = 0 }
+function mlab() { $('mcode').hidden = V.solo; $('mcode').innerHTML = `Game code: <b>${V.code}</b>`; $('speed').hidden = !host(); $('speed').textContent = 'Computer speed: ' + PACES[V.pace].toLowerCase(); $('stkm').textContent = PF.stk ? 'Stickers: on' : 'Stickers: off'; $('nmt').textContent = 'Card names: ' + cn(26); $('hb2').hidden = V.solo || !host() || V.ppl.length < 2; $('hb2').textContent = 'You are the host. Change host'; $('leave').textContent = 'Leave the game'; ui.leave = 0 }
 function rules() { const k = V?.kind || ''; $('rp').hidden = k === 'hokm'; $('rh').hidden = k === 'pasur'; $('gl').innerHTML = [0, 1, 2, 3].map(s => `<tr><td>${sv(s)}</td><td>${NL[s][0]}${s === 3 ? ' or Khâj' : ''}</td><td>${SN[s]}</td><td lang="fa">${NL[s][1]}${s === 3 ? ' / خاج' : ''}</td></tr>`).join('') + [1, 13, 12, 11].map(r => `<tr><td><b>${RN[r]}</b></td><td>${FL[r][0]}${r === 1 ? ' or Tak' : ''}</td><td>${FL[r][2]}</td><td lang="fa">${FL[r][1]}${r === 1 ? ' / تک' : ''}</td></tr>`).join(''); dlg.showModal(); dlg.scrollTop = 0 }
 $('menu').onclick = () => { mlab(); md.showModal() }; $('mx').onclick = () => md.close();
-$('speed').onclick = () => { send({t: 'fast', v: !V.fast}); mlab() }; $('nmt').onclick = () => { PF.names = NX[PF.names]; keep(); mlab(); draw() };
+$('speed').onclick = () => { const l = Object.keys(PACES).filter(v => v !== 'turbo' || V.solo), v = l[(l.indexOf(V.pace) + 1) % l.length]; if (send({t: 'pace', v}) !== undefined || local) { V.pace = v; mlab() } };
+$('stkm').onclick = () => { PF.stk = !PF.stk; keep(); if (!PF.stk) $('stk').innerHTML = ''; mlab(); draw() }; $('nmt').onclick = () => { PF.names = NX[PF.names]; keep(); mlab(); draw() };
 $('leave').onclick = () => { if (!local && !ui.leave) { ui.leave = 1; $('leave').textContent = 'Yes, leave. The computer takes my seat'; return } md.close(); bye() };
 $('rulesA').onclick = rules; $('rulesB').onclick = () => { md.close(); rules() }; $('rulesX').onclick = () => dlg.close();
 $('others').onclick = () => { $('rb').innerHTML = board(); $('rdlg').showModal(); $('rdlg').scrollTop = 0 }; $('rdx').onclick = () => $('rdlg').close(); $('hdx').onclick = () => $('hdlg').close();
@@ -322,6 +328,26 @@ $('lastb').onclick = () => {
   else { $('hdt').textContent = 'Last cards'; $('hdb').innerHTML = `<p>The last ${g.log.length === 1 ? 'card' : g.log.length + ' cards'} played. The newest is first. The yellow card is the card that was played.</p><div class="hs">${[...g.log].reverse().map(x => `<div><p>${who(x.s)} ${x.t.length ? 'took ' + x.t.length + (x.t.length === 1 ? ' card' : ' cards') : 'put a card on the table'}${x.sur ? x.cancel ? '. Sur! It cancelled one' : '. Sur!' : ''}</p>${card(x.c, 'w')}${x.t.map(c => card(c)).join('')}</div>`).join('')}</div>` }
   $('hdlg').showModal(); $('hdlg').scrollTop = 0;
 };
+
+/* ---------- stickers ---------- */
+const PACES = {slow: 'Slow', norm: 'Normal', fast: 'Fast', turbo: 'Very fast'};
+const STKN = {respect: ['با احترام', 'With respect']}, stkUrl = s => `/stickers/${s}.webp`, stkAlt = s => STKN[s.split('-')[0]].join(', ');
+let stkAt = 0;
+function stkList() { $('tdb').innerHTML = STICKERS.map(s => `<button data-t="${s}" aria-label="${stkAlt(s)}"><img src="${stkUrl(s)}" alt=""></button>`).join('') }
+$('stkb').onclick = () => { stkList(); $('tdlg').showModal(); $('tdlg').scrollTop = 0 }; $('tdx').onclick = () => $('tdlg').close();
+$('tdb').onclick = e => {
+  const s = e.target.closest('[data-t]')?.dataset.t; if (!s) return; $('tdlg').close(); if (Date.now() < stkAt) return toast('Please wait a moment before the next sticker.');
+  if (local) showStk({id: V.you, s}); else if (!net.send({t: 'stk', s})) return toast('No connection. Please wait a moment.'); stkAt = Date.now() + STICKER_WAIT;
+};
+/* the picture stands next to the player who sent it, for 3 seconds. It does not stop the game. */
+function showStk({id, s}) {
+  if (!PF.stk || !V?.my || document.hidden || !STICKERS.includes(s) || !STKN[s.split('-')[0]]) return;
+  const L = $('stk'), old = L.querySelector(`[data-p="${id}"]`); old?.remove(); const d = document.createElement('div'); d.dataset.p = id; d.innerHTML = `<img src="${stkUrl(s)}" alt="${stkAlt(s)}"><span class="pill a">${esc(id === V.you ? 'You' : nm(id))}</span>`; L.append(d);
+  const w = d.offsetWidth, h = d.offsetHeight, m = cur().seats, i = scr === 'game' ? m.indexOf(id) : -1; let x = innerWidth / 2, y = innerHeight * .6;
+  if (i >= 0) { const me = Math.max(0, m.indexOf(V.you)), p = m.length === 2 ? i === me ? 0 : 2 : (i - me + 4) % 4, r = $(p ? 'p' + p : 'mine').getBoundingClientRect(); x = r.left + r.width / 2; y = p ? r.top + h / 2 : r.top - h / 2 }
+  d.style.left = Math.max(6, Math.min(innerWidth - w - 6, x - w / 2)) + 'px'; d.style.top = Math.max(6, Math.min(innerHeight - h - 6, y - h / 2)) + 'px';
+  setTimeout(() => d.remove(), 3200);
+}
 
 /* ---------- results ---------- */
 function results() {

@@ -1,6 +1,6 @@
 # Pasur and Hokm: plan and decisions
 
-Last updated: 17 December 2026
+Last updated: 22 December 2026
 
 ## Decided by Javad
 - Two games: Pasur and Hokm.
@@ -94,6 +94,13 @@ Last updated: 17 December 2026
 - After "No, wait", the room waits for the chosen time limit, and then the popup asks again.
 - The player can come back at any time and take the seat again, also in a later round.
 - The player's phone keeps a secret key, so another person cannot take the seat by typing the same name.
+
+## Stickers, computer speed and admin page (22 December 2026)
+- No log in for players and no gender question. Everybody sees all stickers.
+- "Stickers" button in the game. First two stickers: "با احترام", one woman and one man. The sticker stands next to the player for 3 seconds, for everybody at the same table. 4 seconds between two stickers. Stickers can be turned off in the menu.
+- Computer speed: slow (2.5 s), normal (1.5 s, the first setting) or fast. The host chooses it in the lobby or in the menu during the game. "Play alone" also has very fast.
+- Admin page at `/admin`, with email and passcode (both are secrets in Cloudflare, not in the code): games now, history, end one game or all games, close and open the game. When the game is closed, nobody can open or start a new game, but "Play alone" works.
+- "Play alone" games are not in the history (not yet confirmed by Javad).
 
 ## Still open
 - Is the final winner a team of 2, or one person?

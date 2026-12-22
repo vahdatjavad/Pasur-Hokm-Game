@@ -204,6 +204,9 @@ There is also an **online version** for groups of 1 to 16 people. The person who
 - A friend who comes late can still join with the code. If a computer player has a seat, the friend can take it and continue with its cards and score. If not, the friend watches, sees the live scores, and plays in the next game.
 - The computer fills empty seats. It can also play for someone who loses their connection, if another player agrees.
 - Everyone can see the results of all rooms live.
+- Players can send **stickers** in the game. Everyone at the table sees them. You can turn them off in the menu.
+- The host chooses how fast the computer plays: slow, normal or fast.
+- The person who runs the website has an admin page: the games that run now, the history of finished games, and buttons to end games or to close the game for a while.
 
 The public page on GitHub has only the one-player version, because GitHub Pages cannot run a game server.
 

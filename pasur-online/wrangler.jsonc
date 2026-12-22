@@ -11,6 +11,7 @@
     "not_found_handling": "single-page-application",
     "run_worker_first": ["/api/*"]
   },
-  "durable_objects": { "bindings": [{ "name": "GAME", "class_name": "Game" }] },
-  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Game"] }]
+  "durable_objects": { "bindings": [{ "name": "GAME", "class_name": "Game" }, { "name": "HUB", "class_name": "Hub" }] },
+  // The admin page needs two secrets. Set them one time: npx wrangler secret put ADMIN_EMAIL, and npx wrangler secret put ADMIN_PASS
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Game"] }, { "tag": "v2", "new_sqlite_classes": ["Hub"] }]
 }

@@ -2,7 +2,7 @@
    It uses the same code as the online version (the files in public/), so the rules are always the same.
    Run it after you change the game:  npm run build:offline
    It needs only Node.js. No packages to install. */
-import {readFileSync, writeFileSync, mkdirSync} from 'node:fs';
+import {readFileSync, writeFileSync, mkdirSync, readdirSync} from 'node:fs';
 import {dirname, join} from 'node:path';
 import {fileURLToPath} from 'node:url';
 
@@ -26,7 +26,10 @@ const pack = (file, deps) => {
   if (/^\s*(import|export)\s/m.test(code)) throw new Error(`${file} has an import or export that this script does not know`);
   return {code, names};
 };
+/* the stickers go inside the file too */
+const stickers = Object.fromEntries(readdirSync(join(pub, 'stickers')).filter(f => f.endsWith('.webp')).map(f => [f.slice(0, -5), `data:image/webp;base64,${readFileSync(join(pub, 'stickers', f)).toString('base64')}`]));
 const engine = pack('engine.js', []), core = pack('core.js', ['engine']), app = pack('app.js', ['engine', 'core']);
+app.code = swap(app.code, 'stkUrl = s => `/stickers/${s}.webp`', `stkUrl = s => (${JSON.stringify(stickers)})[s]`);
 const js = `'use strict';
 const engine = (() => {\n${engine.code}\nreturn {${engine.names.join(', ')}};\n})();
 const core = (() => {\n${core.code}\nreturn {${core.names.join(', ')}};\n})();

@@ -3,6 +3,10 @@
 import {newGame, startHand, hStart, hCanRedeal, hRedeal, hChoose, hSuit, hApply, hBest, hLegal, hWin, apply, best, takes, isSur, stepBot, shuf} from './engine.js';
 
 export const LENS = {pasur: [0, 62], hokm: [1, 3, 7]}, CUTS = [0, 40, 45, 50, 55], TURNS = [15, 20, 30, 45, 60], MAX = 16;
+/* how long a computer player waits before it plays: choosing the hokm, a card in Hokm, a card in Pasur. 'turbo' is only for Play alone. */
+export const PACE = {slow: [3000, 2500, 2500], norm: [2000, 1500, 1500], fast: [1300, 450, 700], turbo: [585, 200, 315]};
+/* stickers: the last letter is w (woman) or m (man). The pictures are in public/stickers. */
+export const STICKERS = ['respect-w', 'respect-m'], STICKER_WAIT = 4000;
 const GRACE = 6000;        // a short break in the connection is not shown to the others
 const HAND_PAUSE = 20000;  // next hand starts by itself after this time
 const ROUND_PAUSE = 30000; // next match starts by itself after this time
@@ -15,7 +19,7 @@ export const cleanName = s => String(s ?? '').replace(/[\p{C}\u2028\u2029]/gu, '
 export class Core {
   constructor(S) { this.S = S }
   static make(code, solo) {
-    return new Core({code, solo: !!solo, scr: 'lobby', ppl: [], next: 1, host: 0, owner: 0, moved: false, kind: 'pasur', len: {pasur: 0, hokm: 1}, turn: 30, cover: true, redeal: false, two: false, cut: 50, mode: 'rand', fast: false, rooms: [], T: null, resAt: 0, say: [], sayN: 0});
+    return new Core({code, solo: !!solo, scr: 'lobby', ppl: [], next: 1, host: 0, owner: 0, moved: false, kind: 'pasur', len: {pasur: 0, hokm: 1}, turn: 30, cover: true, redeal: false, two: false, cut: 50, mode: 'rand', pace: 'norm', rooms: [], T: null, resAt: 0, say: [], sayN: 0});
   }
   /* ---- helpers ---- */
   P(id) { return this.S.ppl.find(p => p.id === id) }
@@ -26,7 +30,7 @@ export class Core {
   matchOf(id) { return this.S.scr === 'lobby' ? null : this.round?.ms.find(m => m.seats.includes(id)) || null }
   tell(k, id, to) { this.S.say = [...this.S.say, {n: ++this.S.sayN, k, id, to: to || null}].slice(-10) }
   get size() { return this.S.two && this.S.kind === 'pasur' ? 2 : 4 } // players at one table
-  sp() { return this.S.fast ? .45 : 1 }
+  sp() { return this.S.pace === 'turbo' ? .45 : 1 }
 
   /* ---- players ---- */
   join(key, name, now) {
@@ -92,7 +96,7 @@ export class Core {
     if (g.phase === 'over') return;
     if (g.phase === 'hand') { if (!S.solo) { m.do = 'hand'; m.at = now + wait + HAND_PAUSE } return }
     const id = m.seats[g.turn], t = now + wait, sec = S.turn * 1000;
-    if (this.isBot(id)) { m.do = 'bot'; m.at = t + (g.phase === 'hokm' ? 1300 : g.kind === 'hokm' ? 450 : 700) * this.sp(); return }
+    if (this.isBot(id)) { m.do = 'bot'; m.at = t + PACE[S.pace || 'norm'][g.phase === 'hokm' ? 0 : g.kind === 'hokm' ? 1 : 2]; return }
     const p = this.P(id);
     if (p.on) { m.dl = t + sec; if (S.cover) { m.do = 'late'; m.at = m.dl + 800 } return }
     const t0 = Math.max(t, p.lost + GRACE);
@@ -173,7 +177,7 @@ export class Core {
       case 'name': { const v = cleanName(m.name); if (!lob || !v || S.ppl.some(q => q !== p && q.name.toLowerCase() === v.toLowerCase())) return false; p.name = v; return true }
       case 'start':
         if (!host || !lob || !S.rooms.length) return false;
-        S.T = {rounds: [{ms: S.rooms.map(s => this.mk([...s], now)), bye: null}]}; S.scr = 'game'; for (const m of this.round.ms) this.plan(m, now, 600); return true;
+        S.T = {at: now, rounds: [{ms: S.rooms.map(s => this.mk([...s], now)), bye: null}]}; S.scr = 'game'; for (const m of this.round.ms) this.plan(m, now, 600); return true;
       case 'next': if (!host || S.scr !== 'res') return false; this.nextRound(now); return true;
       case 'again': if (!host || S.scr !== 'end') return false; this.lobby(); return true;
       case 'skip': // only when computers play and people watch
@@ -201,9 +205,14 @@ export class Core {
         if (lob) { this.drop(id); return true }
         p.left = true; p.bot = true; p.on = false; p.lost = now; { const x = this.matchOf(id); if (x && x.g.phase !== 'over') { this.tell('left', id, x.seats); if (S.scr === 'game') { if (x.seats[x.g.turn] === id) this.plan(x, now); else if (x.g.phase === 'hand') this.ready(x, now); else if (x.do === 'ask' && !x.seats.some(y => this.live(y))) this.plan(x, now); /* nobody is left to answer the popup */ this.check(now) } } }
         if (host) this.moveHost(); return true;
-      case 'fast': if (!S.solo) return false; S.fast = !!m.v; return true;
+      case 'pace': if (!host || !Object.hasOwn(PACE, m.v) || m.v === 'turbo' && !S.solo) return false; S.pace = m.v; return true; // also during the game
     }
     return false;
+  }
+  /* a player sends a sticker: who sees it? Everybody who looks at the same table. The game does not change. */
+  sticker(id, s) {
+    const S = this.S, m = this.matchOf(id); if (!m || !STICKERS.includes(s)) return null; const ms = this.round.ms;
+    return S.ppl.filter(p => p.on && ms[Math.max(0, ms.findIndex(x => x.seats.includes(p.id)))] === m).map(p => p.id);
   }
   moveHost() { const S = this.S, q = S.ppl.find(p => p.on && p.id !== S.host); if (!q) return false; S.host = q.id; S.moved = true; this.tell('host', q.id); return true }
 
@@ -226,6 +235,14 @@ export class Core {
     return ch;
   }
 
+  /* ---- for the admin page: who plays, and the results. No cards. ---- */
+  summary() {
+    const S = this.S, nm = x => x < 0 ? 'Computer ' + -x : this.P(x)?.name || 'A player';
+    return {scr: S.scr, kind: S.kind, len: S.len[S.kind], at: S.T?.at || 0, host: this.P(S.host)?.name || '', ppl: S.ppl.map(p => ({n: p.name, on: p.on})),
+      rounds: S.T ? S.T.rounds.map(r => r.ms.map(m => ({t: [0, 1].map(k => m.seats.filter((_, i) => i % 2 === k).map(nm)), s: m.g.kind === 'hokm' && m.g.target < 2 ? m.g.tricks : m.g.score, w: m.g.phase === 'over' ? (m.g.score[0] > m.g.score[1] ? 0 : 1) : -1}))) : [],
+      champ: S.scr === 'end' ? this.won(this.round.ms[0]).t.map(nm) : null};
+  }
+
   /* ---- what one player may see. Other hands and the undealt cards are never sent. ---- */
   view(id, now) {
     const S = this.S, lite = m => ({seats: m.seats, g: this.pub(m.g)}), cur = this.round, left = t => t ? Math.max(0, t - now) : 0; let my = null;
@@ -235,7 +252,7 @@ export class Core {
         ...(s >= 0 && s === g.hakem && this.canRedeal(g) ? {canRedeal: true} : {}), // only the hâkem gets this
         g: {...this.pub(g), hands: g.hands.map((h, i) => i === s ? h : h.length), turn: g.turn, dealer: g.dealer, table: g.table, surs: g.surs, log: g.log, res: g.res, trick: g.trick, lastT: g.lastT}};
     }
-    return {you: id, on: !!this.P(id)?.on, code: S.code, solo: S.solo, scr: S.scr, host: S.host, kind: S.kind, len: S.len, turn: S.turn, cover: S.cover, redeal: !!S.redeal, two: !!S.two, cut: S.cut ?? 50, mode: S.mode, fast: S.fast, rooms: S.rooms,
+    return {you: id, on: !!this.P(id)?.on, code: S.code, solo: S.solo, scr: S.scr, host: S.host, kind: S.kind, len: S.len, turn: S.turn, cover: S.cover, redeal: !!S.redeal, two: !!S.two, cut: S.cut ?? 50, mode: S.mode, pace: S.pace || 'norm', rooms: S.rooms,
       ppl: S.ppl.map(p => ({id: p.id, name: p.name, on: p.on || !p.told && now - p.lost < GRACE, bot: p.bot})),
       rounds: S.T ? S.T.rounds.map(r => ({bye: r.bye, ms: r.ms.map(lite)})) : null, my, resIn: S.scr === 'res' ? left(S.resAt) : 0,
       say: S.say.filter(x => !x.to || x.to.includes(id)).map(({n, k, id}) => ({n, k, id}))};
