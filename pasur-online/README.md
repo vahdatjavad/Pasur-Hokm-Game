@@ -67,6 +67,8 @@ Then commit and push. GitHub Pages updates by itself.
 | `public/app.js` | What the player sees and taps |
 | `public/index.html` | Page and style |
 | `public/admin.html` | The admin page |
+| `public/manifest.webmanifest`, `public/icons/` | The name and icon of the game when it is added to a phone |
+| `public/sw.js` | Keeps a copy on the phone, so "Play alone" works without internet. New files for the game must also be in its `FILES` list |
 | `public/stickers/` | The sticker pictures. Their names are in `STICKERS` in `core.js` and `STKN` in `app.js` |
 | `src/server.js` | The server: one game per code, live connections, saving |
 | `src/hub.js` | One object for the whole site: running games, history, open or closed, admin sign-in |

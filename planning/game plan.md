@@ -102,5 +102,11 @@ Last updated: 22 December 2026
 - Admin page at `/admin`, with email and passcode (both are secrets in Cloudflare, not in the code): games now, history, end one game or all games, close and open the game. When the game is closed, nobody can open or start a new game, but "Play alone" works.
 - "Play alone" games are not in the history (not yet confirmed by Javad).
 
+## "Made by Javad" and web app (22 December 2026)
+- "Made by Javad" at the bottom of the first page opens a small window with a short text and a link to his GitHub.
+- The online game can be added to a phone like an app: own icon, full screen, "Add to your phone" with steps for iPhone and Android. "Play alone" then works without internet. With internet, the newest version is always used.
+- "Go back to game" on the first page: a player who closed the app can return to the same game (up to 3 hours).
+- Google Play and the App Store: maybe later.
+
 ## Still open
 - Is the final winner a team of 2, or one person?

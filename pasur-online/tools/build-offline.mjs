@@ -46,6 +46,7 @@ let html = read('index.html');
 html = html.replace(/url\(\/fonts\/([\w-]+\.woff2)\)/g, (_, f) => `url(data:font/woff2;base64,${readFileSync(join(pub, 'fonts', f)).toString('base64')})`);
 if (html.includes('/fonts/')) throw new Error('A font was not packed');
 html = swap(html, /<script type="module" src="\/?app\.js"><\/script>/.exec(html)?.[0] ?? '<script app.js>', `<script type="module">\n${js}</script>`);
+html = swap(html, '<link rel="manifest" href="/manifest.webmanifest"><link rel="apple-touch-icon" href="/icons/apple-180.png">', ''); // only the online game is an app
 html = swap(html, '<title>Pasur &amp; Hokm</title>', '<title>Pasur &amp; Hokm: play alone</title>\n<!-- This file is made by pasur-online/tools/build-offline.mjs. Do not edit it by hand.\n     Fonts: Lalezar and Vazirmatn, SIL Open Font License 1.1. The license texts are in pasur-online/public/fonts. -->');
 html = swap(html, 'Play the Persian card games Pasur and Hokm online. Join a game with a code, open a new game for your friends, or play alone.', 'Play the Persian card games Pasur and Hokm against the computer. Free, in the browser, no sign-in.');
 html = swap(html, 'Open the link, write your name and play with us.', 'Play two Persian card games against the computer.');

@@ -31,7 +31,7 @@ const rugs=()=>document.querySelectorAll('.rugbox').forEach(b=>rugRO.observe(b))
 
 
 /* what this phone remembers */
-let PF = {name: '', names: 'latn', key: '', games: [], stk: true}; // stk: show stickers
+let PF = {name: '', names: 'latn', key: '', games: [], stk: true, last: null}; // stk: show stickers. last: the last game, to go back to it
 try { PF = {...PF, ...JSON.parse(localStorage.getItem('pasur') || '{}')} } catch {}
 if (!/^[\w-]{20,60}$/.test(PF.key)) PF.key = [...crypto.getRandomValues(new Uint8Array(20))].map(x => x.toString(16).padStart(2, '0')).join('');
 const keep = () => { try { localStorage.setItem('pasur', JSON.stringify(PF)) } catch {} };
@@ -95,6 +95,7 @@ const Q = []; let busy = null;
 const full = g => { if (g.piles) g.piles = g.piles.map(n => Array(n).fill(0)); if (g.hands) g.hands = g.hands.map(h => Array.isArray(h) ? h : Array(h).fill(-1)); return g };
 const same = (a, b) => a && b && a.scr === b.scr && a.rounds?.length === b.rounds?.length && a.my?.n === b.my?.n;
 function take(v) {
+  if (!local && PF.last?.c === v.code && Date.now() - PF.last.t > 60000) { PF.last.t = Date.now(); keep() }
   v.at = Date.now(); v.rounds?.forEach(r => r.ms.forEach(m => full(m.g))); if (v.my) full(v.my.g);
   if (!v.on && !document.hidden) net.send({t: 'sync'});
   if (said < 0) said = Math.max(0, ...v.say.map(x => x.n));
@@ -122,7 +123,7 @@ function news(v, step) {
 function toast(t) { clearTimeout(tt); $('toast').textContent = t; $('toast').hidden = false; tt = setTimeout(() => $('toast').hidden = true, 2800) }
 
 /* ---------- which page ---------- */
-const DL = ['tdlg', 'sdlg', 'mdlg', 'rules', 'rdlg', 'hdlg', 'gdlg', 'odlg'];
+const DL = ['idlg', 'adlg', 'tdlg', 'sdlg', 'mdlg', 'rules', 'rdlg', 'hdlg', 'gdlg', 'odlg'];
 function view(s) { for (const i of ['hello', 'lobby', 'game', 'res']) $(i).hidden = i !== (s === 'wait' ? 'res' : s); if (scr !== s) { scrollTo(0, 0); for (const d of DL) if (d !== 'rules' && $(d).open) $(d).close() } scr = s; if (s === 'game') lock(); rugs() }
 function render() {
   if (V.scr === 'lobby') { ui.past = 0; return lobby() }
@@ -139,7 +140,8 @@ function home(msg, stay, join, code) {
   const c = urlCode(); view('hello'); $('hc').innerHTML = card(49, 'plain') + card(12, 'plain') + card(24, 'plain'); $('hn').value = PF.name;
   $('h3').hidden = !!(c || join); $('hj').hidden = !c && !join; $('hcode').hidden = !!c; $('jc').value = c || code || '';
   $('jgo').textContent = c ? `Join game ${c}` : 'Join the game'; $('jback').textContent = c ? 'Go to the first page' : 'Back'; wait3(false);
-  $('hmsg').textContent = msg || (c ? 'Your friend invited you to a game.' : ''); shut(shutNow); state();
+  $('hmsg').textContent = msg || (c ? 'Your friend invited you to a game.' : ''); shut(shutNow); state(); instShow();
+  const l = PF.last, bk = !c && !join && l && PF.name && PF.games.includes(l.c) && Date.now() - l.t < 3 * 3600000; $('goback').hidden = !bk; if (bk) $('goback').textContent = `Go back to game ${l.c}`;
 }
 /* the admin can close the game for a while. "Play alone" always works. */
 let shutNow = false;
@@ -149,12 +151,14 @@ const wait3 = on => { for (const i of ['go1', 'go2', 'go3', 'jgo']) $(i).disable
 const myName = () => { const v = $('hn').value.replace(/\s+/g, ' ').trim(); if (!v) { $('hn').focus(); $('hmsg').textContent = 'Please write your name first.'; return '' } PF.name = v; keep(); return v };
 /* people also type small letters and spaces, or paste the whole link */
 const readCode = t => { t = t.toUpperCase(); return t.match(/(?:^|[^A-Z0-9])([A-HJKMNP-Z]{5}[1-9])(?![A-Z0-9])/)?.[1] || t.replace(/[^A-Z0-9]/g, '') };
-function enter(code, name) { if (!PF.games.includes(code)) PF.games = [code, ...PF.games].slice(0, 20); keep(); if (urlCode() !== code) history.pushState(null, '', '/' + code); local = null; V = null; said = -1; ui = fresh(); Q.length = 0; wait3(true); $('hmsg').textContent = 'Connecting…'; net.open(code, name) }
+function enter(code, name) { if (!PF.games.includes(code)) PF.games = [code, ...PF.games].slice(0, 20); PF.last = {c: code, t: Date.now()}; keep(); if (urlCode() !== code) history.pushState(null, '', '/' + code); local = null; V = null; said = -1; ui = fresh(); Q.length = 0; wait3(true); $('hmsg').textContent = 'Connecting…'; net.open(code, name) }
 $('go1').onclick = () => { PF.name = $('hn').value.replace(/\s+/g, ' ').trim() || PF.name; keep(); history.pushState({join: 1}, '', '/'); home('', true, true); $(PF.name ? 'jc' : 'hn').focus() };
 $('go2').onclick = async () => {
   const v = myName(); if (!v) return; wait3(true); $('hmsg').textContent = 'Opening a new game…';
   try { const r = await fetch('/api/new', {method: 'POST'}); if (r.status === 423) { wait3(false); $('hmsg').textContent = ''; return shut(true) } if (!r.ok) throw 0; enter((await r.json()).code, v) } catch { wait3(false); $('hmsg').textContent = 'No connection. Please try again.' }
 };
+/* the app on the phone always opens the first page, so a player who closed it needs a way back to the game */
+$('goback').onclick = () => enter(PF.last.c, PF.name);
 $('go3').onclick = () => { const v = myName(); if (v) solo(v) };
 $('jback').onclick = () => { history.replaceState(null, '', '/'); home() };
 $('jc').oninput = () => { const v = $('jc').value, c = readCode(v); if (v.length > 7 && CODE.test(c)) $('jc').value = c; $('hmsg').textContent = '' };
@@ -348,6 +352,24 @@ function showStk({id, s}) {
   d.style.left = Math.max(6, Math.min(innerWidth - w - 6, x - w / 2)) + 'px'; d.style.top = Math.max(6, Math.min(innerHeight - h - 6, y - h / 2)) + 'px';
   setTimeout(() => d.remove(), 3200);
 }
+
+/* about the maker */
+$('by').onclick = () => { $('adi').src = stkUrl('respect-m'); $('adlg').showModal() }; $('adx').onclick = () => $('adlg').close();
+
+/* ---------- the game as an app on the phone ---------- */
+let ask1 = null; // Android browsers give us their own "install" window
+const isApp = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+const iOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || /Mac/.test(navigator.userAgent) && navigator.maxTouchPoints > 1;
+function instShow() { $('inst').hidden = !location.host || isApp() || !(iOS || /Android/.test(navigator.userAgent)) }
+addEventListener('beforeinstallprompt', e => { if (!/Android/.test(navigator.userAgent)) return; e.preventDefault(); ask1 = e }); addEventListener('appinstalled', () => { ask1 = null; $('inst').hidden = true });
+$('inst').onclick = async () => {
+  if (ask1) { const a = ask1; ask1 = null; try { await a.prompt(); return } catch {} }
+  $('idi').src = '/icons/icon-192.png';
+  $('idol').innerHTML = (iOS ? ['Tap the <b>Share</b> button: a square with an arrow. If you do not see it, tap <b>•••</b> first.', 'Move down and choose <b>Add to Home Screen</b>.', 'Tap <b>Add</b>.'] : ['Open the menu of your browser: <b>⋮</b> or <b>≡</b>.', 'Choose <b>Install app</b> or <b>Add to Home screen</b>.', 'Tap <b>Install</b> or <b>Add</b>.']).map(s => `<li>${s}</li>`).join('');
+  $('idn').textContent = `If you do not find it, open the game in ${iOS ? 'Safari' : 'Chrome'}. It does not work inside WhatsApp, Telegram or Instagram.` + (iOS ? ' When a friend sends you a link, it opens in the browser. In the app, press "Join a game" and write the code.' : ''); $('idlg').showModal();
+};
+$('idx').onclick = () => $('idlg').close();
+if (location.host && 'serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js').catch(() => {});
 
 /* ---------- results ---------- */
 function results() {

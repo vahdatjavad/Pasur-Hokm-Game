@@ -2,11 +2,12 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Pasur &amp; Hokm</title>
 <meta name="description" content="Play the Persian card games Pasur and Hokm online. Join a game with a code, open a new game for your friends, or play alone.">
 <meta property="og:title" content="Pasur &amp; Hokm | پاسور و حکم"><meta property="og:description" content="Open the link, write your name and play with us.">
 <meta name="theme-color" content="#0b6a6d">
+<link rel="manifest" href="/manifest.webmanifest"><link rel="apple-touch-icon" href="/icons/apple-180.png"><meta name="apple-mobile-web-app-title" content="Pasur">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Crect width='20' height='20' rx='4' fill='%239c1f2e'/%3E%3Cpath d='M10 3C8.500 6 4 8 4 11.500c0 3 3.600 3.600 5.200 1.600-.1 1.300-.6 2.300-1.700 3h5c-1.100-.7-1.600-1.700-1.700-3 1.600 2 5.200 1.400 5.200-1.600C16 8 11.500 6 10 3z' fill='%23ffc83d'/%3E%3C/svg%3E">
 <style>
 @font-face{font-family:Lalezar;src:url(/fonts/lalezar-latin-400-normal.woff2) format("woff2");font-display:swap}
@@ -18,7 +19,7 @@
 :root{color-scheme:dark;--floor:#0b6a6d;--floor2:#075456;--red:#9c1f2e;--red2:#7c1524;--ind:#1d2553;--ivory:#fbf0d9;--ink:#24130f;--sun:#ffc83d;--disp:Lalezar,"Arial Black",sans-serif;}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
-body{margin:0;background:var(--floor);color:var(--ivory);font:16px/1.5 Vazirmatn,system-ui,sans-serif;overflow-x:clip}
+body{margin:0;padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px);background:var(--floor);color:var(--ivory);font:16px/1.5 Vazirmatn,system-ui,sans-serif;overflow-x:clip}
 h1,h2,h3{font-family:var(--disp);font-weight:400;line-height:1.05;margin:0}
 p{margin:0}[hidden]{display:none!important}
 button{font:600 16px/1.2 Vazirmatn,system-ui,sans-serif;min-height:44px;padding:8px 18px;border:2px solid transparent;border-radius:10px;background:var(--floor2);color:var(--ivory);cursor:pointer}
@@ -53,13 +54,15 @@ button:hover{border-color:var(--ivory)}button.go{background:var(--sun);color:var
 #hello h1{font-size:clamp(34px,11.5vw,68px)}#hello h1 span{display:block;color:var(--sun);font-size:.8em}
 #hello form{display:grid;gap:10px;width:min(100%,280px)}#hello label{font-weight:800}#hello input{text-align:center;font-size:18px}#hello .go,#go3{font-size:20px}#h3,#hj,#hcode{display:grid;gap:10px}#h3{margin-top:6px}#h3 button{padding:9px 14px}#h3 span{display:block;font-size:14px;font-weight:600;margin-top:2px}#go3,#jback{border-color:var(--ivory)}#hello button:disabled{opacity:.6}
 @media(max-height:660px){#hello .rugbox{gap:10px;padding:36px 34px;min-height:calc(100vh - 24px)}#hello .two{--cw:58px}#hello h1{font-size:min(42px,11vw)}}
-#hello #jc{letter-spacing:.2em;text-transform:uppercase;font-weight:800;font-size:22px}#hello small:empty{display:none}#adm{color:var(--sun);font-weight:800;padding:8px 14px;text-shadow:0 1px 2px var(--red2)}#hello small{font-size:14px;max-width:30ch;background:var(--red2);padding:6px 12px;border-radius:10px}
+#hello #jc{letter-spacing:.2em;text-transform:uppercase;font-weight:800;font-size:22px}#hello small:empty{display:none}#adm{color:var(--sun);font-weight:800;padding:8px 14px;text-shadow:0 1px 2px var(--red2)}#goback{border-color:var(--sun);margin-bottom:8px}#hello #inst{background:var(--red2);border-color:var(--sun);font-weight:800;font-size:15px}
+#hello #by{background:none;border-color:transparent;font-weight:600;font-size:15px;min-height:40px;padding:4px 14px;text-shadow:0 1px 2px var(--red2)}#by b{color:var(--sun);text-decoration:underline;text-underline-offset:4px}#hello #by:hover{border-color:var(--ivory)}
+#hello small{font-size:14px;max-width:30ch;background:var(--red2);padding:6px 12px;border-radius:10px}
 </style>
 <main id="hello" hidden><div class="rugbox"><div class="two" id="hc"></div><h1>Pasur &amp; Hokm<span lang="fa" dir="rtl">پاسور و حکم</span></h1>
- <form id="hf"><label for="hn">Write your name</label><input id="hn" maxlength="14" autocomplete="off" enterkeyhint="done">
+ <form id="hf"><button type="button" id="goback" hidden></button><label for="hn">Write your name</label><input id="hn" maxlength="14" autocomplete="off" enterkeyhint="done">
   <div id="h3"><button type="button" class="go" id="go1">Join a game<span>You have a code from a friend</span></button><button type="button" class="go" id="go2">Open a new game<span>You get a code for your friends</span></button><button type="button" id="go3">Play alone<span>Against the computer</span></button></div>
   <div id="hj" hidden><div id="hcode"><label for="jc">Write the game code</label><input id="jc" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" enterkeyhint="go" placeholder="KTRMB7"></div><button class="go" id="jgo">Join the game</button><button type="button" id="jback">Back</button></div></form>
- <small id="shut" role="status" hidden>The game is closed for now. Please come back later. You can still play alone.</small><small id="hmsg" role="status"></small><a id="adm" href="/admin" hidden>Admin page</a></div></main>
+ <small id="shut" role="status" hidden>The game is closed for now. Please come back later. You can still play alone.</small><small id="hmsg" role="status"></small><a id="adm" href="/admin" hidden>Admin page</a><button type="button" id="inst" aria-haspopup="dialog" hidden>Add to your phone</button><button type="button" id="by" aria-haspopup="dialog">Made by <b>Javad</b></button></div></main>
 
 <!-- LOBBY -->
 <style>
@@ -204,6 +207,10 @@ dialog h2{font-size:32px;color:var(--red)}dialog h3{font-size:22px;margin:18px 0
 <dialog id="mdlg" aria-labelledby="mt"><h2 id="mt">Menu</h2><p id="mcode"></p><div class="ml"><button id="speed"></button><button id="stkm"></button><button id="nmt"></button><button id="rulesB">Rules and card names</button><button id="hb2"></button><button id="leave">Leave the game</button><button class="go" id="mx" style="background:var(--sun)">Back to the game</button></div></dialog>
 <style>#tdb{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px;margin:12px 0}#tdb button{margin:0;padding:8px;background:none;border-color:#dcc9a4;border-radius:14px}#tdb button:hover{border-color:var(--red)}#tdb img{display:block;width:100%;aspect-ratio:1;object-fit:contain}</style>
 <dialog id="tdlg" aria-labelledby="tdt"><h2 id="tdt" tabindex="-1" autofocus style="outline:0">Stickers</h2><p>Everybody at your table sees it.</p><div id="tdb"></div><button class="go" id="tdx" style="background:var(--sun)">Back to the game</button></dialog>
+<style>#adlg{text-align:center;max-width:380px}#adlg img{display:block;width:150px;margin:0 auto 8px}#adlg p{margin:10px auto 0;max-width:32ch;text-wrap:pretty}#adlg .ml{margin-top:18px}#ghl{display:flex;align-items:center;justify-content:center;gap:10px;min-height:48px;border-radius:10px;background:var(--ind);color:var(--ivory);font-weight:800;text-decoration:none;border:2px solid transparent}#ghl:hover{border-color:var(--sun)}#ghl svg{width:20px;height:20px}</style>
+<dialog id="adlg" aria-labelledby="adt"><img id="adi" alt="با احترام, with respect"><h2 id="adt" tabindex="-1" autofocus style="outline:0">Salâm, I am Javad</h2><p>I made this game so that my friends and I can play Pasur and Hokm together, wherever we are. I hope you enjoy it.</p><div class="ml"><a id="ghl" href="https://github.com/vahdatjavad" target="_blank" rel="noopener">My GitHub <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4H4v12h12v-3M11 4h5v5M16 4l-7 7"/></svg></a><button class="go" id="adx" style="background:var(--sun)">Back</button></div></dialog>
+<style>#idlg ol{margin:12px 0 0;padding-inline-start:24px;display:grid;gap:8px}#idlg img{display:block;width:84px;height:84px;margin:0 0 10px;border-radius:18px}#idlg p{margin-top:12px}#idlg .go{margin-top:18px}</style>
+<dialog id="idlg" aria-labelledby="idt"><img id="idi" alt="" width="84" height="84"><h2 id="idt" tabindex="-1" autofocus style="outline:0">Add to your phone</h2><p>The game gets its own icon and opens in full screen, like an app. You do not need a store.</p><ol id="idol"></ol><p id="idn"></p><button class="go" id="idx" style="background:var(--sun)">Back</button></dialog>
 <dialog id="odlg" aria-labelledby="odt"><h2 id="odt"></h2><p id="odp"></p><div class="ml"><button class="go" id="oy" style="background:var(--sun)"></button><button id="on"></button></div></dialog>
 <style>.hs{display:grid;gap:10px;margin-top:12px;--cw:54px}.hs div{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.hs p{flex:1 1 100%;font-weight:600}.hs .w{box-shadow:0 0 0 4px var(--sun);border-radius:8px}.ht{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:14px;--cw:min(64px,18vw);text-align:center;justify-items:center}.ht span.n{display:block;font-size:14px;font-weight:600;overflow:hidden;text-overflow:ellipsis;max-width:100%;margin-top:6px}.ht .w{box-shadow:0 0 0 4px var(--sun);border-radius:8px}</style>
 <dialog id="hdlg" aria-labelledby="hdt"><h2 id="hdt" tabindex="-1" autofocus style="outline:0">Last cards</h2><div id="hdb"></div><button class="go" id="hdx" style="background:var(--sun)">Back to the game</button></dialog>

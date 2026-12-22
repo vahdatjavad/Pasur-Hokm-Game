@@ -1,0 +1,18 @@
+{
+  "id": "/",
+  "name": "Pasur & Hokm",
+  "short_name": "Pasur",
+  "description": "Play the Persian card games Pasur and Hokm with your friends, or alone.",
+  "lang": "en",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#0b6a6d",
+  "theme_color": "#0b6a6d",
+  "categories": ["games"],
+  "icons": [
+    {"src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "/icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+    {"src": "/icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}
