@@ -109,7 +109,7 @@ Last updated: 31 December 2026
 - Google Play and the App Store: maybe later.
 
 ## Game list, QR code, 7 Khabis and admins (31 December 2026)
-- Asked by Javad: the first page shows the list of the games, because more games will come. After choosing a game: name, "Open a new game", "Play alone" and "How to play". "Join with a code" and "Share these games" (QR code of the site) are on the first page.
+- Asked by Javad: the first page shows the list of the games, because more games will come. After choosing a game: name, "Open a new game", "Play alone" and "How to play". "Join with a code" and a small share icon next to "Made by Javad" (QR code of the site) are on the first page.
 - Asked by Javad: "Show QR code" in the room and in the menu during the game. The phone draws the code itself.
 - Asked by Javad: a general icon with playing cards and dice. The general name is "Javad Games" (بازی‌های جواد).
 - The host can press "Change game" in the room. The code and the people stay.

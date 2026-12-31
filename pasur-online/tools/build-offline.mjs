@@ -53,7 +53,7 @@ html = swap(html, '<title>Javad Games</title>', '<title>Javad Games: play alone<
 html = swap(html, 'Persian games to play online with your friends: Pasur, Hokm and 7 Khabis. Choose a game and open a room, join with a code, or play alone.', 'Play the Persian card games Pasur, Hokm and 7 Khabis against the computer. Free, in the browser, no sign-in.');
 html = swap(html, 'Open the link, write your name and play with us.', 'Play Persian card games against the computer.');
 html = swap(html, /<button type="button" class="go" id="go1">.*?<\/button>/.exec(html)?.[0] ?? '<button go1>', '<button type="button" id="go1" hidden></button>');
-html = swap(html, '<button type="button" id="site" aria-haspopup="dialog">Share these games</button>', '<button type="button" id="site" hidden></button>'); // the offline page has no address of its own
+html = swap(html, /<button type="button" id="site".*?<\/button>/.exec(html)?.[0] ?? '<button site>', '<button type="button" id="site" hidden></button>'); // the offline page has no address of its own
 html = swap(html, /<button type="button" class="go" id="go2">.*?<\/button><button type="button" id="go3">.*?<\/button>/.exec(html)?.[0] ?? '<two buttons>',
   '<button type="button" id="go2" hidden></button><button type="button" class="go" id="go3">Play<span>Against the computer</span></button>');
 
