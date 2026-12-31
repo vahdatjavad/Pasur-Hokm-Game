@@ -3,7 +3,7 @@ import {Core, role} from '../public/core.js';
 import {kNew, kMove, kLegal, packs} from '../public/khabis.js';
 import {takes, hLegal, newGame, apply, best, startHand, isSur, hShow} from '../public/engine.js';
 const weak = h => h.every(c => c % 13 > 0 && c % 13 < 10); // 2 to 10 only: no ace, jack, queen, king
-const R = n => Math.random() * n | 0, bad = [], st = {tours: 0, ask: 0, sub: 0, late: 0, steps: 0, hostMoves: 0, backs: 0, paused: 0, redeals: 0, duels: 0, sits: 0}, T = +process.argv[2] || 400;
+const R = n => Math.random() * n | 0, bad = [], st = {tours: 0, ask: 0, sub: 0, late: 0, steps: 0, hostMoves: 0, backs: 0, paused: 0, redeals: 0, duels: 0, sits: 0, pauses: 0}, T = +process.argv[2] || 400;
 for (let i = 0; i < T; i++) {
   let now = 1e12; const c = Core.make('TESTS'), S = c.S, n = 1 + R(13);
   for (let k = 0; k < n; k++) c.join('key' + k, k % 3 ? 'P' + k : 'Same', now);
@@ -28,14 +28,21 @@ for (let i = 0; i < T; i++) {
       const id = c.join('late' + S.next, 'Late', now).id, all = c.round.ms.flatMap((m, r) => m.seats.map((b, s) => ({m, r, s, b}))), x = all[R(all.length)], h = [...x.m.g.hands[x.s]], ok = x.b < 0 && x.m.g.phase !== 'over';
       if (c.view(id, now).my.g.hands.some(Array.isArray)) bad.push('watcher sees cards');
       if (c.msg(id, {t: 'sit', r: x.r, s: x.s, b: x.b}, now) !== ok) bad.push('sit rule');
-      if (ok) { st.sits++; const v = c.view(id, now); if (c.matchOf(id) !== x.m || v.my.g.hands[x.s].join() !== h.join() || !v.my.mine) bad.push('sit result'); if (x.m.g.phase !== 'hand' && x.m.g.turn === x.s && x.m.do === 'bot') bad.push('computer still plays'); const y = all.find(q => q.b < 0 && q !== x && q.m.g.phase !== 'over'); if (y && c.msg(id, {t: 'sit', r: y.r, s: y.s, b: y.b}, now)) bad.push('two seats') }
+      if (ok) { st.sits++; const v = c.view(id, now); if (c.matchOf(id) !== x.m || v.my.g.hands[x.s].join() !== h.join() || !v.my.mine) bad.push('sit result'); if (x.m.g.phase !== 'hand' && x.m.g.turn === x.s && x.m.do === 'bot' && !x.m.pz) bad.push('computer still plays'); const y = all.find(q => q.b < 0 && q !== x && q.m.g.phase !== 'over'); if (y && c.msg(id, {t: 'sit', r: y.r, s: y.s, b: y.b}, now)) bad.push('two seats') }
       const p = S.ppl.find(p => p.on && S.T.rounds[0].ms.some(m => m.seats.includes(p.id))), z = c.round.ms.flatMap((m, r) => m.seats.map((b, s) => ({t: 'sit', r, s, b}))).find(q => q.b < 0); if (p && z && c.msg(p.id, z, now)) bad.push('a player took a second seat');
     }
     /* stickers: only from a seat, only to people who look at the same table */
     if (R(60) === 0) { const p = S.ppl[R(S.ppl.length)], m = c.matchOf(p.id), to = c.sticker(p.id, 'respect-m'); st.stickers = (st.stickers || 0) + !!to; if (!!to !== !!m || c.sticker(p.id, 'x')) bad.push('sticker rule'); if (to) for (const q of S.ppl) { const v = c.view(q.id, now); if (to.includes(q.id) !== (q.on && c.round.ms[v.my.k] === m)) bad.push('sticker to') } }
+    if (S.scr === 'res') for (const p of S.ppl) if (R(3) === 0) { const w = c.slowRes().includes(p.id) && !S.rdy.includes(p.id); if (c.msg(p.id, {t: 'ready'}, now) !== w) bad.push('ready for the next match') }
     /* people act */
     if (S.scr === 'game') for (const m of c.round.ms) {
       const g = m.g, id = m.seats[g.turn];
+      if (m.pz) { // nothing moves
+        const o = S.ppl.find(p => p.on && !m.seats.includes(p.id) && p.id !== S.host), me = m.seats.find(x => c.live(x)); if (o && c.msg(o.id, {t: 'resume', r: c.round.ms.indexOf(m)}, now)) bad.push('resume by another room');
+        if (me && (c.msg(me, {t: 'play', c: (g.hands[m.seats.indexOf(me)] || [])[0], s: []}, now) || c.msg(me, {t: 'pause'}, now))) bad.push('move in a pause'); if (JSON.stringify([g.hands, g.turn, g.phase]) !== m.pzTest) bad.push('the paused game changed'); if (m.ask && me && c.view(me, now).my.ask) bad.push('popup in a pause');
+        if (R(4) === 0) { const by = me && R(3) ? me : c.live(S.host) ? S.host : me; if (by) { delete m.pzTest; if (!c.msg(by, {t: 'resume', r: c.round.ms.indexOf(m)}, now) || m.pz) bad.push('resume refused') } } continue;
+      }
+      if (R(200) === 0 && !['hand', 'over'].includes(g.phase)) { const by = m.seats.find(x => c.live(x)); if (by) { if (!c.msg(by, {t: 'pause'}, now)) bad.push('pause refused'); m.pzTest = JSON.stringify([g.hands, g.turn, g.phase]); st.pauses++; continue } }
       if (m.ask) { st.ask++; const o = m.seats.find(x => x !== m.ask.id && c.live(x)); if (!o) { bad.push('ask nobody') } else if (R(3) === 0) { if (!c.msg(o, {t: 'sub', id: m.ask.id}, now)) bad.push('sub refused'); st.sub++; continue } }
       if (g.phase === 'hand') { for (const x of m.seats) if (c.live(x) && R(2)) c.msg(x, {t: 'ready'}, now); continue }
       if (g.phase === 'over' || c.isBot(id) || !c.P(id).on) continue;
@@ -170,6 +177,23 @@ for (const [a, n, r] of [['admin', 'Admin', 'ref'], [' ADMIN ', 'Admin', 'ref'],
   g.pile = [21]; g.suit = 1; g.hands[s] = [15, 40]; ok(c.view(id, now).my.g.canTak && !c.view(o, now).my.g.canTak && !c.msg(o, {t: 'tak'}, now), 'before the second last card'); ok(c.msg(id, {t: 'play', c: 15}, now) && g.hands[s].length === 1, 'play'); ok(!c.msg(o, {t: 'catch', s}, now + 1000), 'too early'); ok(c.view(o, now + 1000).my.g.late.join() === s + ',2000', 'time');
   ok(c.msg(o, {t: 'catch', s}, now + 3000) && g.hands[s].length === 2, 'caught'); ok(!c.msg(o, {t: 'catch', s}, now + 3000), 'only once'); g.hands[s] = [40]; g.one[s] = now; ok(c.msg(id, {t: 'tak'}, now) && !c.msg(o, {t: 'catch', s}, now + 9000), 'he said it'); g.tak[s] = false; const z = c.join('z', 'admin', now).id; ok(!c.msg(o, {t: 'catch', s}, now + 9000) && c.msg(z, {t: 'fine', s, q: 1}, now + 9000), 'with an admin, only the admin gives penalties');
 }
+/* pause: the clock, sleeping phones, the host. No automatic next hand and next match. */
+{
+  const ok = (x, t) => x || bad.push('pause: ' + t), H = 3600000; let now = 1e12;
+  for (const kind of ['pasur', 'hokm', 'khabis']) {
+    const c = Core.make('TESTS', false, kind), S = c.S; for (const k of 'abcd') c.join(k, k, now); const w = c.join('w', 'admin', now).id; c.msg(1, {t: 'start'}, now); const m = c.round.ms[0], g = m.g; now += 10000; const id = m.seats[g.turn], o = m.seats.find(x => x !== id), dl = m.dl - now;
+    ok(c.msg(o, {t: 'pause'}, now) && !c.msg(id, {t: 'pause'}, now), 'one pause'); ok(c.nextAt() === 0, 'no clock'); const v = c.view(id, now + 65000); ok(v.my.pz.by === o && v.my.pz.ago === 65000 && v.my.dl === 0, 'view'); ok(!c.tick(now + H) && m.pz && m.g.turn === g.turn, 'one hour'); now += H;
+    for (const x of [1, 2, 3, 4]) c.online(x, false, now); now += H; ok(!c.tick(now) && S.host === 1 && S.say.every(x => x.k !== 'lost' && x.k !== 'host'), 'phones sleep, the host stays'); for (const x of [id, o]) c.online(x, true, now); c.tick(now + 100); ok(m.pz && m.seats.every(x => !c.P(x).bot) && S.host === 1, 'still paused');
+    ok(c.msg(id, {t: 'resume'}, now) && !m.pz && Math.abs(m.dl - now - dl) < 1100, kind + ' the same time ' + [m.dl - now, dl]); ok(!c.msg(id, {t: 'resume'}, now), 'only once'); c.tick(now + 5000); ok(S.host === 1, 'the host has time to come back');
+    ok(c.msg(w, {t: 'pause'}, now) && c.msg(w, {t: 'resume'}, now), 'the admin'); c.msg(id, {t: 'pause'}, now); for (const x of [1, 2, 3, 4]) { c.online(x, true, now); c.msg(x, {t: 'leave'}, now) } ok(!m.pz, 'everybody left: the game goes on');
+  }
+  const c = Core.make('TESTS', false, 'hokm'), S = c.S; for (let i = 0; i < 8; i++) c.join('k' + i, 'P' + i, now); c.msg(1, {t: 'set', len: 7}, now); c.msg(1, {t: 'start'}, now); const [m, x] = c.round.ms.sort((a, b) => b.seats.includes(1) - a.seats.includes(1)), g = m.g;
+  const hand = q => { let k = 0; while (q.g.phase !== 'hand' && q.g.phase !== 'over' && k++ < 200) { const i = q.seats[q.g.turn]; c.step(q, c.auto(q.g), now) } }; hand(m); ok(g.phase === 'hand' && c.view(m.seats[0], now).rounds[0].ms[0].slow.length === 4, 'end of a hand'); const no = g.no;
+  c.pause(x, x.seats[0], now); ok(c.nextAt() === 0, 'the next hand has no clock'); c.tick(now + H); ok(g.phase === 'hand', 'one hour after the hand'); ok(!c.msg(m.seats[0], {t: 'pause'}, now), 'no pause between hands'); for (const q of m.seats.slice(0, 3)) c.msg(q, {t: 'ready'}, now); ok(g.phase === 'hand', '3 of 4'); c.online(m.seats[3], false, now); ok(g.phase !== 'hand' && g.no === no + 1, 'the last one has no internet'); c.online(m.seats[3], true, now);
+  hand(m); const other = m.seats.find(q => q !== 1), r = c.round.ms.indexOf(m), rx = c.round.ms.indexOf(x); if (g.phase === 'hand') { ok(!c.msg(other, {t: 'go', r}, now), 'only the host'); ok(c.msg(1, {t: 'go', r}, now) && g.phase !== 'hand' && !c.msg(1, {t: 'go', r}, now), 'start now') }
+  ok(!c.msg(other, {t: 'resume', r: rx}, now) && c.msg(1, {t: 'resume', r: rx}, now), 'the host continues another room');
+  let k = 0; while (S.scr === 'game' && k++ < 200) for (const q of c.round.ms) { hand(q); if (S.scr === 'game' && q.g.phase === 'hand') c.nextHand(q, now) } ok(S.scr === 'res' && c.nextAt() === 0, 'the next match has no clock'); c.tick(now + H); ok(S.scr === 'res', 'one hour after the match'); const W = c.slowRes(), L = S.ppl.find(p => !W.includes(p.id)).id; ok(W.length === 4 && !c.msg(L, {t: 'ready'}, now), 'the losers do not press'); for (const q of W) c.msg(q, {t: 'ready'}, now); ok(S.scr === 'game' && S.T.rounds.length === 2, 'the final starts');
+}
 /* whole games with slow, lost and late people */
 const kh = {games: 0, moves: 0, most: 0};
 for (let i = 0; i < T / 2; i++) {
@@ -182,7 +206,9 @@ for (let i = 0; i < T / 2; i++) {
     if (R(150) === 0) { const p = S.ppl[R(S.ppl.length)]; c.online(p.id, !p.on, now) } if (R(2000) === 0) c.msg(S.ppl[R(S.ppl.length)].id, {t: 'leave'}, now); if (!c.anyone()) { now += 60000; c.online(S.ppl[R(S.ppl.length)].id, true, now) }
     if (R(80) === 0) { const p = S.ppl[R(S.ppl.length)], k = R(g.n), was = g.hands[k].length, r = c.msg(p.id, {t: 'fine', s: k, q: 1}, now); if (r && !p.role || r && g.hands[k].length > was + 1) bad.push('fine rule') }
     for (const p of S.ppl) if (R(6) === 0) { const v = c.view(p.id, now), t = JSON.stringify(v), s = m.seats.indexOf(p.id); if (/"(key|deck|pile|one)"/.test(t) || v.my.g.hands.some((h, k) => Array.isArray(h) !== (k === s)) || 'drew' in v.my.g && s !== g.turn) bad.push('khabis leak'); if (v.my.g.canTak && !c.msg(p.id, {t: 'tak'}, now)) bad.push('tak refused') }
-    if (m.ask && R(3) === 0) { const o = m.seats.find(x => x !== m.ask.id && c.live(x)); if (!o || !c.msg(o, {t: 'sub', id: m.ask.id}, now)) bad.push('khabis popup') }
+    if (m.ask && !m.pz && R(3) === 0) { const o = m.seats.find(x => x !== m.ask.id && c.live(x)); if (!o || !c.msg(o, {t: 'sub', id: m.ask.id}, now)) bad.push('khabis popup') }
+    if (m.pz) { if (R(3) === 0) { const by = m.seats.find(x => c.live(x)) || (c.live(S.host) ? S.host : 0); if (by && !c.msg(by, {t: 'resume'}, now)) bad.push('khabis resume') } now += 3000; c.tick(now); continue }
+    if (R(150) === 0 && g.phase !== 'over') { const by = m.seats.find(x => c.live(x)); if (by && !c.msg(by, {t: 'pause'}, now)) bad.push('khabis pause') ; if (by) continue }
     const s = g.turn, id = m.seats[s];
     if (g.phase !== 'over' && !c.isBot(id) && c.P(id).on && R(8)) {
       const x = m.seats.find(q => q > 0 && q !== id); if (x && (c.msg(x, {t: 'draw', n: m.n}, now) || c.msg(x, {t: 'give', s: 0, n: m.n}, now))) bad.push('khabis out of turn');

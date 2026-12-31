@@ -127,7 +127,7 @@ function pump() {
 function news(v, step) {
   const old = V; V = v;
   for (const x of v.say) if (x.n > said) { said = x.n; const n = nm(x.id), you = x.id === v.you;
-    const t = {lost: you ? '' : `${n} lost connection`, back: you ? 'You are back in the game' : `${n} is back`, bot: you ? '' : `The computer plays for ${n}`, left: you ? '' : `${n} left. The computer plays for ${n}`, host: you ? 'You are the host now' : `${n} is the host now`, sit: you ? 'You are in the game now' : `${n} joined the game and plays for a computer player`, redeal: `${you ? 'You' : 'The hâkem'} had no ${rn(1).toLowerCase()} or face cards. Dealing again…`}[x.k]; if (t) toast(t) }
+    const t = {lost: you ? '' : `${n} lost connection`, back: you ? 'You are back in the game' : `${n} is back`, bot: you ? '' : `The computer plays for ${n}`, left: you ? '' : `${n} left. The computer plays for ${n}`, host: you ? 'You are the host now' : `${n} is the host now`, sit: you ? 'You are in the game now' : `${n} joined the game and plays for a computer player`, go: v.solo ? '' : `${you ? 'You' : n} continued the game`, redeal: `${you ? 'You' : 'The hâkem'} had no ${rn(1).toLowerCase()} or face cards. Dealing again…`}[x.k]; if (t) toast(t) }
   const e = v.my?.ev; if (step && e?.late && v.my.mine && v.rounds.at(-1).ms[v.my.k].seats[e.s] === v.you) toast(e.k === 'hokm' ? 'Time is up. The computer chose the hokm for you.' : 'Time is up. The computer played for you.');
   if (step && e?.k === 'kh') newsK(e);
   V = old;
@@ -261,11 +261,20 @@ $('gdb').onclick = e => { const v = +e.target.dataset.h; if (v) { send({t: 'host
 /* ---------- other rooms ---------- */
 const PT = g => g.kind === 'hokm' && g.target < 2, live = g => g.kind === 'hokm' ? g.tricks : g.piles.map(p => p.length), nums = g => PT(g) ? g.tricks : g.phase === 'over' || g.target ? g.score : live(g);
 const won = m => { const w = m.g.score[0] > m.g.score[1] ? 0 : 1; return {t: side(m.seats, w), w} };
-const cur = () => ({seats: V.rounds.at(-1).ms[V.my.k].seats, g: V.my.g}), lastR = () => V.rounds.length - 1;
+const cur = () => ({seats: V.rounds.at(-1).ms[V.my.k].seats, slow: V.rounds.at(-1).ms[V.my.k].slow, g: V.my.g}), lastR = () => V.rounds.length - 1;
 const stage = r => { const n = r.ms.length * 2 + (r.bye ? 1 : 0); return n === 2 ? 'Final' : n < 5 ? 'Semi-final' : 'Quarter-final' };
 const rname = (i, k) => { const r = V.rounds[i]; return i === 0 ? 'Room ' + (k + 1) : stage(r) + (r.ms.length > 1 ? ' ' + (k + 1) : '') };
 const stat = g => { const k = g.kind === 'hokm', u = k ? 'Tricks' : 'Cards taken'; if (g.phase === 'over') return PT(g) ? 'Final number of tricks.' : 'Final points.'; const t = g.phase === 'hokm' ? 'The hâkem is choosing the hokm.' : k && g.trump != null ? `The hokm is ${sn(g.trump)}.` : ''; const z = !k && g.phase === 'play' ? `Set ${g.deal} of ${deals(g)}. ` : ''; return z + (g.target > 1 ? `Hand ${g.no}. ${u} now: ${live(g).join(' : ')}. ${t}` : `${u} so far. ${t}`) };
-const board = () => V.rounds.at(-1).ms.map((m, i) => { const o = m.g.phase === 'over', w = o ? won(m).w : -1; return `<div class="mt"><h3>${rname(lastR(), i)}${V.my.mine && V.my.k === i ? ' (you)' : ''}<small>${o ? 'Finished' : 'Playing'}</small></h3>${[0, 1].map(t => `<div class="${o && t !== w ? 'lost' : ''}"><span class="pill ${t ? 'b' : 'a'}">${esc(team(side(m.seats, t)))}</span><b>${nums(m.g)[t]}</b></div>`).join('')}<p>${stat(m.g)}</p></div>` }).join('');
+/* ---------- pause, and waiting for people ---------- */
+const names = l => { const a = l.map(x => x === V.you ? 'you' : esc(nm(x))); return a.length > 1 ? a.slice(0, -1).join(', ') + ' and ' + a.at(-1) : a[0] || '' };
+/* what a room waits for. The host can end it for every room. */
+const hang = (m, i) => m.pz ? `<div class="hn"><span>Paused by ${names([m.pz])}</span>${host() || m.seats.includes(V.you) ? `<button data-cont="${i}">Continue</button>` : ''}</div>` : m.slow?.length ? `<div class="hn"><span>Waiting for ${names(m.slow)}</span>${host() ? `<button data-go="${i}">Start now</button>` : ''}</div>` : '';
+const hangs = e => { const b = e.target.closest?.('[data-cont],[data-go]'); if (!b) return false; send(b.dataset.go != null ? {t: 'go', r: +b.dataset.go} : {t: 'resume', r: +b.dataset.cont}); return true };
+const pzPanel = () => { const z = V.my.pz, can = V.my.mine || host() || !!P(V.you)?.role; return `<div class="pzp"><h2>Pause</h2><p>${z.by === V.you ? 'You' : esc(nm(z.by))} stopped the game. The clock stops too, so nobody loses time.</p><div class="t" data-pzt></div>${can ? `<button class="go" data-cont="${V.my.k}">Continue</button>` : '<p>You are watching. Please wait.</p>'}</div>` };
+const canPause = () => !V.my.pz && !['hand', 'over'].includes(V.my.g.phase);
+function drawPz(me) { const z = V.my.pz, E = $('pz'); E.hidden = !z; $('pzb').hidden = me < 0; $('pzb').disabled = !canPause(); if (z) { put(E, pzPanel()); pzTime() } else E._h = null }
+const pzTime = () => { const z = V?.my?.pz; if (!z) return; const s = Math.max(0, Math.floor((z.ago + Date.now() - V.at) / 1000)); document.querySelectorAll('[data-pzt]').forEach(x => x.textContent = `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`) };
+const board = () => V.rounds.at(-1).ms.map((m, i) => { const o = m.g.phase === 'over', w = o ? won(m).w : -1; return `<div class="mt"><h3>${rname(lastR(), i)}${V.my.mine && V.my.k === i ? ' (you)' : ''}<small>${o ? 'Finished' : 'Playing'}</small></h3>${[0, 1].map(t => `<div class="${o && t !== w ? 'lost' : ''}"><span class="pill ${t ? 'b' : 'a'}">${esc(team(side(m.seats, t)))}</span><b>${nums(m.g)[t]}</b></div>`).join('')}<p>${stat(m.g)}</p>${hang(m, i)}</div>` }).join('');
 function line() {
   const ms = V.rounds.at(-1).ms, q = ms.map((m, i) => [m, i]).filter(x => x[1] !== V.my.k); $('others').hidden = !q.length && V.my.mine; $('rdt').textContent = q.length ? 'All rooms, live' : 'The score, live';
   $('others').innerHTML = !q.length ? '<b style="margin:auto">See the full score</b>' : `<span>${q.map(([o, i]) => `${rname(lastR(), i)}: ` + (o.g.phase === 'over' ? esc(team(won(o).t)) + ' won' : nums(o.g).join(' : '))).join(' &nbsp; ')}</span><b>All rooms</b>`; if ($('rdlg').open) $('rb').innerHTML = board();
@@ -306,7 +315,7 @@ function draw() {
       tb.innerHTML = g.table.map(c => { const z = sh ? sh.t.includes(c) : pv.includes(c); return card(c, z ? (sh ? 'tk gone' : 'tk') : '', z && sh ? dv : '') }).join('') + (sh ? card(sh.c, 'pk' + (sh.t.length ? ' gone' : ''), dv) : '') + (sh?.sur ? `<div id="sur"><span lang="fa" dir="rtl">سور!</span><small>${sh.cancel ? `Sur! It cancels one Sur of the other ${two ? 'player' : 'team'}` : 'Sur! 5 points'}</small></div>` : '') + (!g.table.length && !sh && on ? '<p>The table is empty</p>' : '');
     }
   }
-  const my = on && g.turn === me && !sh && ui.flash == null && !ui.sent;
+  const my = on && g.turn === me && !sh && ui.flash == null && !ui.sent && !V.my.pz;
   $('mine').innerHTML = k ? `${g.trump != null ? `<span class="trump">Hokm ${sv(g.trump)} ${sn(g.trump)}</span>` : ''}${g.hakem === v ? `<small>${me < 0 ? esc(nm(m.seats[v])) + ' is hâkem' : 'You are hâkem'}</small>` : ''}${g.trump != null ? `<div class="ln" aria-label="Tricks">${[f, l].map(t => `<span class="tly ${cls[t]}"><span>${us(t)}</span><b>${g.tricks[t]}</b>${pips(g.tricks[t], 7)}</span>`).join('')}</div>` : ''}` : (on ? `<div class="ln set"><b>Set ${g.deal} of ${deals(g)}</b>${pips(g.deal, deals(g))}<span>${g.deal < deals(g) ? `${deals(g) - g.deal} left` : 'Last set: no Sur'}</span></div>` : '') + [f, l].map(t => `<span>${us(t)}: ${g.piles[t].length} cards, ${surCut(g, t) ? 'Sur closed' : g.surs[t] + ' Sur'}</span>`).join('');
   const H = $('hand'), hd = me < 0 ? [] : (k ? hShow(g.hands[me], g.trump) : g.hands[me]).filter(c => !(sh && sh.s === me && sh.c === c)), legal = k && my && g.phase === 'play' ? hLegal(g, me) : null, rows = k && hd.length > 6 ? [hd.slice(0, Math.ceil(hd.length / 2)), hd.slice(Math.ceil(hd.length / 2))] : [hd];
   H.className = k ? 'big' : ''; H.hidden = me < 0;
@@ -328,9 +337,9 @@ function draw() {
   const E = $('end'); E.hidden = on || !!sh || me < 0 && g.phase === 'over';
   if (!E.hidden) {
     const z = g.res, w = won(m), ro = (n, x) => `<tr><td>${n}</td><td>${x(f)}</td><td>${x(l)}</td></tr>`, over = g.phase === 'over';
-    E.innerHTML = `<h2>${over ? (w.w === f ? two ? 'You win!' : 'Your team wins!' : two ? 'You lost this one' : 'Your team lost this one') : !k && g.score[0] === g.score[1] && !g.target ? 'A tie! One more hand' : k ? (me < 0 ? esc(T[z.t]) + ' win this hand' : z.t === f ? 'You win this hand' : 'You lose this hand') : 'End of hand ' + g.no}</h2>${k && z.kot ? `<p>${z.p === 3 ? 'Kot against the hâkem! 3 points.' : 'Kot! 7 to 0 gives 2 points.'}</p>` : ''}<table><tr><th></th>${[f, l].map(t => `<th><span class="pill ${cls[t]}">${me < 0 || two ? '' : `<b>${us(t)}</b><br>`}${esc(T[t])}</span></th>`).join('')}</tr>${k ? ro('Tricks', i => z.tricks[i]) + ro('Points this hand', i => i === z.t ? z.p : 0) + (g.target > 1 ? ro(`Total (first to ${g.target})`, i => g.score[i]) : '') : ro(cap(sn(3)) + ' (7 or more: 7 points)', i => z.cl[i]) + ro(cap(rn(1)), i => z.ac[i]) + ro(cap(rn(11)), i => z.ja[i]) + ro(cap(cn(C2)) + ' (2 points)', i => z.c2[i] ? 'Yes' : '') + ro(cap(cn(D10)) + ' (3 points)', i => z.d10[i] ? 'Yes' : '') + ro('Surs (5 points each)', i => z.surs[i]) + ro('Points this hand', i => z.pts[i]) + (g.no > 1 ? ro('Total', i => g.score[i]) : '')}</table>${over ? '<button class="go" id="cont">See the results</button>' : me < 0 ? '' : `<button class="go" id="cont" ${V.my.okd ? 'disabled' : ''}>${V.my.okd ? `Waiting for the others (${V.my.ready} of ${V.my.wait})` : 'Next hand'}</button>`}${over || V.solo ? '' : '<p id="nx" style="text-align:center;font-size:14px;margin-top:6px"></p>'}`;
+    E.innerHTML = `<h2>${over ? (w.w === f ? two ? 'You win!' : 'Your team wins!' : two ? 'You lost this one' : 'Your team lost this one') : !k && g.score[0] === g.score[1] && !g.target ? 'A tie! One more hand' : k ? (me < 0 ? esc(T[z.t]) + ' win this hand' : z.t === f ? 'You win this hand' : 'You lose this hand') : 'End of hand ' + g.no}</h2>${k && z.kot ? `<p>${z.p === 3 ? 'Kot against the hâkem! 3 points.' : 'Kot! 7 to 0 gives 2 points.'}</p>` : ''}<table><tr><th></th>${[f, l].map(t => `<th><span class="pill ${cls[t]}">${me < 0 || two ? '' : `<b>${us(t)}</b><br>`}${esc(T[t])}</span></th>`).join('')}</tr>${k ? ro('Tricks', i => z.tricks[i]) + ro('Points this hand', i => i === z.t ? z.p : 0) + (g.target > 1 ? ro(`Total (first to ${g.target})`, i => g.score[i]) : '') : ro(cap(sn(3)) + ' (7 or more: 7 points)', i => z.cl[i]) + ro(cap(rn(1)), i => z.ac[i]) + ro(cap(rn(11)), i => z.ja[i]) + ro(cap(cn(C2)) + ' (2 points)', i => z.c2[i] ? 'Yes' : '') + ro(cap(cn(D10)) + ' (3 points)', i => z.d10[i] ? 'Yes' : '') + ro('Surs (5 points each)', i => z.surs[i]) + ro('Points this hand', i => z.pts[i]) + (g.no > 1 ? ro('Total', i => g.score[i]) : '')}</table>${over ? '<button class="go" id="cont">See the results</button>' : me < 0 ? '' : `<button class="go" id="cont" ${V.my.okd ? 'disabled' : ''}>${V.my.okd ? 'You are ready' : 'Next hand'}</button>`}${over || V.solo ? '' : `${m.slow?.length ? `<p class="nw" role="status">Waiting for ${names(m.slow)}</p>` : '<p class="nw" id="nx"></p>'}${host() && m.slow?.some(x => x !== V.you) ? `<button class="hs2" data-go="${V.my.k}">Start now, do not wait</button>` : ''}`}`;
   }
-  clock(); seats();
+  drawPz(me); clock(); seats();
   popup(me, sh);
   if (fid && /^(h\d|op|cont|su\d|redeal)/.test(fid)) $(fid)?.focus({preventScroll: true});
 }
@@ -342,6 +351,7 @@ function popup(me, sh) {
 let nag = 0;
 function clock() {
   const c = $('clk'); if (scr === 'res' && V?.resIn) { const x = $('rin'); if (x) x.textContent = Math.max(0, Math.ceil((V.at + V.resIn - Date.now()) / 1000)) }
+  if (V?.my?.pz) { pzTime(); c.className = ''; return }
   if (scr !== 'game' || !V?.my) return; const now = Date.now(), y = V.my;
   if (y.next && $('nx')) $('nx').textContent = `The next hand starts in ${Math.max(0, Math.ceil((V.at + y.next - now) / 1000))} seconds.`;
   if (!y.dl && V.at + y.dl !== V.at || ui.show && y.g.kind !== 'khabis' || ui.flash != null || !y.dl) { c.className = ''; return }
@@ -361,7 +371,8 @@ const openSit = () => { ui.sit = 1; seats(); if (free().length && !$('sdlg').ope
 $('sdb').onclick = e => { const b = e.target.closest('[data-b]'); if (!b) return; $('sdlg').close(); send({t: 'sit', r: +b.dataset.r, s: +b.dataset.s, b: +b.dataset.b}) }; $('sdx').onclick = () => $('sdlg').close();
 const peek = e => { const b = e.target.closest?.('[data-k]'); if (b && ui.sel && !HK(V.my.g) && ui.sel.k !== +b.dataset.k) { ui.sel.k = +b.dataset.k; const t = ui.sel.opts[ui.sel.k].t;[...$('tab').querySelectorAll('.card')].forEach((x, i) => x.classList.toggle('tk', t.includes(V.my.g.table[i]))) } };
 $('act').addEventListener('pointerover', peek); $('act').addEventListener('focusin', peek);
-$('end').onclick = e => { if (e.target.id !== 'cont') return; if (V.my.g.phase === 'over') { ui.past = V.rounds.length; render() } else send({t: 'ready'}) };
+$('pz').onclick = hangs; $('pzb').onclick = () => send({t: 'pause'}); $('rb').onclick = hangs;
+$('end').onclick = e => { if (hangs(e)) return; if (e.target.id !== 'cont') return; if (V.my.g.phase === 'over') { ui.past = V.rounds.length; render() } else send({t: 'ready'}) };
 $('oy').onclick = () => { ui.ask = +$('odlg').dataset.n; send({t: 'sub', id: +$('odlg').dataset.id}); $('odlg').close() }; $('on').onclick = () => $('odlg').close();
 $('odlg').addEventListener('close', () => ui.ask = +$('odlg').dataset.n);
 
@@ -387,7 +398,7 @@ function newsK(e) {
 const ORK = [0, 1, 3, 2], sortK = h => [...h].sort((a, b) => (kr(a) === 11) - (kr(b) === 11) || ORK.indexOf(ks(a)) - ORK.indexOf(ks(b)) || kr(a) - kr(b) || a - b);
 const ARROW = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h17M14 6l6 6-6 6"/></svg>';
 function drawK() {
-  view('game'); $('game').classList.add('kh'); const m = cur(), g = V.my.g, me = meK(), sh = ui.show, on = g.phase !== 'over', turn = on ? g.turn : -1, my = turn === me && me >= 0 && !ui.sent, fid = document.activeElement?.id, N = m.seats.length;
+  view('game'); $('game').classList.add('kh'); const m = cur(), g = V.my.g, me = meK(), sh = ui.show, on = g.phase !== 'over', turn = on ? g.turn : -1, my = turn === me && me >= 0 && !ui.sent && !V.my.pz, fid = document.activeElement?.id, N = m.seats.length;
   $('gname').innerHTML = '7 Khabis'; $('score').innerHTML = `<span class="pill b">${N} players</span>`; $('others').hidden = true; $('stkb').hidden = me < 0 || !PF.stk; $('lastb').disabled = !g.log.length; $('fineb').hidden = !P(V.you)?.role; $('end').hidden = true;
   $('kp').className = N > 8 ? 'many' : '';
   put($('kp'), m.seats.map((x, s) => { const n = g.hands[s].length, p = P(x), tag = p?.bot ? '<i class="no">computer</i>' : p && !p.on ? '<i class="no">offline</i>' : g.tak[s] && n === 1 ? '<i>tak!</i>' : ''; return `<div class="kc${s === me ? ' me' : ''}${s === turn ? ' turn' : ''}${n === 1 ? ' one' : ''}"><span>${s === me ? 'You' : esc(nm(x))}</span><b aria-label="${cards(n)}">${backs(1)}${n}</b>${tag}</div>` }).join(''));
@@ -412,7 +423,7 @@ function drawK() {
   if (me < 0 && on) a += host() && onlyBots() ? ' <button id="skip">Skip to the result</button>' : `<span style="flex-basis:100%;font-size:14px">${free().length ? 'You are watching. A computer player has a seat, so you can play now.' : 'You are watching. You can play in the next game.'}</span>` + (free().length ? '<button data-sit="1">Play now: take a seat</button>' : '');
   put($('act'), (g.log.length && on ? `<span class="lg">${tellK(g.log.at(-1))}</span>` : '') + a);
   const D = $('vdlg'), giving = my && g.phase === 'give' && !sh; if (!giving && D.open) D.close(); if (giving) { put($('vdb'), whoList()); $('vdp').textContent = g.gift === 'hand' && g.hands[me].length > 1 ? 'You played a 2. The player gets a random card from your hand.' : 'You played a 2. The player gets a card from the pack.'; if (!D.open) { D.showModal(); D.scrollTop = 0 } }
-  if ($('pdlg').open) rowsK($('pdb')); clock(); seats(); popup(me, sh); if (fid && /^(h\d|op|ks|deck)/.test(fid)) $(fid)?.focus({preventScroll: true});
+  if ($('pdlg').open) rowsK($('pdb')); drawPz(me); clock(); seats(); popup(me, sh); if (fid && /^(h\d|op|ks|deck)/.test(fid)) $(fid)?.focus({preventScroll: true});
 }
 /* after a 2: the other players, the smallest number of cards first */
 const whoList = () => { const g = V.my.g, me = meK(); return cur().seats.map((x, s) => [s, g.hands[s].length]).filter(x => x[0] !== me).sort((a, b) => a[1] - b[1]).map(([s, n]) => `<button data-s="${s}"><span>${whoK(s)}</span><b>${cards(n)}</b></button>`).join('') };
@@ -429,7 +440,7 @@ $('takb').onclick = () => { $('takb').hidden = true; send({t: 'tak'}) }; $('catb
 
 /* ---------- 7 Khabis: the admin screen and penalties ---------- */
 function rowsK(box) {
-  const m = cur(), g = V.my.g, key = m.seats.join(); if (box.dataset.k !== key || !box.children.length) { box.dataset.k = key; box.innerHTML = m.seats.map((_, s) => `<div class="dr"><div class="di"></div><div class="db"><button data-f="1" data-s="${s}">+1</button><button data-f="2" data-s="${s}">+2</button></div></div>`).join('') }
+  const m = cur(), g = V.my.g, key = m.seats.join(); box.inert = !!V.my.pz; if (box.dataset.k !== key || !box.children.length) { box.dataset.k = key; box.innerHTML = m.seats.map((_, s) => `<div class="dr"><div class="di"></div><div class="db"><button data-f="1" data-s="${s}">+1</button><button data-f="2" data-s="${s}">+2</button></div></div>`).join('') }
   m.seats.forEach((x, s) => {
     const r = box.children[s], n = g.hands[s].length, p = P(x), one = n === 1; r.className = 'dr' + (g.turn === s && g.phase !== 'over' ? ' turn' : ''); r.querySelectorAll('button').forEach(b => b.setAttribute('aria-label', `Give ${nm(x)} ${cards(+b.dataset.f)}`));
     const t = [p?.bot ? 'The computer plays' : p && !p.on ? 'No internet' : '', g.turn === s ? 'Playing now' : '', g.fines[s] ? `${cards(g.fines[s])} as a penalty` : ''].filter(Boolean).join('. ');
@@ -437,8 +448,9 @@ function rowsK(box) {
   });
 }
 function dash() {
-  view('dash'); const g = V.my.g, R = $('res'); if (!R.querySelector('#dl')) { R.innerHTML = `<div class="top"><h1><u>Admin</u> <span lang="fa">ادمین</span></h1><button id="dmenu">Menu</button></div><p>You do not play. You see how many cards everyone has. Press +1 or +2 to give penalty cards.</p><div class="dh" id="dh"></div><div class="dl" id="dl"></div><div id="dsk"></div><section class="dg"><h2>What happened</h2><ul id="dg"></ul></section>` }
+  view('dash'); const g = V.my.g, R = $('res'); if (!R.querySelector('#dl')) { R.innerHTML = `<div class="top"><h1><u>Admin</u> <span lang="fa">ادمین</span></h1><div class="tb"><button id="dpause">Pause</button><button id="dmenu">Menu</button></div></div><p>You do not play. You see how many cards everyone has. Press +1 or +2 to give penalty cards.</p><div id="dpz"></div><div class="dh" id="dh"></div><div class="dl" id="dl"></div><div id="dsk"></div><section class="dg"><h2>What happened</h2><ul id="dg"></ul></section>` }
   put($('dh'), `${card(g.top % 52)}<p>Now: ${whoK(g.turn)}<br>Suit: ${sv(g.suit)} ${sn(g.suit)}<br>${g.pen ? `Penalty of the 7: ${cards(g.pen)}` : `In the pack: ${cards(g.left)}`}</p>`); rowsK($('dl'));
+  put($('dpz'), V.my.pz ? pzPanel() : ''); $('dpause').disabled = !canPause(); pzTime();
   put($('dsk'), host() && onlyBots() ? '<button id="skip" style="margin-top:14px">Only computers play. Skip to the result</button>' : ''); put($('dg'), [...g.log].reverse().map(e => `<li>${tellK(e)}</li>`).join('') || '<li>The game has started.</li>');
 }
 /* the buttons stop for a moment, so a double tap gives only one penalty */
@@ -512,10 +524,10 @@ function results() {
   const pre = !end && wn.length + (r.bye ? 1 : 0) === 2 ? [...wn].sort((a, b) => b.p - a.p).map(x => x.t).concat(r.bye ? [r.bye] : []) : null;
   const brk = `<div class="brk">${T.map((q, i) => `<section class="rd"><h2>${i === 0 ? (q.ms.length > 1 ? 'Rooms' : 'Room') : stage(q)}</h2>${q.ms.map(m => { const w = won(m).w; return `<div class="mt">${[0, 1].map(t => `<div class="${t === w ? '' : 'lost'}"><span class="pill ${t ? 'b' : 'a'}">${esc(team(side(m.seats, t)))}</span><b>${m.g.score[t]}</b></div>`).join('')}</div>` }).join('')}${q.bye ? `<p>${esc(team(q.bye))} had the best score and ${q.bye.length > 1 ? 'go' : 'goes'} straight to the next round.</p>` : ''}</section>`).join('')}${pre ? `<section class="rd"><h2>Final</h2><div class="mt">${pre.map((t, i) => `<div><span class="pill ${i ? 'b' : 'a'}">${esc(team(t))}</span></div>`).join('')}</div></section>` : ''}</div>`;
   $('res').innerHTML = end ? `<h1>${ch.includes(you) ? two ? 'You are the champion' : 'You are the champions' : 'We have a winner'}</h1><div class="rugbox champ"><div class="two">${card(51)}${card(50)}</div><h2>${esc(team(ch))}</h2></div>${brk}<div class="row">${host() ? '<button class="go" id="again">New game, same people</button>' : `<p>${esc(nm(V.host))} can start a new game. Please wait here.</p>`}<button id="out">Leave</button></div>`
-    : `<h1>${inn ? 'You are through' : played ? two ? 'You are out' : 'Your team is out' : 'Next match'}</h1><p>${inn ? two ? 'You won. Next you meet another winner.' : 'Your team won. Next you meet a winning team from another room.' : `The ${two ? 'winners' : 'winning teams'} play on. You can watch them.`}</p>${brk}<div class="row">${host() ? '<button class="go" id="nxt">Start the next match</button>' : ''}<p>The next match starts in <b id="rin"></b> seconds.</p></div>`;
+    : `<h1>${inn ? 'You are through' : played ? two ? 'You are out' : 'Your team is out' : 'Next match'}</h1><p>${inn ? two ? 'You won. Next you meet another winner.' : 'Your team won. Next you meet a winning team from another room.' : `The ${two ? 'winners' : 'winning teams'} play on. You can watch them.`}</p>${brk}<div class="row">${V.slow.includes(you) ? '<button class="go" id="rdy">Next match</button>' : ''}<p role="status">${V.resIn ? 'The next match starts in <b id="rin"></b> seconds.' : `Waiting for ${names(V.slow)}`}</p>${host() ? '<button id="nxt">Start now, do not wait</button>' : ''}</div>`;
   clock(); rugs();
 }
-$('res').onclick = e => { const i = e.target.id; if (fineK(e)) return; if (i === 'dmenu') return $('menu').onclick(); if (i === 'skip') return send({t: 'skip'}); if (e.target.dataset.sit) return openSit(); if (i === 'nxt') send({t: 'next'}); if (i === 'again') send({t: 'again'}); if (i === 'out') bye() };
+$('res').onclick = e => { const i = e.target.id; if (fineK(e) || hangs(e)) return; if (i === 'dpause') return send({t: 'pause'}); if (i === 'rdy') return send({t: 'ready'}); if (i === 'dmenu') return $('menu').onclick(); if (i === 'skip') return send({t: 'skip'}); if (e.target.dataset.sit) return openSit(); if (i === 'nxt') send({t: 'next'}); if (i === 'again') send({t: 'again'}); if (i === 'out') bye() };
 
 /* ---------- start ---------- */
 { const c = urlCode(); if (!c && location.pathname !== '/') history.replaceState(null, '', '/'); home('', true, stepNow()); if (c && PF.games.includes(c) && PF.name) enter(c, PF.name) }

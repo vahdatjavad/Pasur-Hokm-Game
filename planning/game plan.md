@@ -116,5 +116,12 @@ Last updated: 31 December 2026
 - 7 Khabis: everybody at one table, 2 to 16 players. The rules and the decisions are in `7 khabis rules.md`.
 - Admins in a room are chosen by the name: "admin" does not play and sees the penalty screen, "Sara admin" plays and has the button "Give a penalty". With "Play alone", both play and have the button. This is not the admin page of the site.
 
+## Pause, and no automatic next hand (31 December 2026)
+- Decided by Javad: any player can pause for a short break, in all games and in "Play alone". Any player of that room, or the host, can continue. No time limit. Only that room stops.
+- Decided by Javad: in Hokm and Pasur, the next hand starts when everybody in the room presses "Next hand". The next match waits for the winners.
+- The host has "Start now, do not wait". A player without internet does not stop the others.
+- After a pause, the player has the same time left as before (at least 5 seconds). During a pause there is no "lost connection" popup, and the host stays the host.
+- If nobody in a room is connected, the next hand starts after 20 seconds and the next match after 30 seconds.
+
 ## Still open
 - Is the final winner a team of 2, or one person?
