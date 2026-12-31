@@ -123,5 +123,10 @@ Last updated: 31 December 2026
 - After a pause, the player has the same time left as before (at least 5 seconds). During a pause there is no "lost connection" popup, and the host stays the host.
 - If nobody in a room is connected, the next hand starts after 20 seconds and the next match after 30 seconds.
 
+## Scan QR code (31 December 2026)
+- Decided by Javad: a live scanner inside "Join with a code". The camera starts only after a press on "Scan QR code" and stops after the scan. The pictures are read on the phone and are not sent.
+- Only QR codes of rooms on this site are accepted. If the camera is not allowed or does not start, the person types the code.
+- With a name already written, the scan joins the room at once. Without a name, the page asks for it.
+
 ## Still open
 - Is the final winner a team of 2, or one person?

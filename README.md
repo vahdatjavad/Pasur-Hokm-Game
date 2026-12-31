@@ -224,7 +224,7 @@ You can play **one hand**, or be the **first to 3** or **first to 7** points.
 
 There is also an **online version** for groups of 1 to 16 people. The person who organises the game shares the link.
 
-- One person chooses a game, presses **Open a new game** and gets a code with 5 letters and 1 number, such as `KTRMB7`. Friends join with the code, the link, or the **QR code**: press **Show QR code**, and they scan it with the camera of the phone. On the first page, the small share icon next to “Made by Javad” shows a QR code for the whole site.
+- One person chooses a game, presses **Open a new game** and gets a code with 5 letters and 1 number, such as `KTRMB7`. Friends join with the code, the link, or the **QR code**: press **Show QR code**, and they scan it with the camera of the phone, or with **Scan QR code** inside **Join with a code**. On the first page, the small share icon next to “Made by Javad” shows a QR code for the whole site.
 - **Pause:** any player can press **Pause** for a short break. The clock of that room stops, and nobody can play. Any player of the room, or the host, presses **Continue**.
 - The next hand starts when everybody in the room presses **Next hand**, and the next match starts when the winners are ready. The host can press **Start now** and not wait. A player without internet does not stop the others.
 - In Pasur and Hokm, players sit in rooms of four, in teams of two. Teams are mixed at random or chosen by hand. For Pasur, the host can choose 2 players in a room, one against one.

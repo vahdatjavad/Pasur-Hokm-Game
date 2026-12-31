@@ -4,7 +4,7 @@ This page is for people who want to run or change the game. To learn the rules o
 
 Persian games to play with friends on the phone. The first page has a list of the games, and **Join with a code** for people whose friend already opened a game. After choosing a game there are two choices:
 
-- **Open a new game**: the website makes a code for your friends. A code has 5 letters and 1 number, like `KTRMB7`. Friends can also open the link, or scan the QR code with the camera (**Show QR code**).
+- **Open a new game**: the website makes a code for your friends. A code has 5 letters and 1 number, like `KTRMB7`. Friends can also open the link, or scan the QR code (**Show QR code**) with the camera of the phone, or with **Scan QR code** under **Join with a code**. The camera pictures are read on the phone and are not sent anywhere.
 - **Play alone**: play against the computer. No code is needed.
 
 ## Put it online
@@ -73,6 +73,7 @@ Then commit and push. GitHub Pages updates by itself.
 | `public/admin.html` | The admin page |
 | `public/manifest.webmanifest`, `public/icons/` | The name and icon of the game when it is added to a phone |
 | `public/lib/qrcode.js` | Makes the QR code. By Kazuhiko Arase, MIT licence, from the npm package `qrcode-generator` 2.0.4 |
+| `public/lib/qr-read.js` | Reads a QR code from the camera. By Paul Miller, MIT licence, from the npm package `qr` 0.7.3 |
 | `tools/make-icons.py` | Draws the icon in all sizes |
 | `public/sw.js` | Keeps a copy on the phone, so "Play alone" works without internet. New files for the game must also be in its `FILES` list |
 | `public/stickers/` | The sticker pictures. Their names are in `STICKERS` in `core.js` and `STKN` in `app.js` |

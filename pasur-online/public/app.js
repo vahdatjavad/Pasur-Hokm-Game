@@ -135,7 +135,7 @@ function news(v, step) {
 function toast(t) { clearTimeout(tt); $('toast').textContent = t; $('toast').hidden = false; tt = setTimeout(() => $('toast').hidden = true, 2800) }
 
 /* ---------- which page ---------- */
-const DL = ['idlg', 'adlg', 'tdlg', 'sdlg', 'mdlg', 'rules', 'rdlg', 'hdlg', 'gdlg', 'odlg', 'cdlg', 'qdlg', 'vdlg', 'pdlg', 'wdlg'];
+const DL = ['idlg', 'adlg', 'tdlg', 'sdlg', 'mdlg', 'rules', 'rdlg', 'hdlg', 'gdlg', 'odlg', 'cdlg', 'qdlg', 'vdlg', 'pdlg', 'wdlg', 'scdlg'];
 function view(s) { for (const i of ['hello', 'lobby', 'game', 'res']) $(i).hidden = i !== (s === 'wait' || s === 'dash' ? 'res' : s); if (scr !== s) { scrollTo(0, 0); for (const d of DL) if (d !== 'rules' && $(d).open) $(d).close() } scr = s; if (s === 'game') lock(); rugs() }
 function render() {
   if (V.scr === 'lobby') { ui.past = 0; return lobby() }
@@ -177,6 +177,35 @@ $('go2').onclick = async () => {
   try { const r = await fetch('/api/new?game=' + step, {method: 'POST'}); if (r.status === 423) { wait3(false); $('hmsg').textContent = ''; return shut(true) } if (!r.ok) throw 0; enter((await r.json()).code, v) } catch { wait3(false); $('hmsg').textContent = 'No connection. Please try again.' }
 };
 /* the app on the phone always opens the first page, so a player who closed it needs a way back to the game */
+/* scan the QR code of a game with the camera. The pictures are read on this phone and never leave it.
+   The camera starts only after a press on the button, and stops when the window closes. */
+let cam = null, camN = 0;
+const camOff = () => { camN++; cam?.getTracks().forEach(t => t.stop()); cam = null; $('scv').srcObject = null };
+const scanCode = t => { t = t.trim(); if (CODE.test(t)) return t; try { const u = new URL(t); if (u.host !== location.host) return ''; const c = u.pathname.slice(1).toUpperCase(); return CODE.test(c) ? c : 'site' } catch { return '' } };   // only codes of this site
+async function scan() {
+  camOff(); const n = camN, D = $('scdlg'), v = $('scv'), say = t => { if ($('scm').textContent !== t) $('scm').textContent = t }, gone = () => n !== camN;
+  const fail = e => { if (gone()) return; camOff(); D.classList.add('off'); say(e?.name === 'NotAllowedError' ? 'This page may not use the camera. You can allow it in the settings of your browser, or type the code.' : e?.name === 'NotFoundError' ? 'I cannot find a camera on this device. Please type the code.' : 'The camera did not start. Type the code, or scan with the camera app of your phone.') };
+  D.classList.remove('off'); say('Please allow the camera.'); D.showModal(); const lib = import('/lib/qr-read.js').catch(() => null);
+  try {
+    const s = await navigator.mediaDevices.getUserMedia({audio: false, video: {facingMode: {ideal: 'environment'}, width: {ideal: 1280}, height: {ideal: 1280}}}); if (gone()) return s.getTracks().forEach(t => t.stop());
+    cam = s; v.srcObject = s; v.play().catch(() => {}); say('Starting the camera…'); const read = (await lib)?.decodeQR; if (gone()) return; if (!read) return fail();
+    const K = document.createElement('canvas'), x = K.getContext('2d', {willReadFrequently: true}), t0 = Date.now(); let k = 0, hint = 0;
+    while (!gone()) {
+      const w = v.videoWidth, h = v.videoHeight, q = Math.min(w, h);
+      if (!q || v.readyState < 2) { if (Date.now() - t0 > 8000) return fail() }   // some phones say yes and then show nothing
+      else {
+        if (Date.now() > hint) say('Hold the phone in front of the QR code.');
+        const z = Math.min(q, k++ % 2 ? 800 : 480); K.width = K.height = z; x.drawImage(v, (w - q) / 2, (h - q) / 2, q, q, 0, 0, z, z); let t = ''; try { t = read(x.getImageData(0, 0, z, z)) } catch {}   // no code in this picture
+        const c = t && scanCode(t); if (c && c !== 'site') return scanned(c);
+        if (t) { hint = Date.now() + 3000; say(c ? 'This code opens the first page. Ask your friend for the QR code of the room.' : 'This is not a QR code of a game here. Please try another one.') }
+      }
+      await new Promise(r => setTimeout(r, 120));
+    }
+  } catch (e) { fail(e) }
+}
+function scanned(c) { $('scdlg').close(); navigator.vibrate?.(60); $('jc').value = c; if ($('hn').value.trim()) return enter(c, myName()); $('hmsg').textContent = `The code is ${c}. Now write your name.`; $('hn').focus() }
+$('scan').hidden = !navigator.mediaDevices?.getUserMedia; $('scan').onclick = scan; $('scx').onclick = () => { $('scdlg').close(); $('jc').focus() };
+$('scdlg').addEventListener('close', camOff); document.addEventListener('visibilitychange', () => { if (document.hidden && $('scdlg').open) $('scdlg').close() });
 $('goback').onclick = () => enter(PF.last.c, PF.name);
 $('go3').onclick = () => { const v = myName(); if (v) solo(v, step) };
 $('jback').onclick = $('gback').onclick = () => goStep('');
