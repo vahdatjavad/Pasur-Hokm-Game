@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#0b6a6d">
-<title>Admin: Pasur &amp; Hokm</title>
+<title>Admin: Javad Games</title>
 <style>
 @font-face{font-family:Lalezar;src:url(/fonts/lalezar-latin-400-normal.woff2) format("woff2");font-display:swap}
 @font-face{font-family:Lalezar;src:url(/fonts/lalezar-arabic-400-normal.woff2) format("woff2");font-display:swap;unicode-range:U+0600-06FF,U+200C-200E,U+FB50-FDFF,U+FE70-FEFC}
@@ -51,9 +51,9 @@ let D = null, old = [], more = false, sure = '', sureT = 0;
 const remember = v => { try { v ? localStorage.setItem('pasur-admin', '1') : localStorage.removeItem('pasur-admin') } catch {} }; // only shows the "Admin page" link on the first page of the game
 const show = inn => { $('login').hidden = inn; $('app').hidden = !inn; if (!inn) { D = null; $('app').style.display = 'none' } else $('app').style.display = 'grid' };
 const when = t => new Date(t).toLocaleString('en-AU', {weekday: 'short', day: 'numeric', month: 'short', year: 'numeric', hour: 'numeric', minute: '2-digit'});
-const kind = x => `${x.kind === 'hokm' ? 'Hokm' : 'Pasur'}, ${x.len < 2 ? 'one hand' : 'first to ' + x.len}`;
+const kind = x => x.kind === 'khabis' ? '7 Khabis' : `${x.kind === 'hokm' ? 'Hokm' : 'Pasur'}, ${x.len < 2 ? 'one hand' : 'first to ' + x.len}`;
 const long = ms => { const m = Math.max(1, Math.round(ms / 60000)); return m < 60 ? `${m} min` : `${Math.floor(m / 60)} h ${m % 60} min` };
-const rounds = x => x.rounds.map((r, i) => r.map((m, k) => `<div class="m"><i>${i === 0 ? 'Room ' + (k + 1) : r.length === 1 && i === x.rounds.length - 1 && (x.scr === 'end' || x.scr === 'game') ? 'Final' : `Round ${i + 1}, match ${k + 1}`}</i>${[0, 1].map(t => `<span class="${m.w === t ? 'w' : ''}">${m.t[t].map(esc).join(' + ')}</span><b class="${m.w === t ? 'w' : ''}">${m.s[t]}</b>`).join('')}</div>`).join('')).join('');
+const rounds = x => x.rounds.map((r, i) => r.map((m, k) => `<div class="m"><i>${i === 0 ? 'Room ' + (k + 1) : r.length === 1 && i === x.rounds.length - 1 && (x.scr === 'end' || x.scr === 'game') ? 'Final' : `Round ${i + 1}, match ${k + 1}`}</i>${m.t.map((_, t) => `<span class="${m.w === t ? 'w' : ''}">${m.t[t].map(esc).join(' + ')}</span><b class="${m.w === t ? 'w' : ''}">${m.s[t]}</b>`).join('')}</div>`).join('')).join('');
 /* a button that asks one more time: the first tap changes the text, the second tap does it */
 const ask = (k, a, b, cls) => `<button data-do="${k}" class="${sure === k ? 'sure' : cls}">${sure === k ? b : a}</button>`;
 function draw() {

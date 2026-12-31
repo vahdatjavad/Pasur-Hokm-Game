@@ -1,6 +1,6 @@
 # Pasur and Hokm: plan and decisions
 
-Last updated: 22 December 2026
+Last updated: 31 December 2026
 
 ## Decided by Javad
 - Two games: Pasur and Hokm.
@@ -107,6 +107,14 @@ Last updated: 22 December 2026
 - The online game can be added to a phone like an app: own icon, full screen, "Add to your phone" with steps for iPhone and Android. "Play alone" then works without internet. With internet, the newest version is always used.
 - "Go back to game" on the first page: a player who closed the app can return to the same game (up to 3 hours).
 - Google Play and the App Store: maybe later.
+
+## Game list, QR code, 7 Khabis and admins (31 December 2026)
+- Asked by Javad: the first page shows the list of the games, because more games will come. After choosing a game: name, "Open a new game", "Play alone" and "How to play". "Join with a code" and "Share these games" (QR code of the site) are on the first page.
+- Asked by Javad: "Show QR code" in the room and in the menu during the game. The phone draws the code itself.
+- Asked by Javad: a general icon with playing cards and dice. The general name is "Javad Games" (بازی‌های جواد).
+- The host can press "Change game" in the room. The code and the people stay.
+- 7 Khabis: everybody at one table, 2 to 16 players. The rules and the decisions are in `7 khabis rules.md`.
+- Admins in a room are chosen by the name: "admin" does not play and sees the penalty screen, "Sara admin" plays and has the button "Give a penalty". With "Play alone", both play and have the button. This is not the admin page of the site.
 
 ## Still open
 - Is the final winner a team of 2, or one person?

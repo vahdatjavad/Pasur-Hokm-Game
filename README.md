@@ -4,13 +4,13 @@
 
 ### پاسور و حکم
 
-Two classic Persian card games for the browser. Made for phones, works on computers too.
+Persian card games for the browser: Pasur, Hokm and 7 Khabis. Made for phones, works on computers too.
 
 ## [▶ Play now against the computer](https://vahdatjavad.github.io/Pasur-Hokm-Game/)
 
 Free. No sign-in. Nothing to install.
 
-<img src="docs/images/first-page.png" width="230" alt="First page: write your name and press Play"> <img src="docs/images/pasur-choose.png" width="230" alt="A Pasur table. An ace can take several groups of cards that make 11"> <img src="docs/images/hokm-play.png" width="230" alt="A Hokm table. The player must follow del (hearts)">
+<img src="docs/images/first-page.png" width="230" alt="First page: choose a game"> <img src="docs/images/pasur-choose.png" width="230" alt="A Pasur table. An ace can take several groups of cards that make 11"> <img src="docs/images/hokm-play.png" width="230" alt="A Hokm table. The player must follow del (hearts)">
 
 </div>
 
@@ -20,13 +20,14 @@ Free. No sign-in. Nothing to install.
 - [The cards and their Persian names](#the-cards-and-their-persian-names)
 - [How to play Pasur](#how-to-play-pasur)
 - [How to play Hokm](#how-to-play-hokm)
+- [How to play 7 Khabis](#how-to-play-7-khabis)
 - [Play with friends](#play-with-friends)
 - [For developers](#for-developers)
 
 ## Start in one minute
 
-1. Open the [game](https://vahdatjavad.github.io/Pasur-Hokm-Game/) and write your name.
-2. Choose **Pasur** or **Hokm**, and press **Start playing**.
+1. Open the [game](https://vahdatjavad.github.io/Pasur-Hokm-Game/) and choose **Pasur**, **Hokm** or **7 Khabis**.
+2. Write your name, press **Play**, and then **Start playing**.
 3. Tap a card to select it. Then tap the yellow button to play it.
 
 You play in a team of two. Your partner sits opposite you, and the computer plays the other three seats. For Pasur you can also choose **2 players**: then you play one against one.
@@ -37,7 +38,7 @@ You play in a team of two. Your partner sits opposite you, and the computer play
 
 ## The cards and their Persian names
 
-Both games use a normal pack of 52 cards without jokers. The game shows Persian names. You can change them to Persian script or English in the settings.
+The games use a normal pack of 52 cards without jokers (7 Khabis uses 2 or 3 packs when many people play). The game shows Persian names. You can change them to Persian script or English in the settings.
 
 | Suit | Persian name | In Persian | | Card | Persian name | In Persian |
 |:---:|---|:---:|---|:---:|---|:---:|
@@ -194,12 +195,37 @@ You can play **one hand**, or be the **first to 3** or **first to 7** points.
 
 ---
 
+## How to play 7 Khabis
+
+*Haft khabis* (هفت خبیث) is a game like Crazy Eights. 2 to 16 people play at one table, everyone for themselves. **The first player without cards wins, and the game ends.**
+
+- Everyone gets 7 cards. One card is open on the table.
+- Play a card with the same suit or the same number as the open card.
+- If no card fits, take one card. If the new card fits, you can play it.
+
+| Card | What it does |
+|:---:|---|
+| 7 | The next player takes 2 cards and loses the turn, or plays another 7. Then the penalty grows: 4, 6, 8 |
+| 8 | A bonus: you play one more card. An 8 can also be your last card |
+| 10 | The direction changes |
+| Âs (A) | The next player loses the turn |
+| 2 | You choose a player, and that player gets one card. The host chooses before the game if the card comes from your hand (at random) or from the pack |
+| Sarbâz (J) | Goes on every card, but not on a 7. You choose the new suit |
+
+**Tak kart (تک کارت).** Press this button when you have one card left. If you forget, the admin can give you a penalty card. Without an admin, any player can catch you after 3 seconds.
+
+**Packs.** 2 to 5 players use one pack, 6 to 10 use two, and 11 to 16 use three.
+
+**Admin.** In a game with friends, a person who writes `admin` as the name does not play. That person sees how many cards everyone has, and can give penalty cards. A person with a name such as `Sara admin` plays and can give penalties too, with the button **Give a penalty**. This also works when you play alone against the computer.
+
+---
+
 ## Play with friends
 
 There is also an **online version** for groups of 1 to 16 people. The person who organises the game shares the link.
 
-- One person presses **Open a new game** and gets a code with 5 letters and 1 number, such as `KTRMB7`. Friends join with the code or the link.
-- Players sit in rooms of four, in teams of two. Teams are mixed at random or chosen by hand. For Pasur, the host can choose 2 players in a room, one against one.
+- One person chooses a game, presses **Open a new game** and gets a code with 5 letters and 1 number, such as `KTRMB7`. Friends join with the code, the link, or the **QR code**: press **Show QR code**, and they scan it with the camera of the phone. On the first page, **Share these games** shows a QR code for the whole site.
+- In Pasur and Hokm, players sit in rooms of four, in teams of two. Teams are mixed at random or chosen by hand. For Pasur, the host can choose 2 players in a room, one against one.
 - The winning teams of the rooms meet until one team is left.
 - A friend who comes late can still join with the code. If a computer player has a seat, the friend can take it and continue with its cards and score. If not, the friend watches, sees the live scores, and plays in the next game.
 - The computer fills empty seats. It can also play for someone who loses their connection, if another player agrees.

@@ -1,8 +1,8 @@
 {
   "id": "/",
-  "name": "Pasur & Hokm",
-  "short_name": "Pasur",
-  "description": "Play the Persian card games Pasur and Hokm with your friends, or alone.",
+  "name": "Javad Games",
+  "short_name": "Javad Games",
+  "description": "Persian games to play with your friends, or alone: Pasur, Hokm and 7 Khabis.",
   "lang": "en",
   "start_url": "/",
   "scope": "/",

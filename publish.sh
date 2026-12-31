@@ -1,5 +1,5 @@
 #!/bin/bash
-# Puts the Pasur & Hokm game on the internet, or updates it.
+# Puts the games (Pasur, Hokm, 7 Khabis) on the internet, or updates it.
 # Run it in Terminal:  bash publish.sh
 set -u
 SRC="$(cd "$(dirname "$0")" && pwd)/pasur-online"

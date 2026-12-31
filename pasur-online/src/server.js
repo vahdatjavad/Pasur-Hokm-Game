@@ -40,7 +40,7 @@ export default {
       if (await hubOf(env).closed()) return json({err: 'closed'}, 423);
       for (let i = 0; i < 5; i++) {
         const code = [...crypto.getRandomValues(new Uint32Array(6))].map((x, j) => j < 5 ? ABC[x % ABC.length] : 1 + x % 9).join('');   // 5 letters and a number, like KTRMB7
-        if (await env.GAME.get(env.GAME.idFromName(code)).create(code)) return Response.json({code});
+        if (await env.GAME.get(env.GAME.idFromName(code)).create(code, u.searchParams.get('game'))) return Response.json({code});
       }
       return new Response('Try again', {status: 503});
     }
@@ -66,9 +66,9 @@ export class Game extends DurableObject {
     });
   }
   socks() { return this.ctx.getWebSockets() }
-  async create(code) {
+  async create(code, kind) {
     if (this.core) return false;
-    this.core = Core.make(code); this.code = code; await this.ctx.storage.put('s', this.core.S); await this.ctx.storage.setAlarm(Date.now() + DAY); this.seen = Date.now(); return true;
+    this.core = Core.make(code, false, kind); this.code = code; await this.ctx.storage.put('s', this.core.S); await this.ctx.storage.setAlarm(Date.now() + DAY); this.seen = Date.now(); return true;
   }
   async fetch() {
     const [a, b] = Object.values(new WebSocketPair()); this.ctx.acceptWebSocket(b);

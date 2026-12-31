@@ -1,5 +1,6 @@
 /* Plays many tournaments with people who are slow, leave, lose internet and come back. Run: npm test */
-import {Core} from '../public/core.js';
+import {Core, role} from '../public/core.js';
+import {kNew, kMove, kLegal, packs} from '../public/khabis.js';
 import {takes, hLegal, newGame, apply, best, startHand, isSur, hShow} from '../public/engine.js';
 const weak = h => h.every(c => c % 13 > 0 && c % 13 < 10); // 2 to 10 only: no ace, jack, queen, king
 const R = n => Math.random() * n | 0, bad = [], st = {tours: 0, ask: 0, sub: 0, late: 0, steps: 0, hostMoves: 0, backs: 0, paused: 0, redeals: 0, duels: 0, sits: 0}, T = +process.argv[2] || 400;
@@ -129,4 +130,71 @@ for (let r = 0; r < 20; r++) {
   if (!m.ask) bad.push('no popup'); for (const x of m.seats) if (x !== id) c.msg(x, {t: 'leave'}, now);
   const n = m.n, end = now + 60000; while (m.n === n && now < end) { now = Math.max(now + 5, c.nextAt()); c.tick(now) } if (m.n === n) bad.push('room stopped after the last person left');
 }
+/* ---- 7 Khabis ---- */
+const kr = c => c % 13 + 1, ks = c => (c % 52) / 13 | 0, all = g => [...g.hands.flat(), ...g.deck, ...g.pile];
+/* the rules, card by card. The hands are set by hand: H hearts, S spades, and so on */
+{
+  const S = 0, H = 13, D = 26, C = 39, ok = (x, t) => x || bad.push('7 khabis: ' + t);
+  const mk = (n, hands, open, x = {}) => { const g = kNew(n, x.gift); g.hands = hands.map(h => [...h]); g.pile = [open]; g.suit = ks(open); g.turn = 0; g.deck = [S + 2, S + 3, S + 4, S + 5, S + 7]; g.tak.fill(false); return Object.assign(g, x) };
+  const c = (s, r) => s + r - 1; let g;
+  for (let n = 2; n <= 16; n++) { g = kNew(n); ok(g.hands.every(h => h.length === 7) && all(g).length === 52 * (n <= 5 ? 1 : n <= 10 ? 2 : 3) && new Set(all(g)).size === all(g).length && g.deck.length >= 7, 'deal ' + n); ok(![1, 2, 7, 8, 10, 11].includes(kr(g.pile[0])), 'plain first card') }
+  g = mk(3, [[c(H, 3), c(S, 9), c(C, 4), c(D, 11)], [1, 2], [3, 4]], c(H, 9)); ok(kLegal(g, 0).join() === [c(H, 3), c(S, 9), c(D, 11)].join(), 'same suit, same number, sarbaz');
+  g = mk(3, [[c(H, 11), c(S, 7), c(H, 3)], [1, 2], [3, 4]], c(H, 7)); ok(kLegal(g, 0).join() === [c(S, 7), c(H, 3)].join(), 'no sarbaz on a 7'); g.pen = 2; ok(kLegal(g, 0).join() === String(c(S, 7)), 'only a 7 answers a 7');
+  kMove(g, {c: c(S, 7)}); ok(g.pen === 4 && g.turn === 1, '7 on 7'); kMove(g, {draw: 1}); ok(g.hands[1].length === 6 && g.pen === 0 && g.turn === 2, 'take 4 and lose the turn');
+  g = mk(3, [[c(H, 1), 1, 2], [1, 2], [3, 4]], c(H, 9)); kMove(g, {c: c(H, 1)}); ok(g.turn === 2, 'as'); g = mk(2, [[c(H, 1), 1, 2], [1, 2]], c(H, 9)); kMove(g, {c: c(H, 1)}); ok(g.turn === 0, 'as with two players');
+  g = mk(4, [[c(H, 10), 1, 2], [1, 2], [3, 4], [5, 6]], c(H, 9)); kMove(g, {c: c(H, 10)}); ok(g.turn === 3 && g.dir === -1, 'ten');
+  g = mk(3, [[c(H, 8), c(H, 3), 1], [1, 2], [3, 4]], c(H, 9)); kMove(g, {c: c(H, 8)}); ok(g.turn === 0 && g.bonus && kLegal(g, 0).join() === String(c(H, 3)), 'eight'); kMove(g, {c: c(H, 3)}); ok(g.turn === 1, 'after the eight');
+  g = mk(3, [[c(H, 8)], [1, 2], [3, 4]], c(H, 9)); kMove(g, {c: c(H, 8)}); ok(g.phase === 'over' && g.win === 0, 'an 8 can be the last card');
+  g = mk(3, [[c(H, 11), 1, 2], [1, 2], [3, 4]], c(S, 9)); kMove(g, {c: c(H, 11), u: 3}); ok(g.suit === 3 && g.turn === 1, 'sarbaz'); g.hands[1] = [c(H, 5), c(C, 5), c(D, 11)]; ok(kLegal(g, 1).join() === [c(C, 5), c(D, 11)].join(), 'the new suit');
+  g = mk(3, [[c(H, 2), 1, 2], [1, 2], [3, 4]], c(H, 9), {gift: 'hand'}); kMove(g, {c: c(H, 2)}); ok(g.phase === 'give' && g.turn === 0 && !kLegal(g, 0).length, 'two'); kMove(g, {to: 2}); ok(g.hands[0].length === 1 && g.hands[2].length === 3 && g.deck.length === 5 && g.turn === 1 && g.phase === 'play', 'a card from the hand');
+  g = mk(3, [[c(H, 2), 1], [1, 2], [3, 4]], c(H, 9), {gift: 'hand'}); kMove(g, {c: c(H, 2)}); kMove(g, {to: 2}); ok(g.hands[0].length === 1 && g.hands[2].length === 3 && g.deck.length === 4 && g.phase === 'play', 'you cannot finish by giving your last card');
+  g = mk(3, [[c(H, 2), 1, 2], [1, 2], [3, 4]], c(H, 9), {gift: 'pack'}); kMove(g, {c: c(H, 2)}); kMove(g, {to: 1}); ok(g.hands[0].length === 2 && g.hands[1].length === 3, 'a card from the pack');
+  g = mk(3, [[c(C, 3), c(C, 4)], [1, 2], [3, 4]], c(H, 9)); g.deck.push(c(H, 5)); kMove(g, {draw: 1}); ok(g.turn === 0 && kLegal(g, 0).join() === String(c(H, 5)), 'the new card fits'); kMove(g, {pass: 1}); ok(g.turn === 1 && g.drew === null, 'keep it');
+  g = mk(3, [[c(C, 3), c(C, 4)], [1, 2], [3, 4]], c(H, 9)); kMove(g, {draw: 1}); ok(g.turn === 1 && g.hands[0].length === 3, 'the new card does not fit');
+  g = mk(3, [[c(C, 3)], [1, 2], [3, 4]], c(H, 9), {deck: []}); g.pile = [20, 30, 40, c(H, 9)]; kMove(g, {draw: 1}); ok(g.pile.length === 1 && g.deck.length === 2, 'the played cards are mixed again'); g = mk(3, [[c(C, 3)], [1, 2], [3, 4]], c(H, 9), {deck: []}); kMove(g, {draw: 1}); ok(g.turn === 1, 'no cards at all');
+}
+/* names and roles */
+for (const [a, n, r] of [['admin', 'Admin', 'ref'], [' ADMIN ', 'Admin', 'ref'], ['Admin 2', 'Admin', 'ref'], ['ادمین', 'Admin', 'ref'], ['Javad admin', 'Javad', 'adm'], ['Javad+admin', 'Javad', 'adm'], ['javad_Admin', 'javad', 'adm'], ['Mohammadreza admin', 'Mohammadreza', 'adm'], ['جواد ادمین', 'جواد', 'adm'], ['Sara', 'Sara', undefined], ['', '', undefined]]) { const x = role(a); if (x.name !== n || x.role !== r) bad.push('role of ' + a + JSON.stringify(x)) }
+{
+  let now = 1e12; const c = Core.make('TESTS', false, 'khabis'), S = c.S, ok = (x, t) => x || bad.push('admin: ' + t); const h = c.join('h', 'admin', now).id; ok(S.host === h && !c.msg(h, {t: 'start'}, now), 'an admin alone cannot start');
+  const a = c.join('a', 'Ali', now).id, b = c.join('b', 'Sara admin', now).id; ok(S.rooms.length === 1 && S.rooms[0].length === 2 && !S.rooms[0].includes(h), 'the admin has no seat'); c.msg(h, {t: 'set', kind: 'hokm'}, now); ok(!S.rooms.flat().includes(h) && S.rooms[0].length === 4, 'no seat in hokm'); c.msg(h, {t: 'set', kind: 'khabis', bots: 1}, now); ok(S.rooms[0].length === 3, 'one computer');
+  ok(c.msg(h, {t: 'start'}, now), 'start'); const m = c.round.ms[0], g = m.g, s = m.seats.indexOf(a), v = c.view(h, now); ok(!v.my.mine && !v.my.g.hands.some(Array.isArray), 'the admin sees no cards'); const q = m.at, t = g.turn;
+  ok(c.msg(h, {t: 'fine', s, q: 2}, now) && g.hands[s].length === 9 && g.fines[s] === 2 && g.turn === t && m.at === q, 'penalty'); ok(c.msg(b, {t: 'fine', s, q: 1}, now) && g.hands[s].length === 10, 'a playing admin'); ok(!c.msg(a, {t: 'fine', s: 0, q: 1}, now) && !c.msg(h, {t: 'fine', s: 9, q: 1}, now) && !c.msg(h, {t: 'fine', s, q: 50}, now), 'wrong penalties');
+  ok(!c.msg(h, {t: 'sit', r: 0, s: m.seats.findIndex(x => x < 0), b: -1}, now), 'the admin cannot sit'); const l = c.join('l', 'Late admin', now).id; ok(c.P(l).role === 'adm' && c.msg(l, {t: 'fine', s, q: 1}, now), 'late admin');
+  ok(c.join('a', 'Ali admin', now).id === a && c.P(a).role === 'adm', 'Ali comes back as admin');
+  const d = Core.make('TESTS', true, 'khabis'); d.join('k', 'admin', now); d.mix(); ok(d.S.rooms[0].length === 4 && d.S.rooms[0].includes(1), 'play alone: the admin plays'); d.msg(1, {t: 'start'}, now); const w = d.round.ms[0]; ok(d.P(1).role === 'adm' && d.msg(1, {t: 'fine', s: w.seats.indexOf(-1), q: 1}, now) && w.g.hands[w.seats.indexOf(-1)].length === 8, 'play alone: penalty');
+}
+/* tak kart */
+{
+  const ok = (x, t) => x || bad.push('tak: ' + t); let now = 1e12; const c = Core.make('TESTS', false, 'khabis'); for (const k of 'abc') c.join(k, k, now); c.msg(1, {t: 'start'}, now); const m = c.round.ms[0], g = m.g, s = g.turn, id = m.seats[s], o = m.seats.find(x => x !== id), j = m.seats.indexOf(o);
+  g.pile = [21]; g.suit = 1; g.hands[s] = [15, 40]; ok(c.view(id, now).my.g.canTak && !c.view(o, now).my.g.canTak && !c.msg(o, {t: 'tak'}, now), 'before the second last card'); ok(c.msg(id, {t: 'play', c: 15}, now) && g.hands[s].length === 1, 'play'); ok(!c.msg(o, {t: 'catch', s}, now + 1000), 'too early'); ok(c.view(o, now + 1000).my.g.late.join() === s + ',2000', 'time');
+  ok(c.msg(o, {t: 'catch', s}, now + 3000) && g.hands[s].length === 2, 'caught'); ok(!c.msg(o, {t: 'catch', s}, now + 3000), 'only once'); g.hands[s] = [40]; g.one[s] = now; ok(c.msg(id, {t: 'tak'}, now) && !c.msg(o, {t: 'catch', s}, now + 9000), 'he said it'); g.tak[s] = false; const z = c.join('z', 'admin', now).id; ok(!c.msg(o, {t: 'catch', s}, now + 9000) && c.msg(z, {t: 'fine', s, q: 1}, now + 9000), 'with an admin, only the admin gives penalties');
+}
+/* whole games with slow, lost and late people */
+const kh = {games: 0, moves: 0, most: 0};
+for (let i = 0; i < T / 2; i++) {
+  let now = 1e12; const c = Core.make('TESTS', false, 'khabis'), S = c.S, n = 1 + R(16); for (let k = 0; k < n; k++) c.join('key' + k, 'P' + k, now); if (R(2)) c.join('adm', 'admin', now);
+  c.msg(1, {t: 'set', turn: 15, cover: !!R(2), bots: R(6), gift: ['hand', 'pack'][R(2)]}, now); if (S.rooms.length !== 1 || S.rooms[0].length > 16 || S.rooms[0].length < 2) bad.push('khabis table'); if (!c.msg(1, {t: 'start'}, now)) bad.push('khabis start');
+  const m = c.round.ms[0], g = m.g, N = 52 * packs(g.n); let guard = 0;
+  while (S.scr !== 'end') {
+    if (guard++ > 40000) { bad.push('khabis stuck ' + JSON.stringify([m.do, g.phase, g.hands.map(h => h.length), g.deck.length])); break } kh.moves++;
+    if (all(g).length !== N || new Set(all(g)).size !== N) { bad.push('khabis lost a card'); break }
+    if (R(150) === 0) { const p = S.ppl[R(S.ppl.length)]; c.online(p.id, !p.on, now) } if (R(2000) === 0) c.msg(S.ppl[R(S.ppl.length)].id, {t: 'leave'}, now); if (!c.anyone()) { now += 60000; c.online(S.ppl[R(S.ppl.length)].id, true, now) }
+    if (R(80) === 0) { const p = S.ppl[R(S.ppl.length)], k = R(g.n), was = g.hands[k].length, r = c.msg(p.id, {t: 'fine', s: k, q: 1}, now); if (r && !p.role || r && g.hands[k].length > was + 1) bad.push('fine rule') }
+    for (const p of S.ppl) if (R(6) === 0) { const v = c.view(p.id, now), t = JSON.stringify(v), s = m.seats.indexOf(p.id); if (/"(key|deck|pile|one)"/.test(t) || v.my.g.hands.some((h, k) => Array.isArray(h) !== (k === s)) || 'drew' in v.my.g && s !== g.turn) bad.push('khabis leak'); if (v.my.g.canTak && !c.msg(p.id, {t: 'tak'}, now)) bad.push('tak refused') }
+    if (m.ask && R(3) === 0) { const o = m.seats.find(x => x !== m.ask.id && c.live(x)); if (!o || !c.msg(o, {t: 'sub', id: m.ask.id}, now)) bad.push('khabis popup') }
+    const s = g.turn, id = m.seats[s];
+    if (g.phase !== 'over' && !c.isBot(id) && c.P(id).on && R(8)) {
+      const x = m.seats.find(q => q > 0 && q !== id); if (x && (c.msg(x, {t: 'draw', n: m.n}, now) || c.msg(x, {t: 'give', s: 0, n: m.n}, now))) bad.push('khabis out of turn');
+      const L = kLegal(g, s), no = g.hands[s].find(q => !L.includes(q)); if (no != null && c.msg(id, {t: 'play', c: no, u: 0}, now)) bad.push('khabis illegal card');
+      if (g.phase === 'give') { if (c.msg(id, {t: 'give', s, n: m.n}, now) || c.msg(id, {t: 'draw', n: m.n}, now) || !c.msg(id, {t: 'give', s: (s + 1) % g.n, n: m.n}, now)) bad.push('give rule') }
+      else if (L.length && R(9)) { const q = L[R(L.length)]; if (kr(q) === 11 && c.msg(id, {t: 'play', c: q}, now)) bad.push('sarbaz without a suit'); if (!c.msg(id, {t: 'play', c: q, u: R(4)}, now)) bad.push('khabis legal refused') }
+      else { const w = g.drew != null ? 'pass' : 'draw'; if (c.msg(id, {t: w === 'pass' ? 'draw' : 'pass', n: m.n}, now) || c.msg(id, {t: w, n: m.n - 1}, now) || !c.msg(id, {t: w, n: m.n}, now)) bad.push('khabis draw') }
+      kh.most = Math.max(kh.most, ...g.hands.map(h => h.length));
+    }
+    const at = c.nextAt(); now = at ? Math.max(now + 5, at) : now + 3000; c.tick(now);
+  }
+  if (S.scr === 'end') { kh.games++; if (g.phase !== 'over' || g.win < 0) bad.push('khabis winner'); if (c.summary().champ.length !== 1) bad.push('khabis summary'); if (c.live(S.host)) { c.msg(S.host, {t: 'again'}, now); if (S.scr !== 'lobby' || S.rooms.length !== 1) bad.push('khabis again') } }
+}
+console.log('7 khabis', kh);
 console.log(st, bad.length ? bad.slice(0, 8) : 'no errors'); process.exit(bad.length ? 1 : 0);
