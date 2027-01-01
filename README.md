@@ -4,7 +4,7 @@
 
 ### پاسور و حکم
 
-Persian card games for the browser: Pasur, Hokm and 7 Khabis. Made for phones, works on computers too.
+Persian card games for the browser: Pasur, Hokm and 7 Khabis, and the party game Spy. Made for phones, works on computers too.
 
 ## [▶ Play now against the computer](https://vahdatjavad.github.io/Pasur-Hokm-Game/)
 
@@ -21,6 +21,7 @@ Free. No sign-in. Nothing to install.
 - [How to play Pasur](#how-to-play-pasur)
 - [How to play Hokm](#how-to-play-hokm)
 - [How to play 7 Khabis](#how-to-play-7-khabis)
+- [How to play Spy](#how-to-play-spy)
 - [Play with friends](#play-with-friends)
 - [For developers](#for-developers)
 
@@ -218,6 +219,18 @@ You can play **one hand**, or be the **first to 3** or **first to 7** points.
 **Packs.** 2 to 5 players use one pack, 6 to 10 use two, and 11 to 16 use three.
 
 **Admin.** In a game with friends, a person who writes `admin` as the name does not play. That person sees how many cards everyone has, and can give penalty cards. A person with a name such as `Sara admin` plays and can give penalties too, with the button **Give a penalty**. This also works when you play alone against the computer.
+
+---
+
+## How to play Spy
+
+*Jâsus* (جاسوس) is a party game for 3 to 16 people, each with a phone. It is only in the online version, because people talk with their own voice. **Everybody sees the same secret word, in English and Persian. Only the spy does not.**
+
+- Ask each other questions about the word, and find the person who does not know it. A question that is too clear helps the spy.
+- Tap the name of the person you think is the spy. Only you see your guess. The vote starts when more than half of the players are ready, or when the time ends.
+- A caught spy has one chance to guess the word. If it is right, the spy still wins.
+- Every player gets 1 point when the spy is caught. The spy gets 2 points for a win. The host chooses the number of rounds, and the most points win the game.
+- **Word giver:** the word comes from the site (300 words in 10 groups), or one of you writes it. The word giver sees who the spy is and does not play in that round.
 
 ---
 

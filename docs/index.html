@@ -33,6 +33,27 @@ button:hover{border-color:var(--ivory)}button.go{background:var(--sun);color:var
 .rugbox{position:relative}.rugbox>svg.rug{position:absolute;inset:0;width:100%;height:100%}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
+<style>
+/* Spy. All names start with y, so they do not touch the other games. */
+#spy{max-width:480px;margin:auto;padding:14px 16px 36px;display:grid;gap:15px}#spy h3{line-height:1.08;text-wrap:balance}#spy p{text-wrap:pretty}#spy .s{font-size:15px;margin-top:6px}
+.ytop{display:flex;align-items:center;gap:10px}.ytop h2{font-size:28px;flex:1;white-space:nowrap}.ytop h2 span{color:var(--sun);font-size:.85em}.ytop em{font-style:normal;font-weight:800;font-size:14px;background:var(--ind);border-radius:99px;padding:4px 12px;box-shadow:inset 0 0 0 2px #7f8fd6;white-space:nowrap}
+.yhero{background:var(--red);border:5px solid var(--ivory);outline:6px solid var(--red2);border-radius:6px;margin:6px;display:grid;justify-items:center;text-align:center;padding:16px 16px 0;gap:4px;overflow:hidden}.yhero.win{background:var(--ind)}.yhero h3{font-size:34px}.yhero p{max-width:32ch}.yhero svg{width:150px;height:163px;margin-top:6px;display:block}
+.yc{text-align:center}h3.yc{font-size:29px}.y2{display:grid;grid-template-columns:1fr 1fr;gap:9px}#spy .go{width:100%;font-size:18px;min-height:50px}
+.ystep{display:flex;align-items:center;gap:8px;background:var(--floor2);border-radius:12px;padding:4px;max-width:240px}.ystep button{background:var(--ivory);color:var(--ink);width:56px;font-size:24px;padding:0;line-height:1}.ystep output{flex:1;text-align:center;font:400 30px/1 var(--disp)}
+.ych{display:flex;flex-wrap:wrap;gap:7px}.ych button{font-size:15px;padding:6px 12px}.ych button[aria-pressed=true]{background:var(--ivory);color:var(--ink)}
+.ysec{display:block;position:relative;width:100%;height:220px;padding:0;border:5px solid var(--ivory);border-radius:16px;overflow:hidden;background:var(--ind);user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:none}.ysec>svg{position:absolute;inset:0;width:100%;height:100%}.ysec>b{position:absolute;inset:auto 0 0;background:#24130fd9;padding:9px;font-size:16px}
+.ysec .f{position:absolute;inset:0;display:none;place-content:center;justify-items:center;gap:2px;background:#fffaf0;color:var(--ink);padding:10px;text-align:center}.ysec.up .f{display:grid}.ysec .f [lang=fa]{font:400 46px/1.25 var(--disp);color:var(--red)}.ysec .f strong{font:400 31px/1.12 var(--disp)}.ysec .f small{font-size:15px;font-weight:600;margin-top:4px}
+.ysec .f.s{background:var(--red);color:var(--ivory)}.ysec .f.s>[lang=fa]{color:var(--sun);font-size:32px}.ysec .f.s svg{width:76px;height:82px}.ysec .f small [lang=fa]{font:600 16px/1.3 Vazirmatn,sans-serif;color:inherit}
+.yclk{text-align:center;font:400 78px/1 var(--disp);font-variant-numeric:tabular-nums;color:var(--sun)}.yclk.m{font-size:46px}.yclk.r{color:#ffb3a6}
+.yv{background:var(--floor2);border-radius:14px;padding:13px 14px}.yv h3{font-size:25px;color:var(--sun)}.yv p{font-size:15px;margin:2px 0 10px}.yv .yl{grid-template-columns:repeat(auto-fill,minmax(132px,1fr))}
+.yl{display:grid;gap:8px}.yl button{min-height:50px;text-align:left;background:var(--floor);border-color:#3b8f8c;font-size:17px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.yl button[aria-pressed=true]{background:var(--sun);color:var(--ink);border-color:var(--sun)}.yl.op{grid-template-columns:1fr 1fr}.yl.op button{display:grid;padding:7px 12px;white-space:normal}.yl.op [lang=fa]{text-align:left;font-size:18px}.yl.op small{font-size:14px;font-weight:500}
+.yk{background:var(--ind);border-radius:14px;padding:13px 16px}.yk h3{font-size:20px;color:var(--sun)}.yk big{font:400 27px/1.25 var(--disp)}
+.yw{background:#fffaf0;color:var(--ink);border-radius:14px;padding:11px;text-align:center}.yw [lang=fa]{display:block;font:400 42px/1.3 var(--disp);color:var(--red)}.yw strong{font:400 28px/1.1 var(--disp)}
+#spy details{background:var(--floor2);border-radius:12px;padding:11px 15px}#spy summary{cursor:pointer;font-weight:800;min-height:26px}#spy details ul{margin:8px 0 2px;padding-left:20px}#spy details li{margin:5px 0}#spy details li [lang=fa]{display:block;text-align:left;color:var(--sun)}
+#spy table{width:100%;border-collapse:collapse}#spy td,#spy th{text-align:left;padding:8px 5px;border-bottom:1px solid #3b8f8c}#spy th{font-size:14px}#spy td:last-child,#spy th:last-child{text-align:right;font-weight:800;white-space:nowrap}#spy td i{font-style:normal;background:var(--red);border-radius:6px;padding:1px 7px;font-size:13px;font-weight:800;margin-left:6px;white-space:nowrap}#spy td i.g{background:var(--ind)}#spy td i.w{background:var(--sun);color:var(--ink)}
+.yf{display:grid;gap:12px}.yf label{display:grid;gap:5px;font-weight:800}.yf select{min-height:46px;border-radius:10px;border:2px solid var(--ivory);background:var(--ivory);color:var(--ink);color-scheme:light;font:600 16px Vazirmatn,sans-serif;padding:6px 10px;width:100%}.yf p{font-size:15px;min-height:1.5em}
+.ysk{background:none;font-size:14px;text-decoration:underline;justify-self:center}
+</style>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
@@ -42,6 +63,8 @@ button:hover{border-color:var(--ivory)}button.go{background:var(--sun);color:var
 <symbol id="s3" viewBox="0 0 20 20"><path d="M10 1a4.300 4.300 0 0 1 3.600 6.700A4.300 4.300 0 1 1 11.200 13.800c.1 2.200.8 4 2.300 5.200h-7c1.500-1.200 2.200-3 2.300-5.200A4.300 4.300 0 1 1 6.400 7.700 4.300 4.300 0 0 1 10 1z"/></symbol>
 <symbol id="dice" viewBox="0 0 150 122"><g transform="rotate(-15 56 46)"><rect x="33" y="12" width="46" height="66" rx="6" fill="#fffaf0" stroke="#7c1524" stroke-width="2.500"/><use href="#s0" x="43" y="24" width="26" height="26" fill="#24130f"/></g><g transform="rotate(13 96 46)"><rect x="73" y="12" width="46" height="66" rx="6" fill="#fffaf0" stroke="#7c1524" stroke-width="2.500"/><use href="#s1" x="84" y="24" width="26" height="26" fill="#b3202f"/></g><g transform="rotate(-13 54 92)"><rect x="33" y="71" width="42" height="42" rx="9" fill="#fbf0d9" stroke="#7c1524" stroke-width="2.500"/><g fill="#9c1f2e"><circle cx="44" cy="82" r="4.300"/><circle cx="64" cy="82" r="4.300"/><circle cx="54" cy="92" r="4.300"/><circle cx="44" cy="102" r="4.300"/><circle cx="64" cy="102" r="4.300"/></g></g><g transform="rotate(16 97 90)"><rect x="77.500" y="70.500" width="39" height="39" rx="8" fill="#ffc83d" stroke="#7c1524" stroke-width="2.500"/><g fill="#7c1524"><circle cx="87" cy="80" r="4.200"/><circle cx="97" cy="90" r="4.200"/><circle cx="107" cy="100" r="4.200"/></g></g></symbol>
 <symbol id="ros" viewBox="-12 -12 24 24"><g fill="#fbf0d9"><circle cy="-7" r="4"/><circle cy="7" r="4"/><circle cx="7" r="4"/><circle cx="-7" r="4"/></g><g fill="#e98a3a"><circle cx="5" cy="5" r="3"/><circle cx="-5" cy="5" r="3"/><circle cx="5" cy="-5" r="3"/><circle cx="-5" cy="-5" r="3"/></g><circle r="3.600" fill="#9c1f2e"/><circle r="1.500" fill="#ffc83d"/></symbol>
+<symbol id="spyman" viewBox="0 0 120 130"><path d="M8 130C10 98 34 90 60 90s50 8 52 40z" fill="#1d2553"/><path d="M44 88 60 112 76 88 90 96 72 130H48L30 96z" fill="#2c3a7d"/><path d="M50 92 60 106 70 92z" fill="#fbf0d9"/><path d="M57 102h6l4 28H53z" fill="#9c1f2e"/><path d="M49 78h22v14q-11 9-22 0z" fill="#d99f76"/><path d="M36 50q0-14 24-14t24 14v12q0 26-24 26T36 62z" fill="#efbd94"/><path d="M33 52q3-8 8-8v14q-2 6-5 6-4-4-3-12zM87 52q-3-8-8-8v14q2 6 5 6 4-4 3-12z" fill="#24130f"/><path d="M37 53h46v4q-2 13-12 13-8 0-10-9h-2q-2 9-10 9-10 0-12-13z" fill="#24130f"/><path d="M43 57l7-1-5 8zM66 57l7-1-5 8z" fill="#5fc2ba"/><path d="M60 73q-6-4-13 1-4 3-8-1 2 9 11 8 7-1 10-4 3 3 10 4 9 1 11-8-4 4-8 1-7-5-13-1z" fill="#24130f"/><path d="M12 41q48-15 96 0 4 8-6 8-42-9-84 0-10 0-6-8z" fill="#efe0c0"/><path d="M33 36q-1-30 12-31 15 7 30 0 13 1 12 31-27-7-54 0z" fill="#fbf0d9"/><path d="M33 36q27-7 54 0l-.5-9q-26.500-7-53 0z" fill="#1d2553"/></symbol>
+<symbol id="yback" viewBox="0 0 300 200" preserveAspectRatio="xMidYMid slice"><rect width="300" height="200" fill="#1d2553"/><g fill="none" stroke="#5fc2ba" stroke-width="3"><path d="M150 22 196 62 276 100 196 138 150 178 104 138 24 100 104 62z"/><path d="M92 48h116v104H92z"/></g><g><use href="#ros" x="12" y="12" width="34" height="34"/><use href="#ros" x="254" y="12" width="34" height="34"/><use href="#ros" x="12" y="154" width="34" height="34"/><use href="#ros" x="254" y="154" width="34" height="34"/></g><circle cx="150" cy="100" r="36" fill="#9c1f2e" stroke="#ffc83d" stroke-width="4"/><path d="M150 82a11 11 0 0 1 5 21l5 16h-20l5-16a11 11 0 0 1 5-21z" fill="#ffc83d"/></symbol>
 <symbol id="lf" viewBox="-12 -12 24 24"><path d="M-9 5C-6-7 6-10 9-5 6-5 5-2 6 2 4 9-5 10-9 5z" fill="#2fa39b"/><path d="M-5 4C-3-2 2-5 5-4 3-2 3 1 2 3-1 6-4 6-5 4z" fill="#fbf0d9"/></symbol>
 <symbol id="back" viewBox="0 0 70 100"><rect width="70" height="100" rx="7" fill="#fbf0d9"/><rect x="4" y="4" width="62" height="92" rx="4" fill="#1d2553"/><g fill="none" stroke="#5fc2ba" stroke-width="1.600"><path d="M35 18 44 35 61 50 44 65 35 82 26 65 9 50 26 35z"/><path d="M22 30h26v40H22z"/></g><circle cx="35" cy="50" r="9" fill="#9c1f2e"/><circle cx="35" cy="50" r="4" fill="#ffc83d"/><g fill="#5fc2ba"><circle cx="13" cy="14" r="3"/><circle cx="57" cy="14" r="3"/><circle cx="13" cy="86" r="3"/><circle cx="57" cy="86" r="3"/></g></symbol>
 <symbol id="f11" viewBox="17 15 36 71"><path d="M20 86Q20 68 35 67 50 68 50 86z" fill="#e98a3a"/><path d="M30 67h10l-5 12z" fill="#fbf0d9"/><rect x="31" y="58" width="8" height="10" fill="#d99f76"/><ellipse cx="35" cy="51" rx="8.500" ry="10.500" fill="#efbd94"/><path d="M26 45 28 25q7-4 14 0l2 20q-9-4-18 0z" fill="#24130f"/><path d="M27 41q8-3.500 16 0v4q-8-3.500-16 0z" fill="#ffc83d"/><path d="M29 48q3-2 5.500 0M35.500 48q3-2 5.500 0M30 57q5-3 5-1 0-2 5 1" fill="none" stroke="#24130f" stroke-width="1.500"/><circle cx="31.700" cy="50.700" r="1.200"/><circle cx="38.300" cy="50.700" r="1.200"/></symbol>
@@ -56,7 +79,7 @@ button:hover{border-color:var(--ivory)}button.go{background:var(--sun);color:var
 #hello .rugbox>*{z-index:1}#hello .two{display:flex;gap:10px;--cw:clamp(64px,20vw,92px)}
 #hello h1{font-size:clamp(34px,11.5vw,68px)}#hello h1 span{display:block;color:var(--sun);font-size:.8em}
 #hello form{display:grid;gap:10px;width:min(100%,280px)}#hello label{font-weight:800}#hello input{text-align:center;font-size:18px}#hello .go,#go3{font-size:20px}#h3,#hj,#hcode,#hg{display:grid;gap:10px}#hg{width:min(100%,300px)}#h3{margin-top:6px}#h3 button,#go1{padding:9px 14px}#h3 span,#go1 span{display:block;font-size:14px;font-weight:600;margin-top:2px}#scan{display:flex;align-items:center;justify-content:center;gap:9px}#scan svg{width:22px;height:22px;fill:none;stroke:var(--sun);stroke-width:2.200;stroke-linecap:round}#go3,#jback,#gback,#how,#scan{border-color:var(--ivory)}#hc>svg{width:clamp(112px,33vw,160px);aspect-ratio:150/122}#hh{outline:0}
-.gms{display:grid;gap:10px;--cw:38px}.gms button{display:flex;align-items:center;gap:12px;width:100%;margin:0;padding:10px 12px;text-align:left;background:var(--ind);border-color:var(--ivory);border-radius:14px}.gms button:hover,.gms button[aria-pressed=true]{border-color:var(--sun)}.gms .cs{display:flex;flex:none}.gms .card+.card{margin-left:calc(var(--cw)*-.5)}.gms b{display:block;font:400 22px/1.15 var(--disp);color:var(--ivory)}.gms b u{text-decoration:none;white-space:nowrap}.gms b i{display:inline-block;white-space:nowrap;font-style:normal;color:var(--sun);margin-inline-start:.35em;font-size:.86em}.gms small{display:block;font-size:14px;font-weight:600;line-height:1.35;color:var(--ivory)}#hello .gms small{background:none;padding:0;max-width:none}#hello button:disabled{opacity:.6}
+.gms{display:grid;gap:10px;--cw:38px}.gms button{display:flex;align-items:center;gap:12px;width:100%;margin:0;padding:10px 12px;text-align:left;background:var(--ind);border-color:var(--ivory);border-radius:14px}.gms button:hover,.gms button[aria-pressed=true]{border-color:var(--sun)}.gms .cs{display:flex;flex:none}.gms .card+.card{margin-left:calc(var(--cw)*-.5)}.gms b{display:block;font:400 22px/1.15 var(--disp);color:var(--ivory)}.gms b u{text-decoration:none;white-space:nowrap}.gms b i{display:inline-block;white-space:nowrap;font-style:normal;color:var(--sun);margin-inline-start:.35em;font-size:.86em}.gms .cs svg.sp{width:57px;height:54px}.gms small{display:block;font-size:14px;font-weight:600;line-height:1.35;color:var(--ivory)}#hello .gms small{background:none;padding:0;max-width:none}#hello button:disabled{opacity:.6}
 @media(max-height:660px){#hello .rugbox{gap:10px;padding:36px 34px;min-height:calc(100vh - 24px)}#hello .two{--cw:58px}#hc>svg{width:84px}#hello h1{font-size:min(42px,11vw)}}
 #hello #jc{letter-spacing:.2em;text-transform:uppercase;font-weight:800;font-size:22px}#hello small:empty{display:none}#adm{color:var(--sun);font-weight:800;padding:8px 14px;text-shadow:0 1px 2px var(--red2)}#goback{border-color:var(--sun);margin-bottom:8px}#hello #inst{background:var(--red2);border-color:var(--sun);font-weight:800;font-size:15px}
 #hello #by{background:none;border-color:transparent;font-weight:600;font-size:15px;min-height:40px;padding:4px 14px;text-shadow:0 1px 2px var(--red2)}#foot{display:flex;align-items:center;justify-content:center;gap:2px}#foot button{margin:0}#hello #site{margin-left:-12px;background:none;border-color:transparent;padding:0;width:44px;height:44px;min-height:44px;display:grid;place-items:center;flex:none}#hello #site:hover{border-color:var(--ivory)}#site svg{width:22px;height:22px;fill:var(--sun);stroke:var(--sun);stroke-width:2;stroke-linecap:round}#by b{color:var(--sun);text-decoration:underline;text-underline-offset:4px}#hello #by:hover{border-color:var(--ivory)}
@@ -119,11 +142,12 @@ form{display:flex;gap:8px}input{flex:1;width:100%;min-height:44px;border:2px sol
    <section id="seck2"><h2>Card 2 gives a card from</h2><div class="seg" id="gift"><button id="gfh" data-v="hand">My hand</button><button id="gfp" data-v="pack">The pack</button></div><p class="hint" id="gifth"></p></section>
    <section id="secl"><h2>Game length</h2><div class="seg" id="len"></div><p class="hint" id="lenh"></p></section>
    <section id="secc"><h2>Sur cut-off</h2><div class="seg" id="cut"></div><p class="hint" id="cuth"></p></section>
-   <section><h2>Time to play a card</h2><div class="seg" id="tl"></div></section>
-   <section><h2>Computer speed</h2><div class="seg" id="pace"></div><p class="hint">How fast the computer players play their cards.</p></section>
-   <section><h2>Computer plays for slow players</h2><div class="seg" id="cv"><button id="cv1" data-v="1">On</button><button id="cv0" data-v="0">Off</button></div><p class="hint" id="cvh"></p></section>
+   <div id="secy" class="side" hidden></div>
+   <section class="crd"><h2>Time to play a card</h2><div class="seg" id="tl"></div></section>
+   <section class="crd"><h2>Computer speed</h2><div class="seg" id="pace"></div><p class="hint">How fast the computer players play their cards.</p></section>
+   <section class="crd"><h2>Computer plays for slow players</h2><div class="seg" id="cv"><button id="cv1" data-v="1">On</button><button id="cv0" data-v="0">Off</button></div><p class="hint" id="cvh"></p></section>
    <section id="secr"><h2>Allow redeal on weak hand <small>(no ace/face cards)</small></h2><div class="seg" id="rdl"><button id="rdl1" data-v="1">On</button><button id="rdl0" data-v="0">Off</button></div><p class="hint" id="rdlh"></p></section>
-   <section class="cnm"><h2>Card names</h2><div class="seg" id="names"><button id="nl" data-v="latn">Shâh-e del</button><button id="nf" data-v="fa" lang="fa">شاه دل</button><button id="ne" data-v="en">King of hearts</button></div></section>
+   <section class="cnm crd"><h2>Card names</h2><div class="seg" id="names"><button id="nl" data-v="latn">Shâh-e del</button><button id="nf" data-v="fa" lang="fa">شاه دل</button><button id="ne" data-v="en">King of hearts</button></div></section>
   </div>
   <section class="mid" id="secm"><h2 id="secmh">Teams</h2>
    <div class="seg" id="mode"><button id="mrand" data-v="rand">Mix randomly</button><button id="mhand" data-v="hand">Choose by hand</button></div>
@@ -214,6 +238,9 @@ form{display:flex;gap:8px}input{flex:1;width:100%;min-height:44px;border:2px sol
 </main>
 <div id="stk" role="status"></div><div id="toast" role="status" hidden></div><div id="net" role="status" hidden>Connection lost. Connecting again…</div>
 
+<!-- SPY -->
+<main id="spy" hidden></main>
+
 <!-- RESULTS -->
 <style>
 #res{padding:clamp(18px,3vw,40px) max(4vw,16px) 40px;max-width:1240px;margin:auto}
@@ -272,7 +299,9 @@ dialog h2{font-size:32px;color:var(--red)}dialog h3{font-size:22px;margin:18px 0
 <p><b>Cards:</b> 2 to 5 players use one pack, 6 to 10 players use two packs, and 11 to 16 players use three packs.</p>
 <p><b>Order of the players:</b> when you sit together in one room, the host or an admin can put the names in the same order as your seats. Press “Change the order” before the game starts.</p>
 <p><b>Admin:</b> a person with the name “admin” does not play. That person sees how many cards everyone has and can give penalty cards. A person with a name like “Sara admin” plays and has the button “Give a penalty” in the game.</p></div>
-<h3>Card names</h3><table class="gl" id="gl"></table>
+<div id="ry"><h3>Spy</h3><p>Everybody gets the same secret word. Only the spy does not. You need 3 players or more. You talk with your own voice, in one room or on a video call, and each person uses a phone.</p>
+<ul><li>Hold your finger on the card to see your word. The spy may get a hint: the group of the word.</li><li>Ask each other questions about the word. A question that is too clear helps the spy.</li><li>Tap the name of the person you think is the spy. Only you see your guess, and you can change it.</li><li>The vote starts when more than half of the players are ready, or when the time ends. If two people have the same number of votes, you vote one more time. If it is the same again, the spy wins.</li><li>A caught spy has one chance to guess the word. If it is right, the spy still wins. The host can turn this off.</li><li>With 2 or 3 spies, you must catch all of them, one after the other. One wrong name, and the spies win.</li><li><b>Points:</b> 1 for every player when the spy is caught, and 2 for the spy when the spy wins. After the last round, the most points win.</li><li><b>Word giver:</b> the host can choose that one of you writes the word. This person sees who the spy is, does not play in that round, can end the talk, and says if the guess of the spy is right. In the next round, the next person gives the word. An admin who does not play can give the word in every round.</li></ul></div>
+<div id="cnt"><h3>Card names</h3><table class="gl" id="gl"></table></div>
 <button class="go" id="rulesX">Close</button></dialog>
 
 <script type="module">
@@ -443,12 +472,244 @@ const kBot = g => kMove(g, kBest(g, g.turn));
 
 return {DEAL, GIFTS, packs, kr, ks, top, canTak, kBot, kNew, kLegal, kMove, note, kFine, kTak, kBest};
 })();
+const words = (() => {
+/* The words of Spy, in 10 groups. Each word: English, then Persian. */
+const T = {
+  'Places|مکان‌ها': 'Airport|فرودگاه,Pharmacy|داروخانه,Hospital|بیمارستان,School|مدرسه,University|دانشگاه,Library|کتابخانه,Museum|موزه,Cinema|سینما,Restaurant|رستوران,Hotel|هتل,Bank|بانک,Bakery|نانوایی,Supermarket|سوپرمارکت,Park|پارک,Zoo|باغ‌وحش,Gym|باشگاه ورزشی,Beach|ساحل,Stadium|ورزشگاه,Train station|ایستگاه قطار,Petrol station|پمپ بنزین,Police station|کلانتری,Fire station|ایستگاه آتش‌نشانی,Hairdresser|آرایشگاه,Farm|مزرعه,Factory|کارخانه,Theatre|تئاتر,Swimming pool|استخر,Prison|زندان,Amusement park|شهربازی,Car park|پارکینگ',
+  'Food|غذا': 'Pizza|پیتزا,Burger|همبرگر,Soup|سوپ,Salad|سالاد,Rice|برنج,Bread|نان,Cheese|پنیر,Egg|تخم‌مرغ,Honey|عسل,Ice cream|بستنی,Cake|کیک,Chocolate|شکلات,Yoghurt|ماست,Butter|کره,Potato|سیب‌زمینی,Onion|پیاز,Garlic|سیر,Tomato|گوجه‌فرنگی,Cucumber|خیار,Carrot|هویج,Mushroom|قارچ,Fish|ماهی,Chicken|مرغ,Pasta|ماکارونی,Sandwich|ساندویچ,Popcorn|پاپ‌کورن,Jam|مربا,Salt|نمک,Sugar|شکر,Pickles|ترشی',
+  'Fruit and drinks|میوه و نوشیدنی': 'Apple|سیب,Orange|پرتقال,Banana|موز,Watermelon|هندوانه,Melon|خربزه,Grapes|انگور,Strawberry|توت‌فرنگی,Cherry|گیلاس,Peach|هلو,Apricot|زردآلو,Pear|گلابی,Pomegranate|انار,Fig|انجیر,Dates|خرما,Lemon|لیمو,Kiwi fruit|کیوی,Pineapple|آناناس,Mango|انبه,Coconut|نارگیل,Persimmon|خرمالو,Tangerine|نارنگی,Plum|آلو,Grapefruit|گریپ‌فروت,Tea|چای,Coffee|قهوه,Water|آب,Orange juice|آب‌پرتقال,Lemonade|لیموناد,Hot chocolate|هات‌چاکلت,Soft drink|نوشابه',
+  'Animals|حیوانات': 'Cat|گربه,Dog|سگ,Horse|اسب,Cow|گاو,Sheep|گوسفند,Goat|بز,Donkey|الاغ,Camel|شتر,Lion|شیر,Tiger|ببر,Bear|خرس,Wolf|گرگ,Fox|روباه,Rabbit|خرگوش,Mouse|موش,Elephant|فیل,Monkey|میمون,Giraffe|زرافه,Zebra|گورخر,Kangaroo|کانگورو,Koala|کوالا,Penguin|پنگوئن,Eagle|عقاب,Owl|جغد,Parrot|طوطی,Snake|مار,Turtle|لاک‌پشت,Frog|قورباغه,Shark|کوسه,Butterfly|پروانه',
+  'Things at home|وسایل خانه': 'Stove|اجاق گاز,Fridge|یخچال,Washing machine|ماشین لباسشویی,Dishwasher|ماشین ظرفشویی,Vacuum cleaner|جاروبرقی,Kettle|کتری,Fan|پنکه,Heater|بخاری,Television|تلویزیون,Mirror|آینه,Bed|تخت‌خواب,Pillow|بالش,Blanket|پتو,Sofa|مبل,Table|میز,Chair|صندلی,Lamp|چراغ,Candle|شمع,Curtain|پرده,Window|پنجره,Key|کلید,Clock|ساعت,Toothbrush|مسواک,Soap|صابون,Towel|حوله,Iron|اتو,Scissors|قیچی,Spoon|قاشق,Fork|چنگال,Broom|جارو',
+  'Jobs|شغل‌ها': 'Doctor|پزشک,Nurse|پرستار,Dentist|دندان‌پزشک,Teacher|معلم,Chef|آشپز,Waiter|گارسون,Baker|نانوا,Butcher|قصاب,Farmer|کشاورز,Gardener|باغبان,Driver|راننده,Pilot|خلبان,Flight attendant|مهماندار هواپیما,Police officer|پلیس,Firefighter|آتش‌نشان,Soldier|سرباز,Lawyer|وکیل,Judge|قاضی,Engineer|مهندس,Architect|معمار,Carpenter|نجار,Plumber|لوله‌کش,Electrician|برق‌کار,Mechanic|مکانیک,Tailor|خیاط,Painter|نقاش,Photographer|عکاس,Singer|خواننده,Actor|بازیگر,Journalist|خبرنگار',
+  'Sport and games|ورزش و بازی': 'Football|فوتبال,Volleyball|والیبال,Basketball|بسکتبال,Tennis|تنیس,Table tennis|پینگ‌پنگ,Badminton|بدمینتون,Wrestling|کشتی,Boxing|بوکس,Karate|کاراته,Swimming|شنا,Running|دویدن,Cycling|دوچرخه‌سواری,Skiing|اسکی,Ice skating|اسکیت روی یخ,Horse riding|اسب‌سواری,Mountain climbing|کوهنوردی,Golf|گلف,Cricket|کریکت,Rugby|راگبی,Surfing|موج‌سواری,Diving|غواصی,Yoga|یوگا,Weightlifting|وزنه‌برداری,Fencing|شمشیربازی,Archery|تیراندازی با کمان,Chess|شطرنج,Backgammon|تخته‌نرد,Bowling|بولینگ,Billiards|بیلیارد,Hide and seek|قایم‌باشک',
+  'Travel|سفر': 'Aeroplane|هواپیما,Helicopter|هلیکوپتر,Train|قطار,Metro|مترو,Tram|تراموا,Bus|اتوبوس,Taxi|تاکسی,Car|ماشین,Truck|کامیون,Ambulance|آمبولانس,Motorcycle|موتورسیکلت,Bicycle|دوچرخه,Scooter|اسکوتر,Boat|قایق,Submarine|زیردریایی,Hot-air balloon|بالون,Rocket|موشک,Tractor|تراکتور,Suitcase|چمدان,Passport|گذرنامه,Ticket|بلیت,Map|نقشه,Tent|چادر,Sleeping bag|کیسه‌خواب,Backpack|کوله‌پشتی,Camera|دوربین,Visa|ویزا,Tour guide|راهنمای تور,Seat belt|کمربند ایمنی,Traffic light|چراغ راهنمایی',
+  'Nature|طبیعت': 'Mountain|کوه,Forest|جنگل,Desert|بیابان,Sea|دریا,River|رودخانه,Lake|دریاچه,Waterfall|آبشار,Island|جزیره,Cave|غار,Volcano|آتشفشان,Glacier|یخچال طبیعی,Sun|خورشید,Moon|ماه,Star|ستاره,Sky|آسمان,Cloud|ابر,Rain|باران,Snow|برف,Wind|باد,Storm|طوفان,Lightning|صاعقه,Rainbow|رنگین‌کمان,Fog|مه,Earthquake|زلزله,Flood|سیل,Tree|درخت,Flower|گل,Leaf|برگ,Stone|سنگ,Fire|آتش',
+  'Iran|ایران': 'Nowruz|نوروز,Haft-sin table|سفره هفت‌سین,Yalda Night|شب یلدا,Chaharshanbe Suri|چهارشنبه‌سوری,Sizdah Bedar|سیزده‌به‌در,Persepolis|تخت جمشید,Azadi Tower|برج آزادی,Milad Tower|برج میلاد,Naqsh-e Jahan Square|میدان نقش جهان,Damavand|دماوند,Caspian Sea|دریای خزر,Persian Gulf|خلیج فارس,Bazaar|بازار,Tea house|قهوه‌خانه,Persian carpet|فرش ایرانی,Samovar|سماور,Saffron|زعفران,Pistachio|پسته,Gaz|گز,Sohan|سوهان,Faloodeh|فالوده,Doogh|دوغ,Ghormeh sabzi|قورمه‌سبزی,Fesenjan|فسنجان,Tahdig|ته‌دیگ,Kebab|کباب,Sangak bread|نان سنگک,Tar|تار,Shahnameh|شاهنامه,Hafez|حافظ'
+};
+const GROUPS = Object.keys(T).map(k => { const [en, fa] = k.split('|'); return {en, fa} });
+const WORDS = Object.values(T).flatMap((v, g) => v.split(',').map(w => { const [en, fa] = w.split('|'); return {en, fa, g} }));
+/* find a word that somebody types, in English or Persian. Arabic letters, spaces and capitals do not matter. */
+const flat = s => String(s ?? '').toLowerCase().replace(/ي/g, 'ی').replace(/ك/g, 'ک').replace(/[\s\u200c-]+/g, '');
+const findWord = s => { const q = flat(s); return q ? WORDS.find(w => flat(w.en) === q || flat(w.fa) === q) || null : null };
+
+return {GROUPS, WORDS, findWord};
+})();
+const spy = (() => {
+/* The rules of Spy. No page code and no names here, only the numbers of the players.
+   act() checks every message, and see() gives one person only what that person may know.
+   x: {host: this person is the host, on: (id) => the phone of this player is here, ids: who can play the next round} */
+const {WORDS, GROUPS} = words;
+const MINS = [3, 5, 8, 10], MAXR = 20, GUESS = 60000, autoSpies = n => n < 7 ? 1 : 2, maxSpies = n => Math.max(1, Math.min(3, (n - 1) / 2 | 0));
+const mixed = a => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0; [a[i], a[j]] = [a[j], a[i]] } return a };
+const clean = s => String(s ?? '').replace(/\p{C}/gu, c => c === '\u200c' ? c : '').replace(/\s+/g, ' ').trim().slice(0, 40);
+
+/* ---- settings ---- */
+const defaults = () => ({mode: 'site', rounds: 5, spies: 0, mins: 5, hint: true, guess: true, groups: GROUPS.map((_, i) => i), giver: 0});
+function change(s, m) {
+  if (['site', 'hand'].includes(m.mode)) s.mode = m.mode; if (Number.isInteger(m.rounds) && m.rounds > 0 && m.rounds <= MAXR) s.rounds = m.rounds; if ([0, 1, 2, 3].includes(m.spies)) s.spies = m.spies; if (MINS.includes(m.mins)) s.mins = m.mins;
+  if (typeof m.hint === 'boolean') s.hint = m.hint; if (typeof m.guess === 'boolean') s.guess = m.guess; if (Number.isInteger(m.giver)) s.giver = m.giver;
+  if (Number.isInteger(m.group) && GROUPS[m.group]) { const l = s.groups.includes(m.group) ? s.groups.filter(x => x !== m.group) : [...s.groups, m.group]; if (l.length) s.groups = l }
+}
+/* how many people play, how many spies, and is it enough. The word giver does not play. */
+function plan(s, ids, giver = s.giver) { const n = ids.length - (s.mode === 'hand' && ids.includes(giver) ? 1 : 0); return {n, ok: n >= 3, max: maxSpies(n), spies: Math.min(maxSpies(n), s.spies || autoSpies(n))} }
+
+/* ---- rounds ---- */
+function open(s, used, now, x) {
+  const hand = s.mode === 'hand', G = {set: {...s, groups: [...s.groups]}, pts: {}, round: 0, giver: hand ? s.giver : 0, fixed: hand && !x.ids.includes(s.giver), used: [...used || []]};   // fixed: an admin who does not play always gives the word
+  begin(G, x); return G;
+}
+function begin(G, x, again) {
+  Object.assign(G, {round: G.round + (again ? 0 : 1), ids: [...x.ids], out: [], word: null, spies: [], first: 0, seen: [], want: [], pick: {}, votes: {}, last: {}, caught: [], tie: null, opts: null, said: null, accused: 0, res: null, end: 0, pz: 0}); for (const i of x.ids) G.pts[i] ||= 0;
+  if (G.set.mode === 'hand') { G.phase = 'write'; return }
+  const all = WORDS.map((_, i) => i).filter(i => G.set.groups.includes(WORDS[i].g)); let free = all.filter(i => !G.used.includes(i)); if (!free.length) { G.used = G.used.filter(i => !all.includes(i)); free = all }
+  const w = free[Math.random() * free.length | 0]; G.used.push(w); deal(G, {...WORDS[w]}, x);
+}
+const inGame = G => G.ids.filter(i => i !== G.giver && !G.out.includes(i));
+const voters = G => inGame(G).filter(i => !G.caught.includes(i)), need = (G, x) => (inGame(G).filter(x.on).length / 2 | 0) + 1;
+/* a spy is somebody whose phone is here now */
+function deal(G, w, x) { const l = mixed(inGame(G)), a = [...l.filter(x.on), ...l.filter(i => !x.on(i))]; G.word = w; G.spies = a.slice(0, plan(G.set, G.ids, G.giver).spies); G.first = a[Math.random() * Math.max(1, l.filter(x.on).length) | 0]; G.phase = 'look' }
+const turn = (G, x) => { if (G.set.mode !== 'hand' || G.fixed) return; const l = x.ids, k = l.indexOf(G.giver); for (let i = 1; i <= l.length; i++) { const y = l[(k + i) % l.length]; if (x.on(y)) { G.giver = y; return } } };
+function vote(G, tie = null) { G.phase = 'vote'; G.votes = {}; G.tie = tie; G.end = G.pz = 0 }
+function finish(G, win, why) { G.phase = 'end'; G.end = G.pz = 0; G.res = {win, why, got: {}}; if (win !== 'none') for (const i of inGame(G)) { const spy = G.spies.includes(i), p = win === 'spy' ? spy ? 2 : 0 : spy ? 0 : 1; G.res.got[i] = p; G.pts[i] += p } }
+function count(G, now) {
+  const n = {}; for (const t of Object.values(G.votes)) n[t] = (n[t] || 0) + 1; const top = Math.max(...Object.values(n)), l = Object.keys(n).filter(k => n[k] === top).map(Number); G.last = {...G.votes}; G.pick = {};
+  if (l.length > 1) return G.tie ? finish(G, 'spy', 'tie') : vote(G, l);
+  G.accused = l[0]; if (!G.spies.includes(l[0])) return finish(G, 'spy', 'wrong');
+  G.caught.push(l[0]); if (G.caught.length < G.spies.length) return vote(G);
+  if (!G.set.guess) return finish(G, 'all', 'caught');
+  G.phase = 'guess'; if (G.set.mode === 'site') { G.end = now + GUESS; G.opts = mixed([G.word, ...mixed(WORDS.filter(w => w.g === G.word.g && w.en !== G.word.en)).slice(0, 11)]).map(w => ({en: w.en, fa: w.fa})) }
+}
+const choices = (G, id) => (G.tie || voters(G)).filter(i => i !== id);
+/* go on when everybody who is here is ready. A phone that is away does not stop the others. */
+function settle(G, now, x) {
+  if (G.phase === 'write' && !G.fixed && !x.on(G.giver) && x.ids.some(x.on)) turn(G, x);
+  if (G.phase === 'look') { const l = inGame(G).filter(x.on); if (l.length && l.every(i => G.seen.includes(i))) { G.phase = 'talk'; G.end = now + G.set.mins * 60000 } }
+  if (G.phase === 'talk' && !G.pz && G.want.filter(x.on).length >= need(G, x)) vote(G);
+  for (let k = 0; G.phase === 'vote' && k < 9; k++) {
+    const l = voters(G), h = l.filter(x.on); if (!h.length || !h.every(i => G.votes[i])) break;
+    for (const i of l) if (!G.votes[i] && choices(G, i).includes(G.pick[i])) G.votes[i] = G.pick[i];   // away, but this person chose a name during the talk
+    count(G, now);
+  }
+}
+/* who says if the word of the caught spy is right: the word giver, or another player when the word giver is away */
+const judge = (G, x) => x.on(G.giver) ? G.giver : inGame(G).find(i => !G.spies.includes(i) && x.on(i)) || 0;
+/* somebody leaves the game */
+function drop(G, id, now, x) {
+  if (G.out.includes(id) || !(G.ids.includes(id) || id === G.giver)) return; const was = inGame(G).includes(id); G.out.push(id); delete G.votes[id]; G.want = G.want.filter(i => i !== id);
+  if (['end', 'final'].includes(G.phase)) return;
+  if (id === G.giver && G.phase === 'write') { G.fixed = false; G.giver = id; turn(G, x); return plan(G.set, x.ids, G.giver).ok ? begin(G, x, true) : finish(G, 'none', 'few') }
+  if (was && G.phase !== 'write') { if (G.caught.includes(id)) { if (G.phase === 'guess') return finish(G, 'all', 'miss') } else if (G.spies.includes(id)) return finish(G, 'none', 'left') }
+  if (G.phase !== 'guess' && voters(G).length < 3) return finish(G, 'none', 'few');
+  if (G.tie?.includes(id)) vote(G); for (const k in G.votes) if (G.votes[k] === id) delete G.votes[k]; settle(G, now, x);
+}
+function act(G, id, m, now, x) {
+  const g = G.giver === id, plays = inGame(G).includes(id), ph = G.phase; let ok = false;
+  switch (m.t) {
+    case 'word': { const en = clean(m.en), fa = clean(m.fa); if (ok = g && ph === 'write' && !!(en || fa)) deal(G, {en, fa, g: Number.isInteger(m.g) && GROUPS[m.g] ? m.g : -1}, x); break }
+    case 'seen': if (ok = ph === 'look' && plays && !G.seen.includes(id)) G.seen.push(id); break;
+    case 'pick': if (ok = ph === 'talk' && plays && m.id !== id && inGame(G).includes(m.id)) G.pick[id] === m.id ? delete G.pick[id] : G.pick[id] = m.id; break;
+    case 'want': if (ok = ph === 'talk' && !G.pz && plays) G.want = G.want.includes(id) ? G.want.filter(i => i !== id) : [...G.want, id]; break;
+    case 'stop': if (ok = ph === 'talk' && g) vote(G); break;
+    case 'pause': if (ok = ph === 'talk' && !G.pz && (plays || g)) G.pz = Math.max(1, G.end - now); break;
+    case 'resume': if (ok = ph === 'talk' && !!G.pz && (plays || g || x.host)) { G.end = now + G.pz; G.pz = 0 } break;
+    case 'vote': if (ok = ph === 'vote' && !G.votes[id] && voters(G).includes(id) && choices(G, id).includes(m.id)) G.votes[id] = m.id; break;
+    case 'guess': if (ok = ph === 'guess' && !!G.opts && G.spies.includes(id) && G.opts.some(w => w.en === m.en)) { G.said = m.en; finish(G, ...(m.en === G.word.en ? ['spy', 'guess'] : ['all', 'miss'])) } break;
+    case 'judge': if (ok = ph === 'guess' && !G.opts && judge(G, x) === id && typeof m.ok === 'boolean') finish(G, ...(m.ok ? ['spy', 'guess'] : ['all', 'miss'])); break;
+    case 'next': { if (!x.host || ph !== 'end') return false; if (G.round >= G.set.rounds) { G.phase = 'final'; return true } const old = G.giver; turn(G, x); if (!plan(G.set, x.ids, G.giver).ok) { G.giver = old; return false } begin(G, x); ok = true; break }
+    case 'final': if (ok = x.host && ph === 'end') G.phase = 'final'; break;
+    case 'skip': if (!x.host || m.n !== G.round || ['end', 'final'].includes(ph)) return false; { const old = G.giver; turn(G, x); if (plan(G.set, x.ids, G.giver).ok) begin(G, x, true); else { G.giver = old; finish(G, 'none', 'few') } } ok = true; break;   // the host starts this round again with a new word
+  }
+  if (ok) settle(G, now, x); return ok;
+}
+const nextAt = G => G.pz ? 0 : G.end;
+function tick(G, now, x) { if (!G.end || G.pz || now < G.end) return false; if (G.phase === 'talk') vote(G); else if (G.phase === 'guess') finish(G, 'all', 'miss'); else return false; settle(G, now, x); return true }
+const best = G => { const t = Math.max(0, ...Object.values(G.pts)); return t ? Object.keys(G.pts).filter(i => G.pts[i] === t).map(Number) : [] };
+
+/* what one person may see */
+function see(G, id, now, x) {
+  const g = G.giver === id, mine = inGame(G).includes(id), spy = mine && G.spies.includes(id), over = ['end', 'final'].includes(G.phase), ph = G.phase, all = inGame(G), here = all.filter(x.on);
+  const v = {phase: ph, round: G.round, set: G.set, giver: G.giver, pts: {...G.pts}, role: g && !G.out.includes(id) ? 'giver' : !mine ? 'watch' : ph !== 'write' && spy ? 'spy' : 'player', left: G.pz || (G.end ? Math.max(0, G.end - now) : 0), pz: !!G.pz, all: all.length};
+  if (ph === 'write') return v;
+  const know = over || v.role === 'giver' || v.role === 'player'; v.many = G.spies.length; v.first = G.first; v.caught = [...G.caught]; if (know) v.word = G.word; if (spy && G.set.hint && G.word.g >= 0) v.hint = G.word.g; if (v.role === 'giver' || over) v.spies = [...G.spies];
+  if (ph === 'look') Object.assign(v, {saw: G.seen.includes(id), wait: here.filter(i => !G.seen.includes(i))});
+  if (ph === 'talk') Object.assign(v, {want: G.want.filter(x.on).length, need: need(G, x), iWant: G.want.includes(id), list: all.filter(i => i !== id), pick: G.pick[id] || 0});
+  if (ph === 'vote') Object.assign(v, {tie: G.tie, can: voters(G).includes(id), list: choices(G, id), my: G.votes[id] || 0, pick: G.pick[id] || 0, wait: voters(G).filter(i => x.on(i) && !G.votes[i])});
+  if (ph === 'guess') { v.voice = !G.opts; if (spy) v.opts = G.opts; v.judge = G.opts ? 0 : judge(G, x) }
+  if (over) Object.assign(v, {res: G.res, votes: G.last, accused: G.accused, said: G.said, end: G.round >= G.set.rounds, few: !plan(G.set, x.ids, G.fixed || G.set.mode === 'site' ? G.giver : x.ids[0]).ok, best: ph === 'final' ? best(G) : []});
+  return v;
+}
+
+return {MINS, MAXR, GUESS, autoSpies, maxSpies, defaults, inGame, nextAt, best, change, plan, open, settle, drop, act, tick, see};
+})();
+const spyui = (() => {
+/* The screens of Spy. cx: {me: () => my number, name: id => the name, host: () => am I the host, hostId: () => number, send: message => ..., top: html for the buttons at the top} */
+const {WORDS, GROUPS, findWord} = words;
+const {MINS, MAXR, autoSpies, plan} = spy;
+const esc = s => String(s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';'), fa = s => `<span lang="fa" dir="rtl">${esc(s)}</span>`, group = g => `${GROUPS[g].en} ${fa(GROUPS[g].fa)}`;
+const word = w => (w.fa ? fa(w.fa) : '') + (w.en ? `<strong>${esc(w.en)}</strong>` : ''), man = '<svg viewBox="0 0 120 130" aria-hidden="true"><use href="#spyman"/></svg>';
+const hero = (t, p, c = '') => `<div class="yhero ${c}"><h3>${t}</h3><p>${p}</p>${man}</div>`, clock = t => { const s = Math.max(0, Math.ceil(t / 1000)); return (s / 60 | 0) + ':' + String(s % 60).padStart(2, '0') };
+const ASK = [['When did you last see it?', 'آخرین بار کی دیدیش؟'], ['Do you have one at home?', 'تو خونه داری؟'], ['Is it bigger than a car?', 'از ماشین بزرگ‌تره؟'], ['Do children like it?', 'بچه‌ها دوستش دارن؟'], ['How much money do you need for it?', 'چقدر پول لازم داره؟'], ['Would you like it in summer?', 'تابستون دوستش داری؟']];
+
+/* the settings before the game. people: everybody who may give the word. ids: the people who play. off: this person may not change them */
+function spySet(s, ids, people, name, off) {
+  const seg = (k, l, v) => `<div class="seg">${l.map(([x, t, no]) => `<button id="y-${k}-${x}" data-yset="${k}" data-v="${x}" aria-pressed="${String(x) === String(v)}"${off || no ? ' disabled' : ''}>${t}</button>`).join('')}</div>`, hand = s.mode === 'hand', p = plan(s, ids), n = ids.length;
+  return `<section><h2>Number of rounds</h2><div class="ystep"><button id="y-less" data-yset="rounds" data-v="${s.rounds - 1}" aria-label="One round less"${off || s.rounds < 2 ? ' disabled' : ''}>−</button><output>${s.rounds}</output><button id="y-more" data-yset="rounds" data-v="${s.rounds + 1}" aria-label="One round more"${off || s.rounds >= MAXR ? ' disabled' : ''}>+</button></div><p class="hint">After the last round, the player with the most points wins the game.${hand && n > 1 ? ` With ${n} rounds, each of you gives a word one time.` : ''}</p></section>
+  <section><h2>Who chooses the word?</h2>${seg('mode', [['site', 'The site'], ['hand', 'One of us']], s.mode)}<p class="hint">${hand ? 'The word giver writes the word, sees who the spy is, and does not play in that round. In the next round, the next person gives the word.' : `${WORDS.filter(w => s.groups.includes(w.g)).length} words, each with its Persian meaning. A word does not come two times.`}</p></section>
+  ${hand ? `<section><h2>First word giver</h2><div class="ych">${people.map(i => `<button id="y-g${i}" data-yset="giver" data-v="${i}" aria-pressed="${i === s.giver}"${off ? ' disabled' : ''}>${esc(name(i))}</button>`).join('')}</div>${ids.includes(s.giver) ? '' : '<p class="hint">This person is the admin and gives the word in every round.</p>'}</section>` : `<section><h2>Groups of words</h2><div class="ych">${GROUPS.map((_, i) => `<button id="y-w${i}" data-yset="group" data-v="${i}" aria-pressed="${s.groups.includes(i)}"${off ? ' disabled' : ''}>${group(i)}</button>`).join('')}</div></section>`}
+  <section><h2>Number of spies</h2>${seg('spies', [[0, 'Auto'], [1, '1'], [2, '2', p.max < 2], [3, '3', p.max < 3]], s.spies)}<p class="hint">Auto: 1 spy for up to 6 players, 2 spies for 7 players or more.${p.n > 2 ? ` Now ${p.spies} ${p.spies > 1 ? 'spies' : 'spy'} for ${p.n} players.` : ''}</p></section>
+  <section><h2>Time to talk</h2>${seg('mins', MINS.map(m => [m, m + ' min']), s.mins)}</section>
+  <section><h2>Hint for the spy</h2>${seg('hint', [[true, 'On'], [false, 'Off']], s.hint)}<p class="hint">${s.hint ? 'The spy sees the group of the word, for example “Animals”.' : 'The spy knows nothing. This is harder for the spy.'}</p></section>
+  <section><h2>A caught spy may guess the word</h2>${seg('guess', [[true, 'On'], [false, 'Off']], s.guess)}<p class="hint">${s.guess ? 'If the guess is right, the spy still wins.' : 'When you catch the spy, you win at once.'}</p></section>`;
+}
+/* a click in the settings, as a message */
+const spySetClick = e => { const b = e.target.closest('[data-yset]'); if (!b || b.disabled) return null; const v = b.dataset.v; return {[b.dataset.yset]: {true: true, false: false}[v] ?? (b.dataset.yset === 'mode' ? v : +v)} };
+
+function spyUI(el, cx) {
+  let V = null, pick = 0, form = null, key = '', html = '', sure = 0;
+  const $ = i => el.querySelector('#' + i), me = () => cx.me(), nm = i => i === me() ? 'You' : esc(cx.name(i)), list = l => { const a = [...l].sort((x, y) => (y === me()) - (x === me())).map(nm); return a.length > 1 ? a.slice(0, -1).join(', ') + ' and ' + a.at(-1) : a[0] || '' }, are = l => l.length > 1 || l.includes(me()) ? 'are' : 'is';
+  const wait = l => l.length ? `<p class="yc">Waiting for <b>${list(l.filter(i => i !== me())) || 'you'}</b>.</p>` : '', giver = () => V.role === 'giver';
+  /* the secret card opens only while somebody holds it */
+  const secret = () => giver() ? `<div class="yw">${word(V.word)}</div><div class="yk"><h3>Only you see this</h3><p>The ${V.spies.length > 1 ? 'spies are' : 'spy is'} <big>${list(V.spies)}</big></p></div>` : `<button class="ysec" id="ysec" aria-label="Hold to see your secret"><svg aria-hidden="true"><use href="#yback"/></svg><b>Hold your finger here to look</b><span class="f${V.role === 'spy' ? ' s' : ''}">${V.role === 'spy' ? `${man}<strong>You are the spy</strong>${fa('تو جاسوسی')}<small>${V.hint != null ? 'Hint: ' + group(V.hint) : 'You get no hint'}</small>` : word(V.word)}</span></button>`;
+  const names = (sel, k) => `<div class="yl">${V.list.map(i => `<button id="y${k}${i}" data-y${k}="${i}" aria-pressed="${sel === i}">${nm(i)}</button>`).join('')}</div>`;
+  const table = now => `<table><tr><th>Name</th>${now ? '<th>Voted for</th>' : ''}<th>Points</th></tr>${Object.keys(V.pts).map(Number).sort((a, b) => V.pts[b] - V.pts[a]).map(i => `<tr><td>${nm(i)}${now && V.spies.includes(i) ? '<i>Spy</i>' : now && i === V.giver ? '<i class="g">Word giver</i>' : !now && V.best.includes(i) ? '<i class="w">Winner</i>' : ''}</td>${now ? `<td>${V.votes[i] ? nm(V.votes[i]) : ''}</td>` : ''}<td>${V.pts[i]}${now && V.res.got[i] ? ` (+${V.res.got[i]})` : ''}</td></tr>`).join('')}</table>`;
+  const watch = () => hero('A round is running', 'You can play from the next round.');
+
+  const VIEW = {
+    write() {
+      if (!giver()) return hero(`${nm(V.giver)} ${V.giver === me() ? 'are' : 'is'} writing a word`, 'Please wait a moment.');
+      form ||= {en: '', fa: '', g: -1};
+      return `<div class="yk"><h3>You are the word giver</h3><p>Write a word that everybody knows. Nobody else sees this screen.</p></div>
+      <div class="yf"><label>Word in English<input id="ywe" maxlength="40" autocomplete="off" value="${esc(form.en)}" placeholder="Pharmacy"></label><label>Persian meaning<input id="ywf" lang="fa" dir="rtl" maxlength="40" autocomplete="off" value="${esc(form.fa)}" placeholder="داروخانه"></label><p id="ywn" role="status"></p>
+      ${V.set.hint ? `<label>Hint for the spy<select id="ywg"><option value="-1">No hint</option>${GROUPS.map((g, i) => `<option value="${i}"${form.g === i ? ' selected' : ''}>${g.en} (${g.fa})</option>`).join('')}</select></label>` : ''}</div>
+      <div class="y2"><button id="yidea">Give me an idea</button><button class="go" id="ygive">Give the word</button></div>`;
+    },
+    look() {
+      if (V.role === 'watch') return watch(); if (giver()) return secret() + wait(V.wait);
+      return `<h3 class="yc">Look at your secret card</h3><p class="yc">Nobody else may see your screen.</p>${secret()}${V.saw ? wait(V.wait) : '<button class="go" data-ym="seen">I saw it</button>'}`;
+    },
+    talk() {
+      const top = `<div><div class="yclk" data-yc></div><p class="yc">${V.pz ? '<b>Paused.</b> The clock waits for you.' : V.role === 'watch' ? 'The others talk now.' : `<b>${nm(V.first)}</b> ${V.first === me() ? 'ask' : 'asks'} the first question, to anyone.`}</p></div>`; if (V.role === 'watch') return top + watch();
+      return top + secret() + (giver() ? '<button class="go" data-ym="stop">End the talk and vote</button>' : `<section class="yv"><h3>Who is the spy?</h3><p>${V.pick ? `Your guess is <b>${nm(V.pick)}</b>. You can change it.` : `Tap your guess. Only you see it.`}${V.many > 1 ? ` There are ${V.many} spies.` : ''}</p>${names(V.pick, 'p')}</section>
+      <div><button class="go" data-ym="want"${V.pz ? ' disabled' : ''}>${V.iWant ? 'Wait, I want to talk more' : 'I am ready to vote'}</button><p class="yc s">The vote starts when ${V.need} people are ready, or when the time ends. Now: ${V.want}.</p></div>`) + `<button data-ym="${V.pz ? 'resume' : 'pause'}">${V.pz ? 'Continue' : 'Pause'}</button>
+      <details id="yask"><summary>Ideas for questions</summary><ul>${ASK.map(a => `<li>${a[0]}${fa(a[1])}</li>`).join('')}</ul></details>`;
+    },
+    vote() {
+      const c = V.caught, top = `<h3 class="yc">${c.length ? 'Who is the next spy?' : 'Who is the spy?'}</h3><p class="yc">${c.length ? c.includes(me()) ? 'You are caught, but there is one more spy. The others vote again.' : `You were right: ${list(c)} ${c.length > 1 ? 'are spies' : 'is a spy'}. Now find the next one.` : V.tie ? `${list(V.tie)} have the same number of votes. Vote one more time.` : 'Everybody votes in secret.'}</p>`;
+      if (V.role === 'watch') return top + wait(V.wait); if (!V.can) return top + (giver() ? secret() : '') + wait(V.wait); if (V.my) return top + `<p class="yc">You voted for <b>${nm(V.my)}</b>.</p>` + wait(V.wait);
+      const k = V.list.includes(pick) ? pick : V.list.includes(V.pick) ? V.pick : 0; return top + names(k, 'v') + `<button class="go" id="yvote" data-id="${k}"${k ? '' : ' disabled'}>${k ? 'Vote for ' + nm(k) : 'Choose a name'}</button>`;
+    },
+    guess() {
+      const c = V.caught, t = `${list(c)} ${are(c)} caught`, clk = V.voice ? '' : '<div class="yclk m" data-yc></div>';
+      if (V.judge === me()) return hero(t, 'The spy says one word. Is it right?') + `<div class="yw">${word(V.word)}</div><div class="y2"><button data-ym="judge" data-ok="0">Wrong</button><button class="go" data-ym="judge" data-ok="1">Right</button></div>`;
+      if (V.role === 'spy') return V.voice ? hero('You are caught', `One last chance: say the word to ${nm(V.judge)}.`) : `<h3 class="yc">You are caught</h3><p class="yc">One last chance: which word is it?</p>${clk}<div class="yl op">${V.opts.map((o, i) => `<button id="yo${i}" data-yw="${esc(o.en)}" aria-pressed="${pick === o.en}">${fa(o.fa)}<small>${esc(o.en)}</small></button>`).join('')}</div><button class="go" id="ytry"${pick ? '' : ' disabled'}>${pick ? 'My answer: ' + esc(pick) : 'Choose a word'}</button>`;
+      return hero(t, V.voice ? `The spy says one word, and ${nm(V.judge)} decides if it is right.` : 'The spy has one last chance to find the word.') + clk;
+    },
+    end() {
+      const r = V.res, s = r.win === 'spy', many = V.spies.length > 1, w = list(V.spies), were = many || V.spies.includes(me()) ? 'were' : 'was';
+      const why = {wrong: `Most votes were for ${V.accused === me() ? 'you' : nm(V.accused)}, but that was wrong.`, tie: 'The votes were the same two times.', guess: `The ${many ? 'spies were' : 'spy was'} caught, but found the word.`, caught: `${w} ${were} caught.`, miss: `${w} ${were} caught and did not find the word${V.said ? `. The guess was “${esc(V.said)}”` : ''}.`, left: 'The spy left the game. Nobody gets points for this round.', few: 'There are not enough players. Nobody gets points for this round.'}[r.why], last = V.end;
+      return hero(r.win === 'none' ? 'This round stops here' : s ? many ? 'The spies win' : 'The spy wins' : 'The players win', why, s ? '' : 'win') + (V.word ? `<div class="yw">${word(V.word)}</div>` : '') + table(1) + (cx.host() ? (V.few && !last ? '<p class="yc">You need 3 players for the next round.</p>' : '') + `<button class="go" data-ym="next"${V.few && !last ? ' disabled' : ''}>${last ? 'See who wins the game' : `Next round (${V.round + 1} of ${V.set.rounds})`}</button>${last ? '' : '<button data-ym="final">Finish the game now</button>'}` : `<p class="yc">${nm(cx.hostId())} starts the next step.</p>`);
+    },
+    final() { const b = V.best; return hero(b.length ? `${list(b)} ${b.length > 1 || b.includes(me()) ? 'win' : 'wins'} the game` : 'Nobody has points', b.length ? `${V.pts[b[0]]} ${V.pts[b[0]] === 1 ? 'point' : 'points'} after ${V.round} ${V.round === 1 ? 'round' : 'rounds'}.` : 'Play one more time!', 'win') + table(0) + (cx.host() ? '<button class="go" data-ym="again">New game, same people</button>' : `<p class="yc">${nm(cx.hostId())} can start a new game. Please wait here.</p>`) }
+  };
+  const left = () => V.pz ? V.left : Math.max(0, V.left - (Date.now() - V.at)), tick = () => { if (!V) return; const t = left(); el.querySelectorAll('[data-yc]').forEach(c => { const s = clock(t); if (c.textContent !== s) c.textContent = s; c.classList.toggle('r', t < 30000) }) };
+  function draw(v) {
+    if (v) V = v; if (!V) return; const k = [V.phase, V.round, me(), V.caught?.length, V.tie?.join()].join('/'), typing = V.phase === 'write' && giver() && k === key && !draw.all; draw.all = false; if (k !== key) { if (key) scrollTo(0, 0); key = k; pick = 0; sure = 0; if (V.phase !== 'write') form = null }
+    if (typing) return;   // a message from the others must not take the keyboard away
+    const h = `<div class="ytop"><h2>Spy ${fa('جاسوس')}</h2><em>${V.phase === 'final' ? 'The end' : `Round ${V.round} of ${V.set.rounds}`}</em>${cx.top || ''}</div>` + VIEW[V.phase]() + (cx.host() && !['end', 'final'].includes(V.phase) ? `<button class="ysk" id="yskip">${sure ? 'Yes, stop it and take a new word' : 'Problem? Start this round again'}</button>` : '');
+    if (h !== html || !el.firstChild) { const f = el.contains(document.activeElement) && document.activeElement.id, up = $('ysec')?.classList.contains('up'), open = $('yask')?.open; el.innerHTML = html = h; if (up) $('ysec')?.classList.add('up'); if (open && $('yask')) $('yask').open = true; if (f) $(f)?.focus({preventScroll: true}) }
+    tick();
+  }
+  const all = () => { draw.all = true; draw() };
+  el.addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b || b.disabled) return; const d = b.dataset, go = m => cx.send(m);
+    if (d.yp) return go({t: 'pick', id: +d.yp}); if (d.yv) { pick = +d.yv; return draw() } if (d.yw) { pick = d.yw; return draw() }
+    if (b.id === 'yvote') return go({t: 'vote', id: +d.id}); if (b.id === 'ytry') return go({t: 'guess', en: pick}); if (b.id === 'yskip') { if (!sure) { sure = 1; return draw() } sure = 0; return go({t: 'skip', n: V.round}) }
+    if (b.id === 'yidea') { form = {...WORDS[Math.random() * WORDS.length | 0]}; return all() }
+    if (b.id === 'ygive') { if (!form.en.trim() && !form.fa.trim()) { $('ywn').textContent = 'Please write a word first.'; return $('ywe').focus() } return go({t: 'word', en: form.en, fa: form.fa, g: form.g}) }
+    if (d.ym) go(d.ym === 'judge' ? {t: 'judge', ok: d.ok === '1'} : {t: d.ym});
+  });
+  /* the word giver writes: a word from our list brings its other language and its group */
+  el.addEventListener('input', e => {
+    const i = e.target.id; if (i === 'ywg') { form.g = +e.target.value; return } if (i !== 'ywe' && i !== 'ywf') return; const k = i === 'ywe' ? 'en' : 'fa', o = k === 'en' ? 'fa' : 'en', box = $(o === 'fa' ? 'ywf' : 'ywe'), g = v => { form.g = v; if ($('ywg')) $('ywg').value = v }; form[k] = e.target.value; const w = findWord(form[k]);
+    if (w && (!form[o].trim() || form.auto === o)) { box.value = form[o] = w[o]; form.auto = o; g(w.g); $('ywn').textContent = 'I know this word, so I filled in the rest.' }
+    else if (!w && form.auto === o) { box.value = form[o] = ''; form.auto = null; g(-1); $('ywn').textContent = '' } else $('ywn').textContent = form[k].trim() && !form[o].trim() ? `This word is not in my list. Please write the ${o === 'fa' ? 'Persian meaning' : 'English word'} too, if you can.` : '';
+  });
+  const hold = on => $('ysec')?.classList.toggle('up', on);
+  el.addEventListener('pointerdown', e => { if (e.target.closest('#ysec')) hold(true) }); for (const n of ['pointerup', 'pointercancel', 'blur', 'keyup']) addEventListener(n, () => hold(false)); document.addEventListener('visibilitychange', () => hold(false));
+  el.addEventListener('keydown', e => { if (e.target.id === 'ysec' && [' ', 'Enter'].includes(e.key)) { e.preventDefault(); hold(true) } }); el.addEventListener('contextmenu', e => { if (e.target.closest('#ysec')) e.preventDefault() });
+  setInterval(tick, 250);
+  return {draw, reset() { V = null; key = html = ''; pick = 0; form = null; el.innerHTML = '' }};
+}
+
+return {spySetClick, spySet, spyUI};
+})();
 const core = (() => {
 /* One tournament: players, host, rooms, rounds, time limits, lost connections.
    No network code here. The server runs it online; the page runs it for "Play alone". */
 const {newGame, startHand, hStart, hCanRedeal, hRedeal, hChoose, hSuit, hApply, hBest, hLegal, hWin, apply, best, takes, isSur, stepBot, shuf} = engine;
+const {open: spyOpen, act: spyAct, see: spySee, tick: spyTick, nextAt: spyAt, drop: spyDrop, settle: spySettle, best: spyBest, plan: spyPlan, defaults, change} = spy;
 const {kNew, kMove, kBest, kBot, kLegal, kFine, kTak, canTak, kr, top, GIFTS, packs} = khabis;
-const LENS = {pasur: [0, 62], hokm: [1, 3, 7], khabis: [1]}, CUTS = [0, 40, 45, 50, 55], TURNS = [15, 20, 30, 45, 60], MAX = 16;
+const LENS = {pasur: [0, 62], hokm: [1, 3, 7], khabis: [1], spy: [1]}, CUTS = [0, 40, 45, 50, 55], TURNS = [15, 20, 30, 45, 60], MAX = 16;
 const KINDS = Object.keys(LENS); // the games
 /* how long a computer player waits before it plays: choosing the hokm, a card in Hokm, a card in Pasur. 'turbo' is only for Play alone. */
 const PACE = {slow: [3000, 2500, 2500], norm: [2000, 1500, 1500], fast: [1300, 450, 700], turbo: [585, 200, 315]};
@@ -457,6 +718,7 @@ const STICKERS = ['respect-w', 'respect-m'], STICKER_WAIT = 4000;
 const BOTS = [0, 1, 2, 3, 4, 5]; // computer players in 7 Khabis
 const REFS = 4, CATCH = 3000; // admins who do not play in one room; how long a player has to say "tak kart"
 const GRACE = 6000;        // a short break in the connection is not shown to the others
+const AWAY = 20000;       // Spy: a phone that is away for this time does not stop the others. A phone may sleep while people talk
 const HAND_PAUSE = 20000;  // the next hand waits until everybody presses the button. Only when nobody in the room is connected it starts by itself after this time
 const ROUND_PAUSE = 30000; // the same for the next match
 const HOST_GAME = 30000, HOST_LOBBY = 180000; // the host role moves after this time offline
@@ -478,7 +740,7 @@ const MOVES = ['play', 'hokm', 'redeal', 'draw', 'pass', 'give', 'tak', 'catch',
 class Core {
   constructor(S) { this.S = S }
   static make(code, solo, kind) {
-    return new Core({code, solo: !!solo, scr: 'lobby', ppl: [], next: 1, host: 0, owner: 0, moved: false, kind: KINDS.includes(kind) ? kind : 'pasur', len: {pasur: 0, hokm: 1, khabis: 1}, bots: solo ? 3 : 0, gift: 'hand', turn: 30, cover: true, redeal: false, two: false, cut: 50, mode: 'rand', pace: 'norm', rooms: [], line: null, T: null, resAt: 0, say: [], sayN: 0});
+    return new Core({code, solo: !!solo, scr: 'lobby', ppl: [], next: 1, host: 0, owner: 0, moved: false, kind: KINDS.includes(kind) && !(solo && kind === 'spy') ? kind : 'pasur', len: {pasur: 0, hokm: 1, khabis: 1, spy: 1}, bots: solo ? 3 : 0, gift: 'hand', turn: 30, cover: true, redeal: false, two: false, cut: 50, mode: 'rand', pace: 'norm', rooms: [], line: null, T: null, resAt: 0, say: [], sayN: 0});
   }
   /* ---- helpers ---- */
   P(id) { return this.S.ppl.find(p => p.id === id) }
@@ -489,6 +751,12 @@ class Core {
   matchOf(id) { return this.S.scr === 'lobby' ? null : this.round?.ms.find(m => m.seats.includes(id)) || null }
   tell(k, id, to) { this.S.say = [...this.S.say, {n: ++this.S.sayN, k, id, to: to || null}].slice(-10) }
   get kh() { return this.S.kind === 'khabis' } // 7 Khabis: everybody at one table
+  get one() { return this.kh || this.S.kind === 'spy' } // games with everybody at one table
+  /* Spy: the settings, and what its rules need to know about a person */
+  get ys() { return this.S.ys ||= defaults() }
+  spyOk() { const s = this.ys; if (!this.P(s.giver)) s.giver = this.S.host; return spyPlan(s, this.players.map(p => p.id)) }
+  yx(id) { return {host: this.S.host === id, on: i => { const p = this.P(i); return !!p && !p.left && (p.on || !p.told) }, ids: this.players.filter(p => !p.left).map(p => p.id)} }
+  get hostWait() { return this.S.scr === 'lobby' || this.S.scr === 'spy' ? HOST_LOBBY : HOST_GAME }
   get players() { return this.S.ppl.filter(p => p.role !== 'ref') }
   get size() { return this.S.two && this.S.kind === 'pasur' ? 2 : 4 } // players at one table
   sp() { return this.S.pace === 'turbo' ? .45 : 1 }
@@ -525,12 +793,14 @@ class Core {
       else if (m.g.phase === 'hand') this.ready(m, now);
     }
     if (S.scr === 'res') this.readyRes(now);
+    if (S.scr === 'spy') spySettle(S.sp, now, this.yx(id));
     return true;
   }
   /* ---- seats in the lobby ---- */
   renum() { let k = 0; this.S.rooms = this.S.rooms.map(r => r.map(x => x < 0 ? -(++k) : x)) }
   mix() {
     const S = this.S, z = this.size, p = shuf(this.players.map(x => x.id));
+    if (S.kind === 'spy') { S.rooms = p.length ? [this.players.map(x => x.id)] : []; return }
     if (this.kh) {
       const b = Math.min(MAX - p.length, Math.max(S.bots ?? 0, 2 - p.length)), bot = Array.from({length: b}, (_, i) => -1 - i); let k = 0;
       if (S.line) { // somebody chose the order: it stays. New people sit at the end, people who left go out.
@@ -545,7 +815,7 @@ class Core {
     S.rooms = S.rooms.map(r => { while (r.length < z) r.push(-1); return shuf(r) }); this.renum();
   }
   place(id) {
-    const S = this.S; if (this.kh || S.mode === 'rand' || !S.rooms.length) return this.mix();
+    const S = this.S; if (this.one || S.mode === 'rand' || !S.rooms.length) return this.mix();
     const r = S.rooms.find(r => r.some(x => x < 0)); if (r) r[r.findIndex(x => x < 0)] = id; else S.rooms.push([id, -1, -1, -1].slice(0, this.size)); this.renum();
   }
   drop(id) {
@@ -555,7 +825,7 @@ class Core {
     this.unseat(id);
   }
   unseat(id) {
-    const S = this.S; if (this.kh || S.mode === 'rand') return this.mix();
+    const S = this.S; if (this.one || S.mode === 'rand') return this.mix();
     S.rooms = S.rooms.map(r => r.map(x => x === id ? -1 : x));
     while (S.rooms.length > Math.max(1, Math.ceil(this.players.length / this.size))) {
       S.rooms.sort((a, b) => b.filter(x => x > 0).length - a.filter(x => x > 0).length);
@@ -655,21 +925,23 @@ class Core {
     while (w.length) { const a = w.shift(), b = w.pop(); ms.push(this.mk(a.flatMap((x, i) => [x, b[i]]), now)) }
     S.T.rounds.push({ms, bye}); S.scr = 'game'; S.resAt = 0; S.rdy = [];
   }
-  lobby() { const S = this.S; S.scr = 'lobby'; S.T = null; S.resAt = 0; for (const p of S.ppl.filter(p => p.left)) this.drop(p.id); for (const p of S.ppl) p.bot = p.told = false; this.renum(); if (S.mode === 'rand' || this.kh || S.rooms.flat().filter(x => x > 0).length !== this.players.length) this.mix() }
+  lobby() { const S = this.S; S.scr = 'lobby'; S.T = null; S.resAt = 0; if (S.sp) { S.yu = S.sp.used; S.sp = null } for (const p of S.ppl.filter(p => p.left)) this.drop(p.id); for (const p of S.ppl) p.bot = p.told = false; this.renum(); if (S.mode === 'rand' || this.one || S.rooms.flat().filter(x => x > 0).length !== this.players.length) this.mix() }
 
   /* ---- messages from a player. Everything is checked here. ---- */
   msg(id, m, now) {
     const S = this.S, p = this.P(id); if (!p || !m || typeof m !== 'object') return false;
     const host = S.host === id, lob = S.scr === 'lobby', my = S.scr === 'game' ? this.matchOf(id) : null, g = my?.g;
     if (my?.pz && MOVES.includes(m.t)) return false;
+    if (S.scr === 'spy' && !['host', 'leave', 'again'].includes(m.t)) return spyAct(S.sp, id, m, now, this.yx(id));
     switch (m.t) {
       case 'set': {
-        if (!host || !lob) return false; const z = this.size, kd = S.kind, nb = S.bots;
-        if (KINDS.includes(m.kind)) S.kind = m.kind;
+        if (!host || !lob) return false; const z = this.size, kd = S.kind, nb = S.bots, one = this.one;
+        if (KINDS.includes(m.kind) && !(S.solo && m.kind === 'spy')) S.kind = m.kind;
+        if (m.spy && typeof m.spy === 'object' && S.kind === 'spy') { const g = this.ys.giver; change(this.ys, m.spy); if (!this.P(this.ys.giver)) this.ys.giver = g }
         if (typeof m.two === 'boolean') S.two = m.two;
         if (BOTS.includes(m.bots) && (m.bots || !S.solo)) S.bots = m.bots;
         if (GIFTS.includes(m.gift)) S.gift = m.gift;
-        if (this.size !== z || S.kind !== kd && (this.kh || kd === 'khabis') || this.kh && S.bots !== nb) this.mix();   // tables of 2 and tables of 4 need new seats
+        if (this.size !== z || S.kind !== kd && (this.one || one) || this.kh && S.bots !== nb) this.mix();   // tables of 2 and tables of 4 need new seats
         if (LENS[S.kind].includes(m.len)) S.len[S.kind] = m.len;
         if (CUTS.includes(m.cut)) S.cut = m.cut;
         if (TURNS.includes(m.turn)) S.turn = m.turn;
@@ -679,7 +951,7 @@ class Core {
         return true;
       }
       case 'swap': {
-        if (!host || !lob || this.kh) return false; const [a, b] = Array.isArray(m.s) ? m.s : [], ok = q => Array.isArray(q) && S.rooms[q[0]] && Number.isInteger(q[1]) && q[1] >= 0 && q[1] < this.size;
+        if (!host || !lob || this.one) return false; const [a, b] = Array.isArray(m.s) ? m.s : [], ok = q => Array.isArray(q) && S.rooms[q[0]] && Number.isInteger(q[1]) && q[1] >= 0 && q[1] < this.size;
         if (!ok(a) || !ok(b)) return false; S.mode = 'hand';
         [S.rooms[a[0]][a[1]], S.rooms[b[0]][b[1]]] = [S.rooms[b[0]][b[1]], S.rooms[a[0]][a[1]]]; this.renum(); return true;
       }
@@ -693,9 +965,10 @@ class Core {
       case 'name': { const v = role(m.name).name; if (!lob || !v || S.ppl.some(q => q !== p && q.name.toLowerCase() === v.toLowerCase())) return false; p.name = v; return true }
       case 'start':
         if (!host || !lob || !S.rooms.length || !this.players.length) return false;
+        if (S.kind === 'spy') { if (!this.spyOk().ok) return false; S.T = {at: now, rounds: []}; S.sp = spyOpen(this.ys, S.yu, now, this.yx(id)); S.scr = 'spy'; return true }
         S.T = {at: now, rounds: [{ms: S.rooms.map(s => this.mk([...s], now)), bye: null}]}; S.scr = 'game'; for (const m of this.round.ms) this.plan(m, now, 600); return true;
       case 'next': if (!host || S.scr !== 'res') return false; this.nextRound(now); return true;
-      case 'again': if (!host || S.scr !== 'end') return false; this.lobby(); return true;
+      case 'again': if (!host || S.scr !== 'end' && !(S.scr === 'spy' && S.sp.phase === 'final')) return false; this.lobby(); return true;
       case 'skip': // only when computers play and people watch
         if (!host || S.scr !== 'game' || this.round.ms.some(m => m.seats.some(x => !this.isBot(x)))) return false;
         for (const m of this.round.ms) this.finish(m); this.check(now); return true;
@@ -742,6 +1015,7 @@ class Core {
         if (lob) { this.drop(id); return true }
         p.left = true; p.bot = true; p.on = false; p.lost = now; { const x = this.matchOf(id); if (x && x.g.phase !== 'over') { this.tell('left', id, x.seats); if (S.scr === 'game') { if (x.seats[x.g.turn] === id) this.plan(x, now); else if (x.g.phase === 'hand') this.ready(x, now); else if (x.do === 'ask' && !x.seats.some(y => this.live(y))) this.plan(x, now); /* nobody is left to answer the popup */ if (x.pz && x.seats.every(y => y < 0 || this.P(y).left)) this.resume(x, id, now); this.check(now) } } }
         if (S.scr === 'res') this.readyRes(now);
+        if (S.scr === 'spy') { this.tell('out', id); spyDrop(S.sp, id, now, this.yx(id)) }
         if (host) this.moveHost(); return true;
       case 'pace': if (!host || !Object.hasOwn(PACE, m.v) || m.v === 'turbo' && !S.solo) return false; S.pace = m.v; return true; // also during the game
     }
@@ -759,7 +1033,8 @@ class Core {
     const S = this.S, a = []; if (!this.anyone()) return 0; // everybody is away: the game waits for them
     if (S.scr === 'game') { for (const m of this.round.ms) if (m.at && !m.pz) a.push(m.at); for (const p of S.ppl) if (!p.on && !p.told && !p.left) { const m = this.matchOf(p.id); if (m && !m.pz) a.push(p.lost + GRACE) } }
     if (S.scr === 'res' && S.resAt) a.push(S.resAt);
-    const h = this.P(S.host); if (h && !h.on && !this.hold(h.id)) a.push(h.lost + (S.scr === 'lobby' ? HOST_LOBBY : HOST_GAME));
+    if (S.scr === 'spy') { const t = spyAt(S.sp); if (t) a.push(t); for (const p of S.ppl) if (!p.on && !p.told && !p.left) a.push(p.lost + AWAY) }
+    const h = this.P(S.host); if (h && !h.on && !this.hold(h.id)) a.push(h.lost + this.hostWait);
     return a.length ? Math.min(...a) : 0;
   }
   tick(now) {
@@ -768,23 +1043,25 @@ class Core {
       for (const p of S.ppl) if (!p.on && !p.told && !p.left && p.lost + GRACE <= now) { const m = this.matchOf(p.id); if (m && !m.pz) { p.told = true; if (m.g.phase !== 'over') this.tell('lost', p.id, m.seats); ch = true } }
       for (const m of this.round.ms) if (S.scr === 'game' && m.at && !m.pz && m.at <= now) { this.run(m, now); ch = true }
     }
+    if (S.scr === 'spy') { const x = this.yx(0); if (spyTick(S.sp, now, x)) ch = true; for (const p of S.ppl) if (!p.on && !p.told && !p.left && p.lost + AWAY <= now) { p.told = ch = true; spySettle(S.sp, now, x) } }
     if (S.scr === 'res' && S.resAt && S.resAt <= now) { this.nextRound(now); ch = true }
-    const h = this.P(S.host); if (h && !h.on && !this.hold(h.id) && h.lost + (S.scr === 'lobby' ? HOST_LOBBY : HOST_GAME) <= now && this.moveHost()) ch = true;
+    const h = this.P(S.host); if (h && !h.on && !this.hold(h.id) && h.lost + this.hostWait <= now && this.moveHost()) ch = true;
     return ch;
   }
 
   /* ---- for the admin page: who plays, and the results. No cards. ---- */
   summary() {
     const S = this.S, nm = x => x < 0 ? 'Computer ' + -x : this.P(x)?.name || 'A player';
-    return {scr: S.scr, kind: S.kind, len: S.len[S.kind], at: S.T?.at || 0, host: this.P(S.host)?.name || '', ppl: S.ppl.map(p => ({n: p.name, on: p.on})),
+    const fin = S.scr === 'spy' && S.sp.phase === 'final';
+    return {scr: fin ? 'end' : S.scr === 'spy' ? 'game' : S.scr, kind: S.kind, len: S.len[S.kind], at: S.T?.at || 0, host: this.P(S.host)?.name || '', ppl: S.ppl.map(p => ({n: p.name, on: p.on})),
       rounds: S.T ? S.T.rounds.map(r => r.ms.map(m => m.g.kind === 'khabis' ? {t: m.seats.map(x => [nm(x)]), s: m.g.hands.map(h => h.length), w: m.g.win} : ({t: [0, 1].map(k => m.seats.filter((_, i) => i % 2 === k).map(nm)), s: m.g.kind === 'hokm' && m.g.target < 2 ? m.g.tricks : m.g.score, w: m.g.phase === 'over' ? (m.g.score[0] > m.g.score[1] ? 0 : 1) : -1}))) : [],
-      champ: S.scr === 'end' ? this.won(this.round.ms[0]).t.map(nm) : null};
+      champ: fin ? spyBest(S.sp).map(nm) : S.scr === 'end' ? this.won(this.round.ms[0]).t.map(nm) : null};
   }
 
   /* ---- what one player may see. Other hands and the undealt cards are never sent. ---- */
   view(id, now) {
     const S = this.S, lite = m => ({seats: m.seats, g: this.pub(m.g), ...(m.pz ? {pz: m.pz.by} : {}), ...(m.g.phase === 'hand' ? {slow: this.slow(m)} : {})}), cur = this.round, left = t => t ? Math.max(0, t - now) : 0; let my = null;
-    if (S.scr !== 'lobby') {
+    if (S.scr !== 'lobby' && S.scr !== 'spy') {
       let k = cur.ms.findIndex(m => m.seats.includes(id)); const mine = k >= 0; if (!mine) k = 0; const m = cur.ms[k], g = m.g, s = mine ? m.seats.indexOf(id) : -1, z = m.pz;
       my = {k, mine, n: m.n, ev: m.ev, dl: z ? 0 : left(m.dl), ask: mine && !z ? m.ask : null, pz: z ? {by: z.by, ago: Math.max(0, now - z.t)} : null, ready: m.ready.length, wait: m.seats.filter(x => this.live(x)).length, okd: m.ready.includes(id), next: g.phase === 'hand' ? left(m.at) : 0,
         ...(s >= 0 && s === g.hakem && this.canRedeal(g) ? {canRedeal: true} : {}), // only the hâkem gets this
@@ -792,7 +1069,7 @@ class Core {
             late: mine && !z ? g.hands.flatMap((h, i) => { const w = i === s ? -1 : this.catchIn(m, i, now); return w < 0 ? [] : [[i, w]] }) : [], ...(s >= 0 && s === g.turn && g.phase === 'play' ? {legal: kLegal(g, s)} : {}), ...(s >= 0 && s === g.turn && g.drew != null ? {drew: g.drew} : {}), ...(s >= 0 && !z && canTak(g, s) ? {canTak: true} : {})}
           : {...this.pub(g), hands: g.hands.map((h, i) => i === s ? h : h.length), turn: g.turn, dealer: g.dealer, table: g.table, surs: g.surs, log: g.log, res: g.res, trick: g.trick, lastT: g.lastT}};
     }
-    return {you: id, on: !!this.P(id)?.on, code: S.code, solo: S.solo, scr: S.scr, host: S.host, kind: S.kind, len: S.len, turn: S.turn, cover: S.cover, redeal: !!S.redeal, two: !!S.two, bots: S.bots ?? 0, gift: S.gift || 'hand', cut: S.cut ?? 50, mode: S.mode, pace: S.pace || 'norm', rooms: S.rooms, line: !!S.line,
+    return {you: id, on: !!this.P(id)?.on, code: S.code, solo: S.solo, scr: S.scr, host: S.host, kind: S.kind, len: S.len, turn: S.turn, cover: S.cover, redeal: !!S.redeal, two: !!S.two, bots: S.bots ?? 0, gift: S.gift || 'hand', cut: S.cut ?? 50, mode: S.mode, pace: S.pace || 'norm', rooms: S.rooms, line: !!S.line, ...(S.kind === 'spy' ? {ys: (this.spyOk(), this.ys)} : {}), ...(S.scr === 'spy' ? {sp: spySee(S.sp, id, now, this.yx(id))} : {}),
       ppl: S.ppl.map(p => ({id: p.id, name: p.name, ...(p.role ? {role: p.role} : {}), on: p.on || !p.told && now - p.lost < GRACE, bot: p.bot})),
       rounds: S.T ? S.T.rounds.map(r => ({bye: r.bye, ms: r.ms.map(lite)})) : null, my, resIn: S.scr === 'res' ? left(S.resAt) : 0, slow: this.slowRes().filter(x => !S.rdy?.includes(x)),
       say: S.say.filter(x => !x.to || x.to.includes(id)).map(({n, k, id}) => ({n, k, id}))};
@@ -808,6 +1085,7 @@ return {LENS, CUTS, TURNS, MAX, KINDS, PACE, STICKERS, STICKER_WAIT, BOTS, animM
 const {rk, su, C2, D10, SN, RN, NL, FL, ORD, takes, isSur, surCut, deals, hLegal, hShow} = engine;
 const {Core, animMs, BOTS, STICKERS, STICKER_WAIT} = core;
 const {kr, ks, packs} = khabis;
+const {spyUI, spySet, spySetClick} = spyui;
 const $ = i => document.getElementById(i), esc = s => String(s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
 /* drawing */
 const PIP={1:[[35,50,2.4]],2:[[35,26],[35,74]],3:[[35,26],[35,50],[35,74]],4:[[25,26],[45,26],[25,74],[45,74]],5:[[25,26],[45,26],[35,50],[25,74],[45,74]],6:[[25,26],[45,26],[25,50],[45,50],[25,74],[45,74]],7:[[25,26],[45,26],[35,38],[25,50],[45,50],[25,74],[45,74]],8:[[25,26],[45,26],[35,38],[25,50],[45,50],[35,62],[25,74],[45,74]],9:[[25,22],[45,22],[25,41],[45,41],[35,50],[25,59],[45,59],[25,78],[45,78]],10:[[25,22],[45,22],[35,31.500],[25,41],[45,41],[25,59],[45,59],[35,68.500],[25,78],[45,78]]};
@@ -837,10 +1115,12 @@ const rugRO=new ResizeObserver(es=>es.forEach(e=>rug(e.target)));rugRO.observe($
 const GAMES = {
   pasur: {n: ['Pasur', 'پاسور'], d: '2 or 4 players', c: [35, 49]},
   hokm: {n: ['Hokm', 'حکم'], d: '4 players, two teams', c: [13, 12]},
-  khabis: {n: ['7 Khabis', 'هفت خبیث'], d: '2 to 16 players, one table', c: [19, 10]}
+  khabis: {n: ['7 Khabis', 'هفت خبیث'], d: '2 to 16 players, one table', c: [19, 10]},
+  spy: {n: ['Spy', 'جاسوس'], d: '3 to 16 friends, each with a phone', net: 1}   // net: only with friends, not alone
 };
 const SITE = ['Javad Games', 'بازی‌های جواد'];
-const gameList = (now) => Object.entries(GAMES).map(([k, g]) => `<button type="button" data-g="${k}"${now ? ` aria-pressed="${k === now}"` : ''}><span class="cs">${g.c.map(c => card(c, 'plain')).join('')}</span><span><b><u>${g.n[0]}</u><i lang="fa">${g.n[1]}</i></b><small>${g.d}</small></span></button>`).join('');
+const pic = g => g.c ? g.c.map(c => card(c, 'plain')).join('') : '<svg class="sp" viewBox="0 0 120 130" aria-hidden="true"><use href="#spyman"/></svg>';
+const gameList = (now) => Object.entries(GAMES).filter(([, g]) => !g.net || location.host && !V?.solo).map(([k, g]) => `<button type="button" data-g="${k}"${now ? ` aria-pressed="${k === now}"` : ''}><span class="cs">${pic(g)}</span><span><b><u>${g.n[0]}</u><i lang="fa">${g.n[1]}</i></b><small>${g.d}</small></span></button>`).join('');
 const rugs=()=>document.querySelectorAll('.rugbox').forEach(b=>rugRO.observe(b));
 
 
@@ -896,7 +1176,7 @@ setInterval(() => { if (net.stop || !net.ws) return; const now = Date.now(); if 
 const wake = () => { if (document.hidden) return; lock(); if (net.stop) return; if (net.ws?.readyState === 1) { const t = Date.now(); net.send('p'); net.send({t: 'sync'}); setTimeout(() => { if (!net.stop && net.ws && net.pong < t) net.go() }, 2500) } else net.go() };
 document.addEventListener('visibilitychange', wake); addEventListener('online', wake); addEventListener('pageshow', e => e.persisted && wake());
 /* keep the phone screen on while playing */
-let wl = null; async function lock() { try { if ((scr === 'game' || $('qdlg').open) && !document.hidden && (!wl || wl.released)) wl = await navigator.wakeLock?.request('screen') } catch {} }
+let wl = null; async function lock() { try { if ((scr === 'game' || scr === 'spy' || $('qdlg').open) && !document.hidden && (!wl || wl.released)) wl = await navigator.wakeLock?.request('screen') } catch {} }
 
 const send = m => local ? (local.msg(V.you, m, Date.now()), lpush()) : net.send(m) || toast('No connection. Please wait a moment.');
 /* Play alone: the same rules, inside this phone */
@@ -932,7 +1212,7 @@ function pump() {
 function news(v, step) {
   const old = V; V = v;
   for (const x of v.say) if (x.n > said) { said = x.n; const n = nm(x.id), you = x.id === v.you;
-    const t = {lost: you ? '' : `${n} lost connection`, back: you ? 'You are back in the game' : `${n} is back`, bot: you ? '' : `The computer plays for ${n}`, left: you ? '' : `${n} left. The computer plays for ${n}`, host: you ? 'You are the host now' : `${n} is the host now`, sit: you ? 'You are in the game now' : `${n} joined the game and plays for a computer player`, go: v.solo ? '' : `${you ? 'You' : n} continued the game`, redeal: `${you ? 'You' : 'The hâkem'} had no ${rn(1).toLowerCase()} or face cards. Dealing again…`}[x.k]; if (t) toast(t) }
+    const t = {lost: you ? '' : `${n} lost connection`, back: you ? 'You are back in the game' : `${n} is back`, bot: you ? '' : `The computer plays for ${n}`, left: you ? '' : `${n} left. The computer plays for ${n}`, host: you ? 'You are the host now' : `${n} is the host now`, sit: you ? 'You are in the game now' : `${n} joined the game and plays for a computer player`, out: you ? '' : `${n} left the game`, go: v.solo ? '' : `${you ? 'You' : n} continued the game`, redeal: `${you ? 'You' : 'The hâkem'} had no ${rn(1).toLowerCase()} or face cards. Dealing again…`}[x.k]; if (t) toast(t) }
   const e = v.my?.ev; if (step && e?.late && v.my.mine && v.rounds.at(-1).ms[v.my.k].seats[e.s] === v.you) toast(e.k === 'hokm' ? 'Time is up. The computer chose the hokm for you.' : 'Time is up. The computer played for you.');
   if (step && e?.k === 'kh') newsK(e);
   V = old;
@@ -941,9 +1221,10 @@ function toast(t) { clearTimeout(tt); $('toast').textContent = t; $('toast').hid
 
 /* ---------- which page ---------- */
 const DL = ['idlg', 'adlg', 'tdlg', 'sdlg', 'mdlg', 'rules', 'rdlg', 'hdlg', 'gdlg', 'odlg', 'cdlg', 'qdlg', 'vdlg', 'pdlg', 'wdlg', 'scdlg', 'ldlg'];
-function view(s) { for (const i of ['hello', 'lobby', 'game', 'res']) $(i).hidden = i !== (s === 'wait' || s === 'dash' ? 'res' : s); if (scr !== s) { scrollTo(0, 0); for (const d of DL) if (d !== 'rules' && $(d).open) $(d).close() } scr = s; if (s === 'game') lock(); rugs() }
+function view(s) { for (const i of ['hello', 'lobby', 'game', 'res', 'spy']) $(i).hidden = i !== (s === 'wait' || s === 'dash' ? 'res' : s); if (scr !== s) { scrollTo(0, 0); for (const d of DL) if (d !== 'rules' && $(d).open) $(d).close() } scr = s; if (s === 'game' || s === 'spy') lock(); rugs() }
 function render() {
   if (V.scr === 'lobby') { ui.past = 0; return lobby() }
+  if (V.scr === 'spy') { view('spy'); V.sp.at = V.at; return spyPage.draw(V.sp) }
   if (V.my.g.kind === 'khabis') return V.my.g.phase === 'over' && !ui.show ? resultsK() : ref() ? dash() : drawK();
   const rd = V.rounds.length, over = V.my.g.phase === 'over' && !ui.show;
   if (V.my.mine ? over && ui.past === rd : over) return V.scr === 'game' ? wait() : results();
@@ -960,8 +1241,8 @@ function home(msg, stay, to = '', code) {
   net.close(); local = null; clearTimeout(ltm); clearTimeout(atm); busy = null; Q.length = 0; V = null; ui = fresh(); said = -1;
   if (!stay && location.pathname !== '/') history.replaceState(null, '', '/');
   const c = urlCode(), join = !!c || to === 'join', g = !join && GAMES[to], t = g ? g.n : SITE; step = join ? 'join' : g ? to : ''; view('hello');
-  $('hc').innerHTML = g ? g.c.map(c => card(c, 'plain')).join('') : '<svg viewBox="0 0 150 100" aria-hidden="true"><use href="#dice"/></svg>'; $('hh').innerHTML = `${t[0]}<span lang="fa" dir="rtl">${t[1]}</span>`; $('hn').value = PF.name;
-  $('hg').hidden = !!step; $('hf').hidden = !step; $('hgl').innerHTML = gameList(); $('h3').hidden = !g; $('hj').hidden = !join; $('hcode').hidden = !!c; $('jc').value = c || code || '';
+  $('hc').innerHTML = g ? pic(g) : '<svg viewBox="0 0 150 100" aria-hidden="true"><use href="#dice"/></svg>'; $('hh').innerHTML = `${t[0]}<span lang="fa" dir="rtl">${t[1]}</span>`; $('hn').value = PF.name;
+  $('hg').hidden = !!step; $('hf').hidden = !step; $('hgl').innerHTML = gameList(); $('h3').hidden = !g; $('hj').hidden = !join; $('go3').hidden = !!g?.net; $('hcode').hidden = !!c; $('jc').value = c || code || '';
   $('jgo').textContent = c ? `Join game ${c}` : 'Join the game'; $('jback').textContent = c ? 'Go to the first page' : 'Back'; wait3(false);
   $('hmsg').textContent = msg || (c ? 'Your friend invited you to a game.' : ''); shut(shutNow); state(); instShow();
   const l = PF.last, bk = !step && l && PF.name && PF.games.includes(l.c) && Date.now() - l.t < 3 * 3600000; $('goback').hidden = !bk; if (bk) $('goback').textContent = `Go back to game ${l.c}`;
@@ -1023,14 +1304,19 @@ $('hf').onsubmit = e => {
 };
 addEventListener('popstate', () => { if (scr === 'hello' && net.stop && !urlCode()) home('', true, stepNow()); else location.reload() });
 
+/* ---------- Spy: the screens are in spyui.js ---------- */
+const spyPage = spyUI($('spy'), {me: () => V.you, name: nm, host, hostId: () => V.host, send, top: '<button data-menu="1">Menu</button>'});
+$('spy').addEventListener('click', e => { if (e.target.dataset.menu) { mlab(); md.showModal() } });
+$('secy').onclick = e => { const m = spySetClick(e); if (m) send({t: 'set', spy: m}) };
+
 /* ---------- lobby ---------- */
 const LEN = {pasur: [[0, 'One hand'], [62, 'First to 62']], hokm: [[1, 'One hand'], [3, 'First to 3'], [7, 'First to 7']]};
 const seg = (el, f) => $(el).querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', f(b.dataset.v)));
 const link = () => `${location.origin}/${V.code}`;
 function lobby() {
-  const fid = document.activeElement?.id; view('lobby'); const lock = !host(), hn = nm(V.host), len = V.len[V.kind], kh = V.kind === 'khabis', n = V.ppl.filter(p => p.role !== 'ref').length, k = V.rooms.length, two = V.rooms[0]?.length === 2, bots = V.rooms.flat().length - n;
-  $('secs').hidden = $('secp').hidden = V.solo; $('secm').hidden = V.solo || kh; $('secl').hidden = kh; $('seck1').hidden = $('seck2').hidden = !kh; $('seck0').hidden = !kh || V.solo; if (!kh && $('ldlg').open) $('ldlg').close(); $('bk').textContent = V.solo ? 'Back' : 'Leave';
-  $('demo').textContent = kh && (V.solo || !lock) ? V.solo ? `You play against ${bots} computer ${bots === 1 ? 'player' : 'players'}.` : `You are the host${ref() ? ' and the admin. You do not play' : ''}. Invite your friends and start the game.` : V.solo ? two ? 'You play alone against one computer player.' : 'You play with one computer partner against two computer players.' : lock ? `Welcome. ${ref() ? 'You are the admin and you do not play. ' : ''}${hn} is the host and starts the game.` : `You are the host. Invite your friends, choose ${two ? 'who plays against whom' : 'the teams'} and start the game.`;
+  const fid = document.activeElement?.id; view('lobby'); const lock = !host(), hn = nm(V.host), len = V.len[V.kind], kh = V.kind === 'khabis', sy = V.kind === 'spy', n = V.ppl.filter(p => p.role !== 'ref').length, k = V.rooms.length, two = V.rooms[0]?.length === 2, bots = V.rooms.flat().length - n;
+  $('secs').hidden = $('secp').hidden = V.solo; $('secm').hidden = V.solo || kh || sy; $('secl').hidden = kh || sy; $('secy').hidden = !sy; document.querySelectorAll('.crd').forEach(x => x.hidden = sy); if (sy) { const h = spySet(V.ys, V.rooms.flat(), V.ppl.map(p => p.id), nm, lock); if ($('secy')._h !== h) $('secy').innerHTML = $('secy')._h = h } $('seck1').hidden = $('seck2').hidden = !kh; $('seck0').hidden = !kh || V.solo; if (!kh && $('ldlg').open) $('ldlg').close(); $('bk').textContent = V.solo ? 'Back' : 'Leave';
+  $('demo').textContent = (kh || sy) && (V.solo || !lock) ? V.solo ? `You play against ${bots} computer ${bots === 1 ? 'player' : 'players'}.` : `You are the host${ref() ? ' and the admin. You do not play' : ''}. Invite your friends and start the game.` : V.solo ? two ? 'You play alone against one computer player.' : 'You play with one computer partner against two computer players.' : lock ? `Welcome. ${ref() ? 'You are the admin and you do not play. ' : ''}${hn} is the host and starts the game.` : `You are the host. Invite your friends, choose ${two ? 'who plays against whom' : 'the teams'} and start the game.`;
   $('lk').textContent = link().replace(/^https?:\/\//, ''); $('cod').textContent = V.code; $('shr').hidden = !navigator.share;
   $('pcount').textContent = n + (n === 1 ? ' player' : ' players');
   $('plist').innerHTML = V.ppl.map(p => `<li class="${p.id === V.you ? 'me' : ''}${p.on ? '' : ' off'}"><span${p.id === V.you ? ' style="padding:0 12px"' : ''}>${esc(p.name)}</span>${V.host === p.id ? '<i class="hm" style="font-style:normal">Host</i>' : ''}${p.role ? `<i class="hm ad" style="font-style:normal">${p.role === 'ref' ? 'Not playing' : 'Admin'}</i>` : ''}${p.id !== V.you && !lock ? `<button data-rm="${p.id}" aria-label="Remove ${esc(p.name)}">×</button>` : p.id === V.you ? '' : '<span style="width:12px"></span>'}</li>`).join('');
@@ -1056,7 +1342,7 @@ function lobby() {
   if (!kh) $('rooms').innerHTML = V.rooms.map((r, i) => `<div class="room"><div class="rugbox"><h3>Room ${i + 1}</h3>${r.map((p, j) => `<button class="seat${p < 0 ? ' bot' : p === V.you ? ' me' : ''}" id="st${i}-${j}" data-s="${i},${j}" style="grid-area:${(two ? 'bt' : 'brtl')[j]}" aria-pressed="${!!ui.pick && ui.pick[0] === i && ui.pick[1] === j}"><span class="pill ${j % 2 ? 'b' : 'a'}">${esc(nm(p))}</span></button>`).join('')}</div><p>${esc(team(side(r, 0)))} <b>against</b> ${esc(team(side(r, 1)))}</p></div>`).join('');
   $('plan').textContent = (bots ? `The computer fills ${bots} empty ${bots === 1 ? 'seat' : 'seats'}. ` : '') + (two ? k === 1 ? 'One room, one winner.' : k === 2 ? 'The two winners meet in the final.' : `${k} rooms. The winners meet until one is left.` : k === 1 ? 'One room, one winning team.' : k === 2 ? 'The two winning teams meet in the final.' : `${k} rooms. Winning teams meet until one is left.`);
   document.querySelectorAll('#bots button,#gift button,#npl button,#cut button,#len button,#tl button,#pace button,#cv button,#rdl button,#mode button,#rooms button').forEach(b => b.disabled = lock); if (kh && (V.solo || n < 2)) $('bt0').disabled = true; if (!len) $('cut').querySelectorAll('button').forEach(b => b.disabled = true);
-  $('start').disabled = lock || !n; $('start').textContent = !n ? 'Waiting for players' : lock ? `Waiting for ${hn} to start` : 'Start playing'; rugs(); if (fid) $(fid)?.focus({preventScroll: true});
+  const few = sy && n - (V.ys.mode === 'hand' && V.rooms.flat().includes(V.ys.giver)) < 3; $('start').disabled = lock || !n || few; $('start').textContent = few ? V.ys.mode === 'hand' ? 'You need 3 players and a word giver' : 'You need 3 players or more' : !n ? 'Waiting for players' : lock ? `Waiting for ${hn} to start` : 'Start playing'; rugs(); if (fid) $(fid)?.focus({preventScroll: true});
 }
 /* 7 Khabis: the order of the players, the same as the seats in the real room. ui.ord: the names tapped until now, or null */
 const canOrd = () => V.kind === 'khabis' && !V.solo && V.scr === 'lobby' && (host() || !!P(V.you)?.role), UP = d => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d < 0 ? 'M5 15l7-7 7 7' : 'M5 9l7 7 7-7'}"/></svg>`;
@@ -1320,12 +1606,12 @@ function resultsK() {
 
 /* ---------- menu, rules, last cards ---------- */
 const dlg = $('rules'), md = $('mdlg'), NX = {latn: 'fa', fa: 'en', en: 'latn'};
-function mlab() { $('mcode').hidden = $('qrm').hidden = V.solo; $('mcode').innerHTML = `Game code: <b>${V.code}</b>`; $('speed').hidden = !host(); $('speed').textContent = 'Computer speed: ' + PACES[V.pace].toLowerCase(); $('stkm').textContent = PF.stk ? 'Stickers: on' : 'Stickers: off'; $('nmt').textContent = 'Card names: ' + cn(26); $('hb2').hidden = V.solo || !host() || V.ppl.length < 2; $('hb2').textContent = 'You are the host. Change host'; $('leave').textContent = 'Leave the game'; ui.leave = 0 }
-function rules() { const k = V?.kind || (scr === 'hello' ? step : ''); for (const [i, v] of [['rp', 'pasur'], ['rh', 'hokm'], ['rk', 'khabis']]) $(i).hidden = !!k && k !== v; $('gl').innerHTML = [0, 1, 2, 3].map(s => `<tr><td>${sv(s)}</td><td>${NL[s][0]}${s === 3 ? ' or Khâj' : ''}</td><td>${SN[s]}</td><td lang="fa">${NL[s][1]}${s === 3 ? ' / خاج' : ''}</td></tr>`).join('') + [1, 13, 12, 11].map(r => `<tr><td><b>${RN[r]}</b></td><td>${FL[r][0]}${r === 1 ? ' or Tak' : ''}</td><td>${FL[r][2]}</td><td lang="fa">${FL[r][1]}${r === 1 ? ' / تک' : ''}</td></tr>`).join(''); dlg.showModal(); dlg.scrollTop = 0 }
+function mlab() { $('mcode').hidden = $('qrm').hidden = V.solo; $('mcode').innerHTML = `Game code: <b>${V.code}</b>`; $('stkm').hidden = $('nmt').hidden = V.kind === 'spy'; $('rulesB').textContent = V.kind === 'spy' ? 'Rules' : 'Rules and card names'; $('speed').hidden = !host() || V.kind === 'spy'; $('speed').textContent = 'Computer speed: ' + PACES[V.pace].toLowerCase(); $('stkm').textContent = PF.stk ? 'Stickers: on' : 'Stickers: off'; $('nmt').textContent = 'Card names: ' + cn(26); $('hb2').hidden = V.solo || !host() || V.ppl.length < 2; $('hb2').textContent = 'You are the host. Change host'; $('leave').textContent = 'Leave the game'; ui.leave = 0 }
+function rules() { const k = V?.kind || (scr === 'hello' ? step : ''); for (const [i, v] of [['rp', 'pasur'], ['rh', 'hokm'], ['rk', 'khabis'], ['ry', 'spy']]) $(i).hidden = !!k && k !== v; $('cnt').hidden = k === 'spy'; if (!k && !location.host) $('ry').hidden = true; $('gl').innerHTML = [0, 1, 2, 3].map(s => `<tr><td>${sv(s)}</td><td>${NL[s][0]}${s === 3 ? ' or Khâj' : ''}</td><td>${SN[s]}</td><td lang="fa">${NL[s][1]}${s === 3 ? ' / خاج' : ''}</td></tr>`).join('') + [1, 13, 12, 11].map(r => `<tr><td><b>${RN[r]}</b></td><td>${FL[r][0]}${r === 1 ? ' or Tak' : ''}</td><td>${FL[r][2]}</td><td lang="fa">${FL[r][1]}${r === 1 ? ' / تک' : ''}</td></tr>`).join(''); dlg.showModal(); dlg.scrollTop = 0 }
 $('menu').onclick = () => { mlab(); md.showModal() }; $('mx').onclick = () => md.close();
 $('speed').onclick = () => { const l = Object.keys(PACES).filter(v => v !== 'turbo' || V.solo), v = l[(l.indexOf(V.pace) + 1) % l.length]; if (send({t: 'pace', v}) !== undefined || local) { V.pace = v; mlab() } };
 $('stkm').onclick = () => { PF.stk = !PF.stk; keep(); if (!PF.stk) $('stk').innerHTML = ''; mlab(); draw() }; $('nmt').onclick = () => { PF.names = NX[PF.names]; keep(); mlab(); draw() };
-$('leave').onclick = () => { if (!local && !ui.leave) { ui.leave = 1; $('leave').textContent = 'Yes, leave. The computer takes my seat'; return } md.close(); bye() };
+$('leave').onclick = () => { if (!local && !ui.leave) { ui.leave = 1; $('leave').textContent = V.kind === 'spy' ? 'Yes, leave the game' : 'Yes, leave. The computer takes my seat'; return } md.close(); bye() };
 $('rulesA').onclick = $('how').onclick = rules; $('rulesB').onclick = () => { md.close(); rules() }; $('rulesX').onclick = () => dlg.close();
 $('others').onclick = () => { $('rb').innerHTML = board(); $('rdlg').showModal(); $('rdlg').scrollTop = 0 }; $('rdx').onclick = () => $('rdlg').close(); $('hdx').onclick = () => $('hdlg').close();
 $('lastb').onclick = () => {

@@ -1,7 +1,7 @@
 /* Keeps a copy of the game on the phone, so "Play alone" works without internet.
    With internet the newest files are always used first, so an update of the game arrives immediately. */
 const BOX = 'pasur-1';
-const FILES = ['/', '/app.js', '/core.js', '/engine.js', '/khabis.js', '/manifest.webmanifest', '/icons/icon-192.png', '/stickers/respect-w.webp', '/stickers/respect-m.webp',
+const FILES = ['/', '/app.js', '/core.js', '/engine.js', '/khabis.js', '/words.js', '/spy.js', '/spyui.js', '/spy.css', '/manifest.webmanifest', '/icons/icon-192.png', '/stickers/respect-w.webp', '/stickers/respect-m.webp',
   '/fonts/lalezar-latin-400-normal.woff2', '/fonts/lalezar-arabic-400-normal.woff2', '/fonts/vazirmatn-latin-wght-normal.woff2', '/fonts/vazirmatn-arabic-wght-normal.woff2'];
 
 addEventListener('install', e => e.waitUntil(caches.open(BOX).then(b => b.addAll(FILES.map(f => new Request(f, {cache: 'reload'})))).then(() => skipWaiting())));

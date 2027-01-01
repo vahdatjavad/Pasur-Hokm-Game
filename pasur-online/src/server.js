@@ -138,7 +138,7 @@ export class Game extends DurableObject {
   }
   arm() {
     clearTimeout(this.timer); this.timer = null; const c = this.core; if (!c) return; let at = c.nextAt(); const now = Date.now();
-    if (c.anyone() && c.S.scr === 'game') at = Math.min(at || Infinity, now + 8000);
+    if (c.anyone() && (c.S.scr === 'game' || c.S.scr === 'spy')) at = Math.min(at || Infinity, now + 8000);
     if (at) this.timer = setTimeout(() => { const n = Date.now(), a = this.stale(n), b = c.tick(n); if (a || b) this.push(); else this.arm() }, Math.max(5, at - now));
   }
   /* delete games that nobody uses */

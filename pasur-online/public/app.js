@@ -2,6 +2,7 @@
 import {rk, su, C2, D10, SN, RN, NL, FL, ORD, takes, isSur, surCut, deals, hLegal, hShow} from '/engine.js';
 import {Core, animMs, BOTS, STICKERS, STICKER_WAIT} from '/core.js';
 import {kr, ks, packs} from '/khabis.js';
+import {spyUI, spySet, spySetClick} from '/spyui.js';
 
 const $ = i => document.getElementById(i), esc = s => String(s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
 /* drawing */
@@ -32,10 +33,12 @@ const rugRO=new ResizeObserver(es=>es.forEach(e=>rug(e.target)));rugRO.observe($
 const GAMES = {
   pasur: {n: ['Pasur', 'پاسور'], d: '2 or 4 players', c: [35, 49]},
   hokm: {n: ['Hokm', 'حکم'], d: '4 players, two teams', c: [13, 12]},
-  khabis: {n: ['7 Khabis', 'هفت خبیث'], d: '2 to 16 players, one table', c: [19, 10]}
+  khabis: {n: ['7 Khabis', 'هفت خبیث'], d: '2 to 16 players, one table', c: [19, 10]},
+  spy: {n: ['Spy', 'جاسوس'], d: '3 to 16 friends, each with a phone', net: 1}   // net: only with friends, not alone
 };
 const SITE = ['Javad Games', 'بازی‌های جواد'];
-const gameList = (now) => Object.entries(GAMES).map(([k, g]) => `<button type="button" data-g="${k}"${now ? ` aria-pressed="${k === now}"` : ''}><span class="cs">${g.c.map(c => card(c, 'plain')).join('')}</span><span><b><u>${g.n[0]}</u><i lang="fa">${g.n[1]}</i></b><small>${g.d}</small></span></button>`).join('');
+const pic = g => g.c ? g.c.map(c => card(c, 'plain')).join('') : '<svg class="sp" viewBox="0 0 120 130" aria-hidden="true"><use href="#spyman"/></svg>';
+const gameList = (now) => Object.entries(GAMES).filter(([, g]) => !g.net || location.host && !V?.solo).map(([k, g]) => `<button type="button" data-g="${k}"${now ? ` aria-pressed="${k === now}"` : ''}><span class="cs">${pic(g)}</span><span><b><u>${g.n[0]}</u><i lang="fa">${g.n[1]}</i></b><small>${g.d}</small></span></button>`).join('');
 const rugs=()=>document.querySelectorAll('.rugbox').forEach(b=>rugRO.observe(b));
 
 
@@ -91,7 +94,7 @@ setInterval(() => { if (net.stop || !net.ws) return; const now = Date.now(); if 
 const wake = () => { if (document.hidden) return; lock(); if (net.stop) return; if (net.ws?.readyState === 1) { const t = Date.now(); net.send('p'); net.send({t: 'sync'}); setTimeout(() => { if (!net.stop && net.ws && net.pong < t) net.go() }, 2500) } else net.go() };
 document.addEventListener('visibilitychange', wake); addEventListener('online', wake); addEventListener('pageshow', e => e.persisted && wake());
 /* keep the phone screen on while playing */
-let wl = null; async function lock() { try { if ((scr === 'game' || $('qdlg').open) && !document.hidden && (!wl || wl.released)) wl = await navigator.wakeLock?.request('screen') } catch {} }
+let wl = null; async function lock() { try { if ((scr === 'game' || scr === 'spy' || $('qdlg').open) && !document.hidden && (!wl || wl.released)) wl = await navigator.wakeLock?.request('screen') } catch {} }
 
 const send = m => local ? (local.msg(V.you, m, Date.now()), lpush()) : net.send(m) || toast('No connection. Please wait a moment.');
 /* Play alone: the same rules, inside this phone */
@@ -127,7 +130,7 @@ function pump() {
 function news(v, step) {
   const old = V; V = v;
   for (const x of v.say) if (x.n > said) { said = x.n; const n = nm(x.id), you = x.id === v.you;
-    const t = {lost: you ? '' : `${n} lost connection`, back: you ? 'You are back in the game' : `${n} is back`, bot: you ? '' : `The computer plays for ${n}`, left: you ? '' : `${n} left. The computer plays for ${n}`, host: you ? 'You are the host now' : `${n} is the host now`, sit: you ? 'You are in the game now' : `${n} joined the game and plays for a computer player`, go: v.solo ? '' : `${you ? 'You' : n} continued the game`, redeal: `${you ? 'You' : 'The hâkem'} had no ${rn(1).toLowerCase()} or face cards. Dealing again…`}[x.k]; if (t) toast(t) }
+    const t = {lost: you ? '' : `${n} lost connection`, back: you ? 'You are back in the game' : `${n} is back`, bot: you ? '' : `The computer plays for ${n}`, left: you ? '' : `${n} left. The computer plays for ${n}`, host: you ? 'You are the host now' : `${n} is the host now`, sit: you ? 'You are in the game now' : `${n} joined the game and plays for a computer player`, out: you ? '' : `${n} left the game`, go: v.solo ? '' : `${you ? 'You' : n} continued the game`, redeal: `${you ? 'You' : 'The hâkem'} had no ${rn(1).toLowerCase()} or face cards. Dealing again…`}[x.k]; if (t) toast(t) }
   const e = v.my?.ev; if (step && e?.late && v.my.mine && v.rounds.at(-1).ms[v.my.k].seats[e.s] === v.you) toast(e.k === 'hokm' ? 'Time is up. The computer chose the hokm for you.' : 'Time is up. The computer played for you.');
   if (step && e?.k === 'kh') newsK(e);
   V = old;
@@ -136,9 +139,10 @@ function toast(t) { clearTimeout(tt); $('toast').textContent = t; $('toast').hid
 
 /* ---------- which page ---------- */
 const DL = ['idlg', 'adlg', 'tdlg', 'sdlg', 'mdlg', 'rules', 'rdlg', 'hdlg', 'gdlg', 'odlg', 'cdlg', 'qdlg', 'vdlg', 'pdlg', 'wdlg', 'scdlg', 'ldlg'];
-function view(s) { for (const i of ['hello', 'lobby', 'game', 'res']) $(i).hidden = i !== (s === 'wait' || s === 'dash' ? 'res' : s); if (scr !== s) { scrollTo(0, 0); for (const d of DL) if (d !== 'rules' && $(d).open) $(d).close() } scr = s; if (s === 'game') lock(); rugs() }
+function view(s) { for (const i of ['hello', 'lobby', 'game', 'res', 'spy']) $(i).hidden = i !== (s === 'wait' || s === 'dash' ? 'res' : s); if (scr !== s) { scrollTo(0, 0); for (const d of DL) if (d !== 'rules' && $(d).open) $(d).close() } scr = s; if (s === 'game' || s === 'spy') lock(); rugs() }
 function render() {
   if (V.scr === 'lobby') { ui.past = 0; return lobby() }
+  if (V.scr === 'spy') { view('spy'); V.sp.at = V.at; return spyPage.draw(V.sp) }
   if (V.my.g.kind === 'khabis') return V.my.g.phase === 'over' && !ui.show ? resultsK() : ref() ? dash() : drawK();
   const rd = V.rounds.length, over = V.my.g.phase === 'over' && !ui.show;
   if (V.my.mine ? over && ui.past === rd : over) return V.scr === 'game' ? wait() : results();
@@ -155,8 +159,8 @@ function home(msg, stay, to = '', code) {
   net.close(); local = null; clearTimeout(ltm); clearTimeout(atm); busy = null; Q.length = 0; V = null; ui = fresh(); said = -1;
   if (!stay && location.pathname !== '/') history.replaceState(null, '', '/');
   const c = urlCode(), join = !!c || to === 'join', g = !join && GAMES[to], t = g ? g.n : SITE; step = join ? 'join' : g ? to : ''; view('hello');
-  $('hc').innerHTML = g ? g.c.map(c => card(c, 'plain')).join('') : '<svg viewBox="0 0 150 100" aria-hidden="true"><use href="#dice"/></svg>'; $('hh').innerHTML = `${t[0]}<span lang="fa" dir="rtl">${t[1]}</span>`; $('hn').value = PF.name;
-  $('hg').hidden = !!step; $('hf').hidden = !step; $('hgl').innerHTML = gameList(); $('h3').hidden = !g; $('hj').hidden = !join; $('hcode').hidden = !!c; $('jc').value = c || code || '';
+  $('hc').innerHTML = g ? pic(g) : '<svg viewBox="0 0 150 100" aria-hidden="true"><use href="#dice"/></svg>'; $('hh').innerHTML = `${t[0]}<span lang="fa" dir="rtl">${t[1]}</span>`; $('hn').value = PF.name;
+  $('hg').hidden = !!step; $('hf').hidden = !step; $('hgl').innerHTML = gameList(); $('h3').hidden = !g; $('hj').hidden = !join; $('go3').hidden = !!g?.net; $('hcode').hidden = !!c; $('jc').value = c || code || '';
   $('jgo').textContent = c ? `Join game ${c}` : 'Join the game'; $('jback').textContent = c ? 'Go to the first page' : 'Back'; wait3(false);
   $('hmsg').textContent = msg || (c ? 'Your friend invited you to a game.' : ''); shut(shutNow); state(); instShow();
   const l = PF.last, bk = !step && l && PF.name && PF.games.includes(l.c) && Date.now() - l.t < 3 * 3600000; $('goback').hidden = !bk; if (bk) $('goback').textContent = `Go back to game ${l.c}`;
@@ -218,14 +222,19 @@ $('hf').onsubmit = e => {
 };
 addEventListener('popstate', () => { if (scr === 'hello' && net.stop && !urlCode()) home('', true, stepNow()); else location.reload() });
 
+/* ---------- Spy: the screens are in spyui.js ---------- */
+const spyPage = spyUI($('spy'), {me: () => V.you, name: nm, host, hostId: () => V.host, send, top: '<button data-menu="1">Menu</button>'});
+$('spy').addEventListener('click', e => { if (e.target.dataset.menu) { mlab(); md.showModal() } });
+$('secy').onclick = e => { const m = spySetClick(e); if (m) send({t: 'set', spy: m}) };
+
 /* ---------- lobby ---------- */
 const LEN = {pasur: [[0, 'One hand'], [62, 'First to 62']], hokm: [[1, 'One hand'], [3, 'First to 3'], [7, 'First to 7']]};
 const seg = (el, f) => $(el).querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', f(b.dataset.v)));
 const link = () => `${location.origin}/${V.code}`;
 function lobby() {
-  const fid = document.activeElement?.id; view('lobby'); const lock = !host(), hn = nm(V.host), len = V.len[V.kind], kh = V.kind === 'khabis', n = V.ppl.filter(p => p.role !== 'ref').length, k = V.rooms.length, two = V.rooms[0]?.length === 2, bots = V.rooms.flat().length - n;
-  $('secs').hidden = $('secp').hidden = V.solo; $('secm').hidden = V.solo || kh; $('secl').hidden = kh; $('seck1').hidden = $('seck2').hidden = !kh; $('seck0').hidden = !kh || V.solo; if (!kh && $('ldlg').open) $('ldlg').close(); $('bk').textContent = V.solo ? 'Back' : 'Leave';
-  $('demo').textContent = kh && (V.solo || !lock) ? V.solo ? `You play against ${bots} computer ${bots === 1 ? 'player' : 'players'}.` : `You are the host${ref() ? ' and the admin. You do not play' : ''}. Invite your friends and start the game.` : V.solo ? two ? 'You play alone against one computer player.' : 'You play with one computer partner against two computer players.' : lock ? `Welcome. ${ref() ? 'You are the admin and you do not play. ' : ''}${hn} is the host and starts the game.` : `You are the host. Invite your friends, choose ${two ? 'who plays against whom' : 'the teams'} and start the game.`;
+  const fid = document.activeElement?.id; view('lobby'); const lock = !host(), hn = nm(V.host), len = V.len[V.kind], kh = V.kind === 'khabis', sy = V.kind === 'spy', n = V.ppl.filter(p => p.role !== 'ref').length, k = V.rooms.length, two = V.rooms[0]?.length === 2, bots = V.rooms.flat().length - n;
+  $('secs').hidden = $('secp').hidden = V.solo; $('secm').hidden = V.solo || kh || sy; $('secl').hidden = kh || sy; $('secy').hidden = !sy; document.querySelectorAll('.crd').forEach(x => x.hidden = sy); if (sy) { const h = spySet(V.ys, V.rooms.flat(), V.ppl.map(p => p.id), nm, lock); if ($('secy')._h !== h) $('secy').innerHTML = $('secy')._h = h } $('seck1').hidden = $('seck2').hidden = !kh; $('seck0').hidden = !kh || V.solo; if (!kh && $('ldlg').open) $('ldlg').close(); $('bk').textContent = V.solo ? 'Back' : 'Leave';
+  $('demo').textContent = (kh || sy) && (V.solo || !lock) ? V.solo ? `You play against ${bots} computer ${bots === 1 ? 'player' : 'players'}.` : `You are the host${ref() ? ' and the admin. You do not play' : ''}. Invite your friends and start the game.` : V.solo ? two ? 'You play alone against one computer player.' : 'You play with one computer partner against two computer players.' : lock ? `Welcome. ${ref() ? 'You are the admin and you do not play. ' : ''}${hn} is the host and starts the game.` : `You are the host. Invite your friends, choose ${two ? 'who plays against whom' : 'the teams'} and start the game.`;
   $('lk').textContent = link().replace(/^https?:\/\//, ''); $('cod').textContent = V.code; $('shr').hidden = !navigator.share;
   $('pcount').textContent = n + (n === 1 ? ' player' : ' players');
   $('plist').innerHTML = V.ppl.map(p => `<li class="${p.id === V.you ? 'me' : ''}${p.on ? '' : ' off'}"><span${p.id === V.you ? ' style="padding:0 12px"' : ''}>${esc(p.name)}</span>${V.host === p.id ? '<i class="hm" style="font-style:normal">Host</i>' : ''}${p.role ? `<i class="hm ad" style="font-style:normal">${p.role === 'ref' ? 'Not playing' : 'Admin'}</i>` : ''}${p.id !== V.you && !lock ? `<button data-rm="${p.id}" aria-label="Remove ${esc(p.name)}">×</button>` : p.id === V.you ? '' : '<span style="width:12px"></span>'}</li>`).join('');
@@ -251,7 +260,7 @@ function lobby() {
   if (!kh) $('rooms').innerHTML = V.rooms.map((r, i) => `<div class="room"><div class="rugbox"><h3>Room ${i + 1}</h3>${r.map((p, j) => `<button class="seat${p < 0 ? ' bot' : p === V.you ? ' me' : ''}" id="st${i}-${j}" data-s="${i},${j}" style="grid-area:${(two ? 'bt' : 'brtl')[j]}" aria-pressed="${!!ui.pick && ui.pick[0] === i && ui.pick[1] === j}"><span class="pill ${j % 2 ? 'b' : 'a'}">${esc(nm(p))}</span></button>`).join('')}</div><p>${esc(team(side(r, 0)))} <b>against</b> ${esc(team(side(r, 1)))}</p></div>`).join('');
   $('plan').textContent = (bots ? `The computer fills ${bots} empty ${bots === 1 ? 'seat' : 'seats'}. ` : '') + (two ? k === 1 ? 'One room, one winner.' : k === 2 ? 'The two winners meet in the final.' : `${k} rooms. The winners meet until one is left.` : k === 1 ? 'One room, one winning team.' : k === 2 ? 'The two winning teams meet in the final.' : `${k} rooms. Winning teams meet until one is left.`);
   document.querySelectorAll('#bots button,#gift button,#npl button,#cut button,#len button,#tl button,#pace button,#cv button,#rdl button,#mode button,#rooms button').forEach(b => b.disabled = lock); if (kh && (V.solo || n < 2)) $('bt0').disabled = true; if (!len) $('cut').querySelectorAll('button').forEach(b => b.disabled = true);
-  $('start').disabled = lock || !n; $('start').textContent = !n ? 'Waiting for players' : lock ? `Waiting for ${hn} to start` : 'Start playing'; rugs(); if (fid) $(fid)?.focus({preventScroll: true});
+  const few = sy && n - (V.ys.mode === 'hand' && V.rooms.flat().includes(V.ys.giver)) < 3; $('start').disabled = lock || !n || few; $('start').textContent = few ? V.ys.mode === 'hand' ? 'You need 3 players and a word giver' : 'You need 3 players or more' : !n ? 'Waiting for players' : lock ? `Waiting for ${hn} to start` : 'Start playing'; rugs(); if (fid) $(fid)?.focus({preventScroll: true});
 }
 /* 7 Khabis: the order of the players, the same as the seats in the real room. ui.ord: the names tapped until now, or null */
 const canOrd = () => V.kind === 'khabis' && !V.solo && V.scr === 'lobby' && (host() || !!P(V.you)?.role), UP = d => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d < 0 ? 'M5 15l7-7 7 7' : 'M5 9l7 7 7-7'}"/></svg>`;
@@ -515,12 +524,12 @@ function resultsK() {
 
 /* ---------- menu, rules, last cards ---------- */
 const dlg = $('rules'), md = $('mdlg'), NX = {latn: 'fa', fa: 'en', en: 'latn'};
-function mlab() { $('mcode').hidden = $('qrm').hidden = V.solo; $('mcode').innerHTML = `Game code: <b>${V.code}</b>`; $('speed').hidden = !host(); $('speed').textContent = 'Computer speed: ' + PACES[V.pace].toLowerCase(); $('stkm').textContent = PF.stk ? 'Stickers: on' : 'Stickers: off'; $('nmt').textContent = 'Card names: ' + cn(26); $('hb2').hidden = V.solo || !host() || V.ppl.length < 2; $('hb2').textContent = 'You are the host. Change host'; $('leave').textContent = 'Leave the game'; ui.leave = 0 }
-function rules() { const k = V?.kind || (scr === 'hello' ? step : ''); for (const [i, v] of [['rp', 'pasur'], ['rh', 'hokm'], ['rk', 'khabis']]) $(i).hidden = !!k && k !== v; $('gl').innerHTML = [0, 1, 2, 3].map(s => `<tr><td>${sv(s)}</td><td>${NL[s][0]}${s === 3 ? ' or Khâj' : ''}</td><td>${SN[s]}</td><td lang="fa">${NL[s][1]}${s === 3 ? ' / خاج' : ''}</td></tr>`).join('') + [1, 13, 12, 11].map(r => `<tr><td><b>${RN[r]}</b></td><td>${FL[r][0]}${r === 1 ? ' or Tak' : ''}</td><td>${FL[r][2]}</td><td lang="fa">${FL[r][1]}${r === 1 ? ' / تک' : ''}</td></tr>`).join(''); dlg.showModal(); dlg.scrollTop = 0 }
+function mlab() { $('mcode').hidden = $('qrm').hidden = V.solo; $('mcode').innerHTML = `Game code: <b>${V.code}</b>`; $('stkm').hidden = $('nmt').hidden = V.kind === 'spy'; $('rulesB').textContent = V.kind === 'spy' ? 'Rules' : 'Rules and card names'; $('speed').hidden = !host() || V.kind === 'spy'; $('speed').textContent = 'Computer speed: ' + PACES[V.pace].toLowerCase(); $('stkm').textContent = PF.stk ? 'Stickers: on' : 'Stickers: off'; $('nmt').textContent = 'Card names: ' + cn(26); $('hb2').hidden = V.solo || !host() || V.ppl.length < 2; $('hb2').textContent = 'You are the host. Change host'; $('leave').textContent = 'Leave the game'; ui.leave = 0 }
+function rules() { const k = V?.kind || (scr === 'hello' ? step : ''); for (const [i, v] of [['rp', 'pasur'], ['rh', 'hokm'], ['rk', 'khabis'], ['ry', 'spy']]) $(i).hidden = !!k && k !== v; $('cnt').hidden = k === 'spy'; if (!k && !location.host) $('ry').hidden = true; $('gl').innerHTML = [0, 1, 2, 3].map(s => `<tr><td>${sv(s)}</td><td>${NL[s][0]}${s === 3 ? ' or Khâj' : ''}</td><td>${SN[s]}</td><td lang="fa">${NL[s][1]}${s === 3 ? ' / خاج' : ''}</td></tr>`).join('') + [1, 13, 12, 11].map(r => `<tr><td><b>${RN[r]}</b></td><td>${FL[r][0]}${r === 1 ? ' or Tak' : ''}</td><td>${FL[r][2]}</td><td lang="fa">${FL[r][1]}${r === 1 ? ' / تک' : ''}</td></tr>`).join(''); dlg.showModal(); dlg.scrollTop = 0 }
 $('menu').onclick = () => { mlab(); md.showModal() }; $('mx').onclick = () => md.close();
 $('speed').onclick = () => { const l = Object.keys(PACES).filter(v => v !== 'turbo' || V.solo), v = l[(l.indexOf(V.pace) + 1) % l.length]; if (send({t: 'pace', v}) !== undefined || local) { V.pace = v; mlab() } };
 $('stkm').onclick = () => { PF.stk = !PF.stk; keep(); if (!PF.stk) $('stk').innerHTML = ''; mlab(); draw() }; $('nmt').onclick = () => { PF.names = NX[PF.names]; keep(); mlab(); draw() };
-$('leave').onclick = () => { if (!local && !ui.leave) { ui.leave = 1; $('leave').textContent = 'Yes, leave. The computer takes my seat'; return } md.close(); bye() };
+$('leave').onclick = () => { if (!local && !ui.leave) { ui.leave = 1; $('leave').textContent = V.kind === 'spy' ? 'Yes, leave the game' : 'Yes, leave. The computer takes my seat'; return } md.close(); bye() };
 $('rulesA').onclick = $('how').onclick = rules; $('rulesB').onclick = () => { md.close(); rules() }; $('rulesX').onclick = () => dlg.close();
 $('others').onclick = () => { $('rb').innerHTML = board(); $('rdlg').showModal(); $('rdlg').scrollTop = 0 }; $('rdx').onclick = () => $('rdlg').close(); $('hdx').onclick = () => $('hdlg').close();
 $('lastb').onclick = () => {

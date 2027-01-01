@@ -67,6 +67,8 @@ Then commit and push. GitHub Pages updates by itself.
 |---|---|
 | `public/engine.js` | Card rules and computer players of Pasur and Hokm |
 | `public/khabis.js` | Card rules and computer players of 7 Khabis |
+| `public/spy.js`, `public/words.js` | The rules of Spy, and its 300 words in English and Persian |
+| `public/spyui.js`, `public/spy.css` | The screens of Spy |
 | `public/core.js` | Players, host, rooms, rounds, time limit, lost connections |
 | `public/app.js` | What the player sees and taps |
 | `public/index.html` | Page and style |

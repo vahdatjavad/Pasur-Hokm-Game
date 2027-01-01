@@ -1,6 +1,7 @@
 /* Plays many tournaments with people who are slow, leave, lose internet and come back. Run: npm test */
 import {Core, role} from '../public/core.js';
 import {kNew, kMove, kLegal, packs} from '../public/khabis.js';
+import {WORDS, GROUPS, findWord} from '../public/words.js';
 import {takes, hLegal, newGame, apply, best, startHand, isSur, hShow} from '../public/engine.js';
 const weak = h => h.every(c => c % 13 > 0 && c % 13 < 10); // 2 to 10 only: no ace, jack, queen, king
 const R = n => Math.random() * n | 0, bad = [], st = {tours: 0, ask: 0, sub: 0, late: 0, steps: 0, hostMoves: 0, backs: 0, paused: 0, redeals: 0, duels: 0, sits: 0, pauses: 0}, T = +process.argv[2] || 400;
@@ -232,4 +233,24 @@ for (let i = 0; i < T / 2; i++) {
   if (S.scr === 'end') { kh.games++; if (g.phase !== 'over' || g.win < 0) bad.push('khabis winner'); if (c.summary().champ.length !== 1) bad.push('khabis summary'); if (c.live(S.host)) { c.msg(S.host, {t: 'again'}, now); if (S.scr !== 'lobby' || S.rooms.length !== 1) bad.push('khabis again') } }
 }
 console.log('7 khabis', kh);
+/* Spy, through the whole game: slow, lost, late and leaving people, and no secrets on the wrong phone */
+const sp = {games: 0, rounds: 0, why: {}};
+if (WORDS.length !== 300 || ['en', 'fa'].some(k => new Set(WORDS.map(w => w[k])).size !== 300) || GROUPS.some((_, g) => WORDS.filter(w => w.g === g).length !== 30)) bad.push('spy words'); if (findWord(' ice CREAM')?.fa !== 'بستنی' || findWord('باغ وحش')?.en !== 'Zoo' || findWord('')) bad.push('spy find');
+{ const c = Core.make('', true, 'spy'); if (c.S.kind === 'spy') bad.push('spy alone'); c.join('k', 'A', 1e12); c.msg(1, {t: 'set', kind: 'spy'}, 1e12); if (c.S.kind === 'spy') bad.push('spy alone 2') }
+for (let i = 0; i < T; i++) {
+  let now = 1e12; const c = Core.make('TESTS', false, 'spy'), S = c.S, n = 1 + R(12), adm = R(3) === 0, ok = (x, t) => x || bad.push('spy: ' + t); for (let k = 0; k < n; k++) c.join('key' + k, 'P' + k, now); const w = adm ? c.join('adm', 'admin', now).id : 0;
+  c.msg(1, {t: 'set', spy: {mode: R(2) ? 'hand' : 'site', rounds: 1 + R(3), spies: R(4), mins: 3, hint: !!R(2), guess: !!R(4), giver: [1, 999, w || 2][R(3)], group: R(12)}}, now); c.msg(1, {t: 'set', spy: 'x'}, now); ok(n < 2 || !c.msg(2, {t: 'set', spy: {mins: 10}}, now), 'not the host');
+  const v0 = c.view(1, now), play = n - (v0.ys.mode === 'hand' && v0.ys.giver !== w); ok(c.msg(1, {t: 'start'}, now) === play >= 3, 'start'); if (S.scr !== 'spy') continue; let k = 0; const shaky = R(2), G = S.sp;
+  while (S.scr === 'spy' && G.phase !== 'final' && k++ < 9000) {
+    if (shaky && R(60) === 0) { const p = S.ppl[R(S.ppl.length)]; c.online(p.id, !p.on, now) } if (shaky && R(400) === 0) c.msg(S.ppl[R(S.ppl.length)].id, {t: 'leave'}, now); if (R(500) === 0 && S.ppl.length < 14) c.join('late' + S.next, 'Late', now); if (!c.anyone()) { if (c.nextAt()) bad.push('spy clock'); c.online(S.ppl[R(S.ppl.length)].id, true, now) }
+    for (const p of S.ppl) if (R(5) === 0) { const v = c.view(p.id, now), t = JSON.stringify(v), over = G.phase === 'end'; if (/"(key|deck|used|seen)"/.test(t)) bad.push('spy leak'); if (!over && G.word && (v.sp.role === 'spy' || v.sp.role === 'watch') && (v.sp.word || v.sp.spies || !(G.phase === 'guess' && v.sp.role === 'spy') && t.includes('"' + G.word.en + '"'))) bad.push('spy sees the word'); if (G.phase === 'talk' && v.sp.role === 'player' && v.sp.spies) bad.push('spies shown') }
+    if (G.word && G.phase !== 'end' && JSON.stringify(c.summary()).includes(G.word.en)) bad.push('spy admin page');
+    const p = S.ppl[R(S.ppl.length)], id = p.id; if (p.on) { const s = c.view(id, now).sp, any = a => a[R(a.length)];
+      const m = s.phase === 'write' ? s.role === 'giver' && {t: 'word', en: 'Zzyzx', fa: 'ززز', g: R(10)} : s.phase === 'look' ? {t: 'seen'} : s.phase === 'talk' ? s.role !== 'watch' && any([{t: 'pick', id: any(s.list || [0])}, {t: 'want'}, {t: s.pz ? 'resume' : 'pause'}, {t: 'want'}]) : s.phase === 'vote' ? s.can && !s.my && {t: 'vote', id: any([...s.list, ...G.spies.filter(x => s.list.includes(x)), ...G.spies.filter(x => s.list.includes(x))])} : s.phase === 'guess' ? s.judge === id ? {t: 'judge', ok: !!R(2)} : s.opts && {t: 'guess', en: any(s.opts).en} : s.phase === 'end' && S.host === id && {t: s.few && !s.end ? 'final' : 'next'};
+      if (m) { const r = c.msg(id, m, now); if (!r && ['vote', 'judge', 'guess', 'word', 'pause', 'resume', 'next', 'final'].includes(m.t) && !(m.t === 'next')) bad.push('spy refused ' + m.t) ; if (r && (m.t === 'next' || m.t === 'final')) { sp.rounds++; } } }
+    if (R(3) === 0) { const at = c.nextAt(); now = at && R(2) ? Math.max(now + 5, Math.min(at, now + 30000)) : now + 800; c.tick(now) }
+  }
+  ok(G.phase === 'final', 'stuck ' + G.phase); if (G.phase === 'final') { sp.games++; sp.why[G.res.why] = (sp.why[G.res.why] || 0) + 1; const x = c.summary(); ok(x.scr === 'end' && Array.isArray(x.champ), 'summary'); c.online(S.host, true, now); ok(c.msg(S.host, {t: 'again'}, now) && S.scr === 'lobby' && !S.sp && S.rooms.flat().length === c.players.length, 'again'); c.msg(S.host, {t: 'set', kind: 'hokm'}, now); ok(S.rooms.every(r => r.length === 4), 'to hokm'); c.msg(S.host, {t: 'set', kind: 'spy'}, now); ok(S.rooms.length === 1 && !S.rooms[0].some(x => x < 0), 'to spy') }
+}
+console.log('spy', sp);
 console.log(st, bad.length ? bad.slice(0, 8) : 'no errors'); process.exit(bad.length ? 1 : 0);
