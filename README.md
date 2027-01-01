@@ -202,6 +202,7 @@ You can play **one hand**, or be the **first to 3** or **first to 7** points.
 - Everyone gets 7 cards. One card is open on the table.
 - Play a card with the same suit or the same number as the open card.
 - If no card fits, take one card. If the new card fits, you can play it.
+- When you sit together in one room, the host or an admin can put the names in the same order as your seats (online game, before the start).
 
 | Card | What it does |
 |:---:|---|

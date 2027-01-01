@@ -135,7 +135,7 @@ function news(v, step) {
 function toast(t) { clearTimeout(tt); $('toast').textContent = t; $('toast').hidden = false; tt = setTimeout(() => $('toast').hidden = true, 2800) }
 
 /* ---------- which page ---------- */
-const DL = ['idlg', 'adlg', 'tdlg', 'sdlg', 'mdlg', 'rules', 'rdlg', 'hdlg', 'gdlg', 'odlg', 'cdlg', 'qdlg', 'vdlg', 'pdlg', 'wdlg', 'scdlg'];
+const DL = ['idlg', 'adlg', 'tdlg', 'sdlg', 'mdlg', 'rules', 'rdlg', 'hdlg', 'gdlg', 'odlg', 'cdlg', 'qdlg', 'vdlg', 'pdlg', 'wdlg', 'scdlg', 'ldlg'];
 function view(s) { for (const i of ['hello', 'lobby', 'game', 'res']) $(i).hidden = i !== (s === 'wait' || s === 'dash' ? 'res' : s); if (scr !== s) { scrollTo(0, 0); for (const d of DL) if (d !== 'rules' && $(d).open) $(d).close() } scr = s; if (s === 'game') lock(); rugs() }
 function render() {
   if (V.scr === 'lobby') { ui.past = 0; return lobby() }
@@ -224,7 +224,7 @@ const seg = (el, f) => $(el).querySelectorAll('button').forEach(b => b.setAttrib
 const link = () => `${location.origin}/${V.code}`;
 function lobby() {
   const fid = document.activeElement?.id; view('lobby'); const lock = !host(), hn = nm(V.host), len = V.len[V.kind], kh = V.kind === 'khabis', n = V.ppl.filter(p => p.role !== 'ref').length, k = V.rooms.length, two = V.rooms[0]?.length === 2, bots = V.rooms.flat().length - n;
-  $('secs').hidden = $('secp').hidden = V.solo; $('secm').hidden = V.solo || kh; $('secl').hidden = kh; $('seck1').hidden = $('seck2').hidden = !kh; $('bk').textContent = V.solo ? 'Back' : 'Leave';
+  $('secs').hidden = $('secp').hidden = V.solo; $('secm').hidden = V.solo || kh; $('secl').hidden = kh; $('seck1').hidden = $('seck2').hidden = !kh; $('seck0').hidden = !kh || V.solo; if (!kh && $('ldlg').open) $('ldlg').close(); $('bk').textContent = V.solo ? 'Back' : 'Leave';
   $('demo').textContent = kh && (V.solo || !lock) ? V.solo ? `You play against ${bots} computer ${bots === 1 ? 'player' : 'players'}.` : `You are the host${ref() ? ' and the admin. You do not play' : ''}. Invite your friends and start the game.` : V.solo ? two ? 'You play alone against one computer player.' : 'You play with one computer partner against two computer players.' : lock ? `Welcome. ${ref() ? 'You are the admin and you do not play. ' : ''}${hn} is the host and starts the game.` : `You are the host. Invite your friends, choose ${two ? 'who plays against whom' : 'the teams'} and start the game.`;
   $('lk').textContent = link().replace(/^https?:\/\//, ''); $('cod').textContent = V.code; $('shr').hidden = !navigator.share;
   $('pcount').textContent = n + (n === 1 ? ' player' : ' players');
@@ -235,7 +235,7 @@ function lobby() {
   if (kh) {
     const q = packs(n + bots), need = V.solo || n < 2 ? 1 : 0; $('bots').innerHTML = BOTS.map(v => `<button id="bt${v}" data-v="${v}" aria-pressed="${v === Math.max(V.bots, need)}">${v}</button>`).join('');
     $('botsh').textContent = `${n + bots} players at the table, 7 cards each, with ${q === 1 ? 'one pack' : q === 2 ? 'two packs' : 'three packs'} of cards (${52 * q}).`; $('gifth').textContent = V.gift === 'hand' ? 'You choose a player. That player gets a random card from your hand.' : 'You choose a player. That player gets a card from the pack.';
-    $('admh').hidden = lock || V.solo; seg('gift', v => v === V.gift); $('rooms').innerHTML = '';
+    ordN(); $('admh').hidden = lock || V.solo; seg('gift', v => v === V.gift); $('rooms').innerHTML = '';
   } else $('admh').hidden = true;
   $('secc').hidden = V.kind !== 'pasur'; $('cut').innerHTML = [0, 40, 45, 50, 55].map(v => `<button id="cut${v}" data-v="${v}" aria-pressed="${v === V.cut}">${v || 'No limit'}</button>`).join('');
   $('cuth').textContent = (!len ? 'This is only for "First to 62". In one hand, everyone starts from 0.' : V.cut ? `A ${two ? 'player' : 'team'} with ${V.cut} points or more gets no points for a Sur. They still play and take cards.` : 'A Sur always counts, also with a high score.') + ' The last set never has a Sur.';
@@ -253,6 +253,28 @@ function lobby() {
   document.querySelectorAll('#bots button,#gift button,#npl button,#cut button,#len button,#tl button,#pace button,#cv button,#rdl button,#mode button,#rooms button').forEach(b => b.disabled = lock); if (kh && (V.solo || n < 2)) $('bt0').disabled = true; if (!len) $('cut').querySelectorAll('button').forEach(b => b.disabled = true);
   $('start').disabled = lock || !n; $('start').textContent = !n ? 'Waiting for players' : lock ? `Waiting for ${hn} to start` : 'Start playing'; rugs(); if (fid) $(fid)?.focus({preventScroll: true});
 }
+/* 7 Khabis: the order of the players, the same as the seats in the real room. ui.ord: the names tapped until now, or null */
+const canOrd = () => V.kind === 'khabis' && !V.solo && V.scr === 'lobby' && (host() || !!P(V.you)?.role), UP = d => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d < 0 ? 'M5 15l7-7 7 7' : 'M5 9l7 7 7-7'}"/></svg>`;
+function ordN() {
+  const l = V.rooms[0] || [], can = canOrd() && l.length > 2; $('ordl').innerHTML = l.map((x, i) => `<li class="${x === V.you ? 'me' : x < 0 ? 'bot' : ''}"><b>${i + 1}</b><span>${esc(nm(x))}</span></li>`).join(''); $('ordb').hidden = !can;
+  $('ordh').textContent = l.length < 3 ? 'With two players there is no order.' : `After number ${l.length} comes number 1 again. ` + (can ? V.line ? 'You can change the order.' : 'Now it is random. If you sit together, make it the same as your seats.' : V.line ? `${nm(V.host)} or an admin chose this order.` : 'The host or an admin can change the order.');
+  if ($('ldlg').open) can ? ordD() : $('ldlg').close();
+}
+function ordD() {
+  const l = V.rooms[0], t = ui.ord &&= ui.ord.filter(x => l.includes(x)), fid = document.activeElement?.id;
+  $('ldp').textContent = t ? `Tap the names one after the other, in the order you sit. Now: number ${t.length + 1}.` : (ui.saved ? 'The order is saved. ' : '') + 'The turn goes from number 1 to number 2, and so on. After the last player comes number 1 again.';
+  $('ldb').innerHTML = t ? l.filter(x => x > 0).map(x => `<button class="or" id="ot${x}" data-o="${x}" aria-pressed="${t.includes(x)}"><b>${t.includes(x) ? t.indexOf(x) + 1 : ''}</b><span>${esc(nm(x))}</span></button>`).join('')
+    : l.map((x, i) => `<div class="or${x < 0 ? ' bot' : ''}"><b>${i + 1}</b><span>${esc(nm(x))}</span>${[-1, 1].map(d => `<button id="ov${d < 0 ? 'u' : 'd'}${x}" data-x="${x}" data-d="${d}" aria-label="Move ${esc(nm(x))} ${d < 0 ? 'up' : 'down'}">${UP(d)}</button>`).join('')}</div>`).join('');
+  $('ldg').textContent = t ? 'Cancel' : 'Tap the names in order'; $('ldg').hidden = l.filter(x => x > 0).length < 2; $('ldr').hidden = $('ldx').hidden = !!t; if (fid && /^o[tv]/.test(fid)) $(fid)?.focus({preventScroll: true});
+}
+const putOrd = l => { if (send({t: 'order', s: l}) !== undefined) { V.rooms = [l]; V.line = true } ui.ord = null; ordN() };
+$('ordb').onclick = () => { ui.ord = null; ui.saved = 0; ordD(); $('ldlg').showModal(); $('ldlg').scrollTop = 0 }; $('ldx').onclick = () => $('ldlg').close(); $('ldlg').addEventListener('close', () => ui.ord = null);
+$('ldg').onclick = () => { ui.saved = 0; ui.ord = ui.ord ? null : []; ordD(); $('ldlg').scrollTop = 0 }; $('ldr').onclick = () => { ui.saved = 0; send({t: 'order', s: null}) };
+$('ldb').onclick = e => {
+  const b = e.target.closest('button'), l = V.rooms[0], t = ui.ord; if (!b) return;
+  if (t) { const x = +b.dataset.o, men = l.filter(y => y > 0); ui.ord = t.includes(x) ? t.filter(y => y !== x) : [...t, x]; if (ui.ord.length < men.length - 1) return ordD(); ui.saved = 1; return putOrd([...ui.ord, ...men.filter(y => !ui.ord.includes(y)), ...l.filter(y => y < 0)]) } // the last name is clear
+  const i = l.indexOf(+b.dataset.x), n = l.length, j = (i + +b.dataset.d + n) % n, r = l.filter((_, k) => k !== i); r.splice(j, 0, l[i]); ui.saved = 0; putOrd(r);
+};
 const pickV = (el, f) => $(el).onclick = e => { const b = e.target.closest('[data-v]'); if (b && !b.disabled) f(b.dataset.v) };
 pickV('npl', v => { ui.pick = null; send({t: 'set', two: v === '2'}) }); pickV('bots', v => send({t: 'set', bots: +v})); pickV('gift', v => send({t: 'set', gift: v})); pickV('len', v => send({t: 'set', len: +v})); pickV('cut', v => send({t: 'set', cut: +v})); pickV('tl', v => send({t: 'set', turn: +v})); pickV('pace', v => send({t: 'pace', v})); pickV('cv', v => send({t: 'set', cover: v === '1'})); pickV('rdl', v => send({t: 'set', redeal: v === '1'}));
 pickV('mode', v => { ui.pick = null; send({t: 'set', mode: v}) }); pickV('names', v => { PF.names = v; keep(); lobby() });

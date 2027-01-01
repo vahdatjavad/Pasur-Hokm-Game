@@ -33,7 +33,7 @@ const MOVES = ['play', 'hokm', 'redeal', 'draw', 'pass', 'give', 'tak', 'catch',
 export class Core {
   constructor(S) { this.S = S }
   static make(code, solo, kind) {
-    return new Core({code, solo: !!solo, scr: 'lobby', ppl: [], next: 1, host: 0, owner: 0, moved: false, kind: KINDS.includes(kind) ? kind : 'pasur', len: {pasur: 0, hokm: 1, khabis: 1}, bots: solo ? 3 : 0, gift: 'hand', turn: 30, cover: true, redeal: false, two: false, cut: 50, mode: 'rand', pace: 'norm', rooms: [], T: null, resAt: 0, say: [], sayN: 0});
+    return new Core({code, solo: !!solo, scr: 'lobby', ppl: [], next: 1, host: 0, owner: 0, moved: false, kind: KINDS.includes(kind) ? kind : 'pasur', len: {pasur: 0, hokm: 1, khabis: 1}, bots: solo ? 3 : 0, gift: 'hand', turn: 30, cover: true, redeal: false, two: false, cut: 50, mode: 'rand', pace: 'norm', rooms: [], line: null, T: null, resAt: 0, say: [], sayN: 0});
   }
   /* ---- helpers ---- */
   P(id) { return this.S.ppl.find(p => p.id === id) }
@@ -86,7 +86,14 @@ export class Core {
   renum() { let k = 0; this.S.rooms = this.S.rooms.map(r => r.map(x => x < 0 ? -(++k) : x)) }
   mix() {
     const S = this.S, z = this.size, p = shuf(this.players.map(x => x.id));
-    if (this.kh) { const b = Math.min(MAX - p.length, Math.max(S.bots ?? 0, 2 - p.length)); S.rooms = [[...p, ...Array.from({length: b}, (_, i) => -1 - i)]]; return }
+    if (this.kh) {
+      const b = Math.min(MAX - p.length, Math.max(S.bots ?? 0, 2 - p.length)), bot = Array.from({length: b}, (_, i) => -1 - i); let k = 0;
+      if (S.line) { // somebody chose the order: it stays. New people sit at the end, people who left go out.
+        const l = S.line.filter(x => x < 0 ? k++ < b : p.includes(x)), add = this.players.map(x => x.id).filter(x => !l.includes(x));
+        S.rooms = [[...l, ...add, ...bot.slice(0, Math.max(0, b - k))]]; this.renum(); S.line = [...S.rooms[0]];
+      } else S.rooms = [[...p, ...bot]];
+      return;
+    }
     const n = Math.max(1, Math.ceil(p.length / z));
     if (S.solo) { S.rooms = [[p[0], -1, -2, -3].slice(0, z)]; return }
     S.rooms = Array.from({length: n}, () => []); p.forEach((x, i) => S.rooms[i % n].push(x));
@@ -138,7 +145,7 @@ export class Core {
   sub(m, id, now) { this.P(id).bot = true; this.tell('bot', id, m.seats); this.plan(m, now) }
   /* a person who came late takes the seat of a computer player, with its cards and score */
   sit(m, s, id, now) {
-    const S = this.S, old = m.seats[s]; m.seats[s] = id; S.rooms = S.rooms.map(r => r.map(x => x === old ? id : x)); this.tell('sit', id);
+    const S = this.S, old = m.seats[s]; m.seats[s] = id; S.rooms = S.rooms.map(r => r.map(x => x === old ? id : x)); if (S.line) S.line = S.line.map(x => x === old ? id : x); this.tell('sit', id);
     if (m.g.phase !== 'hand' && (m.g.turn === s || m.do === 'auto')) this.plan(m, now, 600);   // their turn now, or now somebody can answer the popup
   }
   step(m, mv, now, late) {
@@ -230,6 +237,11 @@ export class Core {
         if (!host || !lob || this.kh) return false; const [a, b] = Array.isArray(m.s) ? m.s : [], ok = q => Array.isArray(q) && S.rooms[q[0]] && Number.isInteger(q[1]) && q[1] >= 0 && q[1] < this.size;
         if (!ok(a) || !ok(b)) return false; S.mode = 'hand';
         [S.rooms[a[0]][a[1]], S.rooms[b[0]][b[1]]] = [S.rooms[b[0]][b[1]], S.rooms[a[0]][a[1]]]; this.renum(); return true;
+      }
+      case 'order': { // 7 Khabis: the host or an admin puts the players in the order they really sit. Without a list: random again
+        if (!(host || p.role) || !lob || !this.kh || S.solo) return false; if (m.s === null) { S.line = null; this.mix(); return true }
+        const now = S.rooms[0] || [], l = m.s; if (!Array.isArray(l) || l.length !== now.length || new Set(l).size !== l.length || !l.every(x => now.includes(x))) return false;
+        S.rooms = [[...l]]; this.renum(); S.line = [...S.rooms[0]]; return true;
       }
       case 'kick': if (!host || !lob || m.id === id || !this.P(m.id)) return false; this.drop(m.id); return true;
       case 'host': if (!host || m.id === id || !this.P(m.id)) return false; S.host = m.id; S.owner = m.id; S.moved = false; this.tell('host', m.id); return true;
@@ -335,7 +347,7 @@ export class Core {
             late: mine && !z ? g.hands.flatMap((h, i) => { const w = i === s ? -1 : this.catchIn(m, i, now); return w < 0 ? [] : [[i, w]] }) : [], ...(s >= 0 && s === g.turn && g.phase === 'play' ? {legal: kLegal(g, s)} : {}), ...(s >= 0 && s === g.turn && g.drew != null ? {drew: g.drew} : {}), ...(s >= 0 && !z && canTak(g, s) ? {canTak: true} : {})}
           : {...this.pub(g), hands: g.hands.map((h, i) => i === s ? h : h.length), turn: g.turn, dealer: g.dealer, table: g.table, surs: g.surs, log: g.log, res: g.res, trick: g.trick, lastT: g.lastT}};
     }
-    return {you: id, on: !!this.P(id)?.on, code: S.code, solo: S.solo, scr: S.scr, host: S.host, kind: S.kind, len: S.len, turn: S.turn, cover: S.cover, redeal: !!S.redeal, two: !!S.two, bots: S.bots ?? 0, gift: S.gift || 'hand', cut: S.cut ?? 50, mode: S.mode, pace: S.pace || 'norm', rooms: S.rooms,
+    return {you: id, on: !!this.P(id)?.on, code: S.code, solo: S.solo, scr: S.scr, host: S.host, kind: S.kind, len: S.len, turn: S.turn, cover: S.cover, redeal: !!S.redeal, two: !!S.two, bots: S.bots ?? 0, gift: S.gift || 'hand', cut: S.cut ?? 50, mode: S.mode, pace: S.pace || 'norm', rooms: S.rooms, line: !!S.line,
       ppl: S.ppl.map(p => ({id: p.id, name: p.name, ...(p.role ? {role: p.role} : {}), on: p.on || !p.told && now - p.lost < GRACE, bot: p.bot})),
       rounds: S.T ? S.T.rounds.map(r => ({bye: r.bye, ms: r.ms.map(lite)})) : null, my, resIn: S.scr === 'res' ? left(S.resAt) : 0, slow: this.slowRes().filter(x => !S.rdy?.includes(x)),
       say: S.say.filter(x => !x.to || x.to.includes(id)).map(({n, k, id}) => ({n, k, id}))};

@@ -194,11 +194,20 @@ for (const [a, n, r] of [['admin', 'Admin', 'ref'], [' ADMIN ', 'Admin', 'ref'],
   ok(!c.msg(other, {t: 'resume', r: rx}, now) && c.msg(1, {t: 'resume', r: rx}, now), 'the host continues another room');
   let k = 0; while (S.scr === 'game' && k++ < 200) for (const q of c.round.ms) { hand(q); if (S.scr === 'game' && q.g.phase === 'hand') c.nextHand(q, now) } ok(S.scr === 'res' && c.nextAt() === 0, 'the next match has no clock'); c.tick(now + H); ok(S.scr === 'res', 'one hour after the match'); const W = c.slowRes(), L = S.ppl.find(p => !W.includes(p.id)).id; ok(W.length === 4 && !c.msg(L, {t: 'ready'}, now), 'the losers do not press'); for (const q of W) c.msg(q, {t: 'ready'}, now); ok(S.scr === 'game' && S.T.rounds.length === 2, 'the final starts');
 }
+/* the order of the players, chosen by the host or an admin */
+{
+  const ok = (x, t) => x || bad.push('order: ' + t); let now = 1e12; const c = Core.make('TESTS', false, 'khabis'), S = c.S; for (const k of ['Ali', 'Sara', 'Reza', 'Mina']) c.join(k, k, now); const w = c.join('w', 'admin', now).id, a = c.join('n', 'Nima admin', now).id, set = (id, s) => c.msg(id, {t: 'order', s}, now), is = (l, t) => ok(S.rooms[0].join() === l.join(), t + ' ' + S.rooms[0]);
+  ok(set(1, [3, 1, a, 2, 4]), 'the host'); is([3, 1, a, 2, 4], 'host'); ok(!set(2, [1, 2, 3, 4, a]), 'a player'); for (const l of [[3, 1, a, 2], [3, 1, a, 2, 2], [3, 1, a, 2, w], [3, 1, a, 2, '4'], 'x', undefined, {length: 5}]) ok(!set(1, l), 'wrong list'); is([3, 1, a, 2, 4], 'nothing changed');
+  ok(set(w, [4, 3, 2, 1, a]) && set(a, [1, 2, 3, 4, a]), 'admins'); const z = c.join('z', 'Zari', now).id; is([1, 2, 3, 4, a, z], 'a new player sits at the end'); c.msg(1, {t: 'set', bots: 2}, now); is([1, 2, 3, 4, a, z, -1, -2], 'computers at the end'); ok(set(1, [-2, 1, 2, -1, 3, 4, a, z]), 'computers can move'); is([-1, 1, 2, -2, 3, 4, a, z], 'numbers of the computers'); c.msg(1, {t: 'set', bots: 1}, now); is([-1, 1, 2, 3, 4, a, z], 'one computer less');
+  c.msg(1, {t: 'kick', id: 3}, now); is([-1, 1, 2, 4, a, z], 'a player is removed'); c.msg(1, {t: 'set', kind: 'hokm'}, now); ok(!set(1, [1, 2, 4, a, z]) && S.rooms.length === 2, 'only in 7 Khabis'); c.msg(1, {t: 'set', kind: 'khabis'}, now); is([-1, 1, 2, 4, a, z], 'back from Hokm');
+  ok(c.msg(1, {t: 'start'}, now), 'start'); const m = c.round.ms[0]; ok(m.seats.join() === [-1, 1, 2, 4, a, z].join() && !set(1, [1, 2, 4, a, z, -1]), 'the game uses the order'); const q = c.join('q', 'Late', now).id; ok(c.msg(q, {t: 'sit', r: 0, s: 0, b: -1}, now), 'late'); c.msg(4, {t: 'leave'}, now); c.finish(m); c.check(now); c.msg(1, {t: 'again'}, now); is([q, 1, 2, a, z, -1], 'the same order in the next game');
+  ok(c.view(2, now).line === true && set(1, null) && S.line === null && S.rooms[0].length === 6 && c.view(2, now).line === false, 'random again'); delete S.line; c.join('o', 'Old game', now); ok(S.rooms[0].length === 7, 'games saved before this change');
+}
 /* whole games with slow, lost and late people */
 const kh = {games: 0, moves: 0, most: 0};
 for (let i = 0; i < T / 2; i++) {
   let now = 1e12; const c = Core.make('TESTS', false, 'khabis'), S = c.S, n = 1 + R(16); for (let k = 0; k < n; k++) c.join('key' + k, 'P' + k, now); if (R(2)) c.join('adm', 'admin', now);
-  c.msg(1, {t: 'set', turn: 15, cover: !!R(2), bots: R(6), gift: ['hand', 'pack'][R(2)]}, now); if (S.rooms.length !== 1 || S.rooms[0].length > 16 || S.rooms[0].length < 2) bad.push('khabis table'); if (!c.msg(1, {t: 'start'}, now)) bad.push('khabis start');
+  c.msg(1, {t: 'set', turn: 15, cover: !!R(2), bots: R(6), gift: ['hand', 'pack'][R(2)]}, now); if (R(2)) { const l = [...S.rooms[0]].sort(() => Math.random() - .5); if (!c.msg(1, {t: 'order', s: l}, now)) bad.push('khabis order') } if (S.rooms.length !== 1 || S.rooms[0].length > 16 || S.rooms[0].length < 2) bad.push('khabis table'); if (!c.msg(1, {t: 'start'}, now)) bad.push('khabis start');
   const m = c.round.ms[0], g = m.g, N = 52 * packs(g.n); let guard = 0;
   while (S.scr !== 'end') {
     if (guard++ > 40000) { bad.push('khabis stuck ' + JSON.stringify([m.do, g.phase, g.hands.map(h => h.length), g.deck.length])); break } kh.moves++;

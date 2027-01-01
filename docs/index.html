@@ -81,6 +81,7 @@ button:hover{border-color:var(--ivory)}button.go{background:var(--sun);color:var
 #plist{display:flex;flex-wrap:wrap;gap:8px;list-style:none;margin:0 0 10px;padding:0}
 #plist li{display:flex;align-items:center;background:var(--floor2);border-radius:10px;padding-left:12px;font-weight:600;min-height:44px;max-width:100%}
 #plist li span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#plist li.me{padding:0;background:var(--sun);color:var(--ink)}
+#ordl{display:flex;flex-wrap:wrap;gap:8px;list-style:none;margin:0 0 8px;padding:0}#ordl li{display:flex;align-items:center;gap:7px;background:var(--floor2);border-radius:10px;padding:5px 12px 5px 6px;font-weight:600;max-width:100%}#ordl li.me{background:var(--sun);color:var(--ink)}#ordl li.bot{font-style:italic}#ordl span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#ordl b,#ldb b{display:grid;place-items:center;flex:none;width:26px;height:26px;border-radius:50%;background:var(--ivory);color:var(--red);font-size:14px;font-style:normal}#ordb{margin-top:10px;border-color:var(--ivory)}
 #plist button{background:none;min-width:40px;padding:0;border:0;font-size:20px}
 form{display:flex;gap:8px}input{flex:1;width:100%;min-height:44px;border:2px solid var(--ivory);border-radius:10px;background:var(--ivory);color:var(--ink);font:16px Vazirmatn,sans-serif;padding:6px 12px}input::placeholder{color:#75594d}
 .seg{display:flex;background:var(--floor2);border-radius:12px;padding:4px;gap:4px}.seg button{flex:1;background:none;padding:6px 10px}.seg button[aria-pressed=true]{background:var(--ivory);color:var(--ink)}
@@ -113,6 +114,7 @@ form{display:flex;gap:8px}input{flex:1;width:100%;min-height:44px;border:2px sol
    <section id="secp"><h2 id="pcount">Players</h2><ul id="plist"></ul>
     <p class="hint" id="admh" hidden>To be an admin, a person writes the word “admin” as the name. “admin” does not play and only gives penalties. “Sara admin” plays and can give penalties too.</p>
     <p class="hint" id="addmsg" role="status">Player names and results of online games are saved in the game history.</p><div class="hst"><p id="hl"></p><button id="hb">Change host</button></div></section>
+   <section id="seck0"><h2>Order of the players</h2><ol id="ordl"></ol><p class="hint" id="ordh" role="status"></p><button id="ordb" aria-haspopup="dialog">Change the order</button></section>
    <section id="seck1"><h2>Computer players</h2><div class="seg" id="bots"></div><p class="hint" id="botsh"></p></section>
    <section id="seck2"><h2>Card 2 gives a card from</h2><div class="seg" id="gift"><button id="gfh" data-v="hand">My hand</button><button id="gfp" data-v="pack">The pack</button></div><p class="hint" id="gifth"></p></section>
    <section id="secl"><h2>Game length</h2><div class="seg" id="len"></div><p class="hint" id="lenh"></p></section>
@@ -247,6 +249,8 @@ dialog h2{font-size:32px;color:var(--red)}dialog h3{font-size:22px;margin:18px 0
 <dialog id="qdlg" aria-labelledby="qt"><h2 id="qt" tabindex="-1" autofocus style="outline:0">Scan to join</h2><p>Your friends open the camera on their phone and point it at this picture.</p><div id="qr"></div><p id="qc"></p><p id="qn" role="status"></p><button class="go" id="qx" style="background:var(--sun)">Close</button></dialog>
 <dialog id="vdlg" aria-labelledby="vdt"><h2 id="vdt" tabindex="-1" autofocus style="outline:0">Who gets a card?</h2><p id="vdp"></p><div class="ml" id="vdb"></div></dialog>
 <dialog id="pdlg" aria-labelledby="pdt"><h2 id="pdt" tabindex="-1" autofocus style="outline:0">Give a penalty</h2><p>The player takes cards from the pack. Everybody sees who gave the penalty.</p><div class="dl" id="pdb" style="margin-top:14px"></div><button class="go" id="pdx" style="background:var(--sun)">Back to the game</button></dialog>
+<style>#ldb{display:grid;gap:6px;margin-top:14px}#ldb .or{display:flex;align-items:center;gap:8px;background:#efe0c0;border-radius:10px;padding:4px 4px 4px 10px;min-height:52px;font-weight:700}#ldb .or>span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#ldb .or.bot>span{font-style:italic;font-weight:600}#ldb b{background:var(--red);color:var(--ivory)}#ldb b:empty{background:none;border:2px dashed var(--red)}#ldb .or button{flex:none;width:48px;min-height:44px;margin:0;padding:0}#ldb .or button svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round;stroke-linejoin:round;display:block;margin:auto}#ldb .or button:disabled{opacity:.3;cursor:default;border-color:transparent}#ldb button.or{width:100%;margin:0;color:var(--ink);text-align:left}#ldb button.or[aria-pressed=true]{background:var(--sun)}</style>
+<dialog id="ldlg" aria-labelledby="ldt"><h2 id="ldt" tabindex="-1" autofocus style="outline:0">Order of the players</h2><p id="ldp" role="status"></p><div id="ldb"></div><div class="ml"><button id="ldg"></button><button id="ldr">Mix randomly</button><button class="go" id="ldx" style="background:var(--sun)">Done</button></div></dialog>
 <dialog id="odlg" aria-labelledby="odt"><h2 id="odt"></h2><p id="odp"></p><div class="ml"><button class="go" id="oy" style="background:var(--sun)"></button><button id="on"></button></div></dialog>
 <style>.hs{display:grid;gap:10px;margin-top:12px;--cw:54px}.hs div{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.hs p{flex:1 1 100%;font-weight:600}.hs .w{box-shadow:0 0 0 4px var(--sun);border-radius:8px}.ht{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:14px;--cw:min(64px,18vw);text-align:center;justify-items:center}.ht span.n{display:block;font-size:14px;font-weight:600;overflow:hidden;text-overflow:ellipsis;max-width:100%;margin-top:6px}.ht .w{box-shadow:0 0 0 4px var(--sun);border-radius:8px}</style>
 <dialog id="hdlg" aria-labelledby="hdt"><h2 id="hdt" tabindex="-1" autofocus style="outline:0">Last cards</h2><div id="hdb"></div><button class="go" id="hdx" style="background:var(--sun)">Back to the game</button></dialog>
@@ -266,6 +270,7 @@ dialog h2{font-size:32px;color:var(--red)}dialog h3{font-size:22px;margin:18px 0
 <ul><li>Everyone gets 7 cards. One card is open on the table.</li><li>In your turn, play a card with the same suit or the same number as the open card.</li><li>If no card fits, take one card. If the new card fits, you can play it now.</li><li><b>7:</b> the next player takes 2 cards and loses the turn, or plays another 7. Then the penalty grows: 4, 6, 8.</li><li><b>8:</b> a bonus. You play one more card. If no card fits, you take one. An 8 can be your last card.</li><li><b>10:</b> the direction changes.</li><li><b>Âs:</b> the next player loses the turn.</li><li><b>2:</b> you choose a player, and that player gets one card. The computer picks it at random from your hand or from the pack. The host chooses which one before the game. If you have only one card left, it always comes from the pack.</li><li><b>Sarbâz:</b> it goes on every card, but not on a 7. You choose the new suit.</li></ul>
 <p><b>Tak kart (تک کارت):</b> press this button when you have one card left, or just before you play your second last card. If you forget, the admin can give you a penalty. If there is no admin, any player can catch you after 3 seconds, and you take 1 card.</p>
 <p><b>Cards:</b> 2 to 5 players use one pack, 6 to 10 players use two packs, and 11 to 16 players use three packs.</p>
+<p><b>Order of the players:</b> when you sit together in one room, the host or an admin can put the names in the same order as your seats. Press “Change the order” before the game starts.</p>
 <p><b>Admin:</b> a person with the name “admin” does not play. That person sees how many cards everyone has and can give penalty cards. A person with a name like “Sara admin” plays and has the button “Give a penalty” in the game.</p></div>
 <h3>Card names</h3><table class="gl" id="gl"></table>
 <button class="go" id="rulesX">Close</button></dialog>
@@ -473,7 +478,7 @@ const MOVES = ['play', 'hokm', 'redeal', 'draw', 'pass', 'give', 'tak', 'catch',
 class Core {
   constructor(S) { this.S = S }
   static make(code, solo, kind) {
-    return new Core({code, solo: !!solo, scr: 'lobby', ppl: [], next: 1, host: 0, owner: 0, moved: false, kind: KINDS.includes(kind) ? kind : 'pasur', len: {pasur: 0, hokm: 1, khabis: 1}, bots: solo ? 3 : 0, gift: 'hand', turn: 30, cover: true, redeal: false, two: false, cut: 50, mode: 'rand', pace: 'norm', rooms: [], T: null, resAt: 0, say: [], sayN: 0});
+    return new Core({code, solo: !!solo, scr: 'lobby', ppl: [], next: 1, host: 0, owner: 0, moved: false, kind: KINDS.includes(kind) ? kind : 'pasur', len: {pasur: 0, hokm: 1, khabis: 1}, bots: solo ? 3 : 0, gift: 'hand', turn: 30, cover: true, redeal: false, two: false, cut: 50, mode: 'rand', pace: 'norm', rooms: [], line: null, T: null, resAt: 0, say: [], sayN: 0});
   }
   /* ---- helpers ---- */
   P(id) { return this.S.ppl.find(p => p.id === id) }
@@ -526,7 +531,14 @@ class Core {
   renum() { let k = 0; this.S.rooms = this.S.rooms.map(r => r.map(x => x < 0 ? -(++k) : x)) }
   mix() {
     const S = this.S, z = this.size, p = shuf(this.players.map(x => x.id));
-    if (this.kh) { const b = Math.min(MAX - p.length, Math.max(S.bots ?? 0, 2 - p.length)); S.rooms = [[...p, ...Array.from({length: b}, (_, i) => -1 - i)]]; return }
+    if (this.kh) {
+      const b = Math.min(MAX - p.length, Math.max(S.bots ?? 0, 2 - p.length)), bot = Array.from({length: b}, (_, i) => -1 - i); let k = 0;
+      if (S.line) { // somebody chose the order: it stays. New people sit at the end, people who left go out.
+        const l = S.line.filter(x => x < 0 ? k++ < b : p.includes(x)), add = this.players.map(x => x.id).filter(x => !l.includes(x));
+        S.rooms = [[...l, ...add, ...bot.slice(0, Math.max(0, b - k))]]; this.renum(); S.line = [...S.rooms[0]];
+      } else S.rooms = [[...p, ...bot]];
+      return;
+    }
     const n = Math.max(1, Math.ceil(p.length / z));
     if (S.solo) { S.rooms = [[p[0], -1, -2, -3].slice(0, z)]; return }
     S.rooms = Array.from({length: n}, () => []); p.forEach((x, i) => S.rooms[i % n].push(x));
@@ -578,7 +590,7 @@ class Core {
   sub(m, id, now) { this.P(id).bot = true; this.tell('bot', id, m.seats); this.plan(m, now) }
   /* a person who came late takes the seat of a computer player, with its cards and score */
   sit(m, s, id, now) {
-    const S = this.S, old = m.seats[s]; m.seats[s] = id; S.rooms = S.rooms.map(r => r.map(x => x === old ? id : x)); this.tell('sit', id);
+    const S = this.S, old = m.seats[s]; m.seats[s] = id; S.rooms = S.rooms.map(r => r.map(x => x === old ? id : x)); if (S.line) S.line = S.line.map(x => x === old ? id : x); this.tell('sit', id);
     if (m.g.phase !== 'hand' && (m.g.turn === s || m.do === 'auto')) this.plan(m, now, 600);   // their turn now, or now somebody can answer the popup
   }
   step(m, mv, now, late) {
@@ -670,6 +682,11 @@ class Core {
         if (!host || !lob || this.kh) return false; const [a, b] = Array.isArray(m.s) ? m.s : [], ok = q => Array.isArray(q) && S.rooms[q[0]] && Number.isInteger(q[1]) && q[1] >= 0 && q[1] < this.size;
         if (!ok(a) || !ok(b)) return false; S.mode = 'hand';
         [S.rooms[a[0]][a[1]], S.rooms[b[0]][b[1]]] = [S.rooms[b[0]][b[1]], S.rooms[a[0]][a[1]]]; this.renum(); return true;
+      }
+      case 'order': { // 7 Khabis: the host or an admin puts the players in the order they really sit. Without a list: random again
+        if (!(host || p.role) || !lob || !this.kh || S.solo) return false; if (m.s === null) { S.line = null; this.mix(); return true }
+        const now = S.rooms[0] || [], l = m.s; if (!Array.isArray(l) || l.length !== now.length || new Set(l).size !== l.length || !l.every(x => now.includes(x))) return false;
+        S.rooms = [[...l]]; this.renum(); S.line = [...S.rooms[0]]; return true;
       }
       case 'kick': if (!host || !lob || m.id === id || !this.P(m.id)) return false; this.drop(m.id); return true;
       case 'host': if (!host || m.id === id || !this.P(m.id)) return false; S.host = m.id; S.owner = m.id; S.moved = false; this.tell('host', m.id); return true;
@@ -775,7 +792,7 @@ class Core {
             late: mine && !z ? g.hands.flatMap((h, i) => { const w = i === s ? -1 : this.catchIn(m, i, now); return w < 0 ? [] : [[i, w]] }) : [], ...(s >= 0 && s === g.turn && g.phase === 'play' ? {legal: kLegal(g, s)} : {}), ...(s >= 0 && s === g.turn && g.drew != null ? {drew: g.drew} : {}), ...(s >= 0 && !z && canTak(g, s) ? {canTak: true} : {})}
           : {...this.pub(g), hands: g.hands.map((h, i) => i === s ? h : h.length), turn: g.turn, dealer: g.dealer, table: g.table, surs: g.surs, log: g.log, res: g.res, trick: g.trick, lastT: g.lastT}};
     }
-    return {you: id, on: !!this.P(id)?.on, code: S.code, solo: S.solo, scr: S.scr, host: S.host, kind: S.kind, len: S.len, turn: S.turn, cover: S.cover, redeal: !!S.redeal, two: !!S.two, bots: S.bots ?? 0, gift: S.gift || 'hand', cut: S.cut ?? 50, mode: S.mode, pace: S.pace || 'norm', rooms: S.rooms,
+    return {you: id, on: !!this.P(id)?.on, code: S.code, solo: S.solo, scr: S.scr, host: S.host, kind: S.kind, len: S.len, turn: S.turn, cover: S.cover, redeal: !!S.redeal, two: !!S.two, bots: S.bots ?? 0, gift: S.gift || 'hand', cut: S.cut ?? 50, mode: S.mode, pace: S.pace || 'norm', rooms: S.rooms, line: !!S.line,
       ppl: S.ppl.map(p => ({id: p.id, name: p.name, ...(p.role ? {role: p.role} : {}), on: p.on || !p.told && now - p.lost < GRACE, bot: p.bot})),
       rounds: S.T ? S.T.rounds.map(r => ({bye: r.bye, ms: r.ms.map(lite)})) : null, my, resIn: S.scr === 'res' ? left(S.resAt) : 0, slow: this.slowRes().filter(x => !S.rdy?.includes(x)),
       say: S.say.filter(x => !x.to || x.to.includes(id)).map(({n, k, id}) => ({n, k, id}))};
@@ -923,7 +940,7 @@ function news(v, step) {
 function toast(t) { clearTimeout(tt); $('toast').textContent = t; $('toast').hidden = false; tt = setTimeout(() => $('toast').hidden = true, 2800) }
 
 /* ---------- which page ---------- */
-const DL = ['idlg', 'adlg', 'tdlg', 'sdlg', 'mdlg', 'rules', 'rdlg', 'hdlg', 'gdlg', 'odlg', 'cdlg', 'qdlg', 'vdlg', 'pdlg', 'wdlg', 'scdlg'];
+const DL = ['idlg', 'adlg', 'tdlg', 'sdlg', 'mdlg', 'rules', 'rdlg', 'hdlg', 'gdlg', 'odlg', 'cdlg', 'qdlg', 'vdlg', 'pdlg', 'wdlg', 'scdlg', 'ldlg'];
 function view(s) { for (const i of ['hello', 'lobby', 'game', 'res']) $(i).hidden = i !== (s === 'wait' || s === 'dash' ? 'res' : s); if (scr !== s) { scrollTo(0, 0); for (const d of DL) if (d !== 'rules' && $(d).open) $(d).close() } scr = s; if (s === 'game') lock(); rugs() }
 function render() {
   if (V.scr === 'lobby') { ui.past = 0; return lobby() }
@@ -1012,7 +1029,7 @@ const seg = (el, f) => $(el).querySelectorAll('button').forEach(b => b.setAttrib
 const link = () => `${location.origin}/${V.code}`;
 function lobby() {
   const fid = document.activeElement?.id; view('lobby'); const lock = !host(), hn = nm(V.host), len = V.len[V.kind], kh = V.kind === 'khabis', n = V.ppl.filter(p => p.role !== 'ref').length, k = V.rooms.length, two = V.rooms[0]?.length === 2, bots = V.rooms.flat().length - n;
-  $('secs').hidden = $('secp').hidden = V.solo; $('secm').hidden = V.solo || kh; $('secl').hidden = kh; $('seck1').hidden = $('seck2').hidden = !kh; $('bk').textContent = V.solo ? 'Back' : 'Leave';
+  $('secs').hidden = $('secp').hidden = V.solo; $('secm').hidden = V.solo || kh; $('secl').hidden = kh; $('seck1').hidden = $('seck2').hidden = !kh; $('seck0').hidden = !kh || V.solo; if (!kh && $('ldlg').open) $('ldlg').close(); $('bk').textContent = V.solo ? 'Back' : 'Leave';
   $('demo').textContent = kh && (V.solo || !lock) ? V.solo ? `You play against ${bots} computer ${bots === 1 ? 'player' : 'players'}.` : `You are the host${ref() ? ' and the admin. You do not play' : ''}. Invite your friends and start the game.` : V.solo ? two ? 'You play alone against one computer player.' : 'You play with one computer partner against two computer players.' : lock ? `Welcome. ${ref() ? 'You are the admin and you do not play. ' : ''}${hn} is the host and starts the game.` : `You are the host. Invite your friends, choose ${two ? 'who plays against whom' : 'the teams'} and start the game.`;
   $('lk').textContent = link().replace(/^https?:\/\//, ''); $('cod').textContent = V.code; $('shr').hidden = !navigator.share;
   $('pcount').textContent = n + (n === 1 ? ' player' : ' players');
@@ -1023,7 +1040,7 @@ function lobby() {
   if (kh) {
     const q = packs(n + bots), need = V.solo || n < 2 ? 1 : 0; $('bots').innerHTML = BOTS.map(v => `<button id="bt${v}" data-v="${v}" aria-pressed="${v === Math.max(V.bots, need)}">${v}</button>`).join('');
     $('botsh').textContent = `${n + bots} players at the table, 7 cards each, with ${q === 1 ? 'one pack' : q === 2 ? 'two packs' : 'three packs'} of cards (${52 * q}).`; $('gifth').textContent = V.gift === 'hand' ? 'You choose a player. That player gets a random card from your hand.' : 'You choose a player. That player gets a card from the pack.';
-    $('admh').hidden = lock || V.solo; seg('gift', v => v === V.gift); $('rooms').innerHTML = '';
+    ordN(); $('admh').hidden = lock || V.solo; seg('gift', v => v === V.gift); $('rooms').innerHTML = '';
   } else $('admh').hidden = true;
   $('secc').hidden = V.kind !== 'pasur'; $('cut').innerHTML = [0, 40, 45, 50, 55].map(v => `<button id="cut${v}" data-v="${v}" aria-pressed="${v === V.cut}">${v || 'No limit'}</button>`).join('');
   $('cuth').textContent = (!len ? 'This is only for "First to 62". In one hand, everyone starts from 0.' : V.cut ? `A ${two ? 'player' : 'team'} with ${V.cut} points or more gets no points for a Sur. They still play and take cards.` : 'A Sur always counts, also with a high score.') + ' The last set never has a Sur.';
@@ -1041,6 +1058,28 @@ function lobby() {
   document.querySelectorAll('#bots button,#gift button,#npl button,#cut button,#len button,#tl button,#pace button,#cv button,#rdl button,#mode button,#rooms button').forEach(b => b.disabled = lock); if (kh && (V.solo || n < 2)) $('bt0').disabled = true; if (!len) $('cut').querySelectorAll('button').forEach(b => b.disabled = true);
   $('start').disabled = lock || !n; $('start').textContent = !n ? 'Waiting for players' : lock ? `Waiting for ${hn} to start` : 'Start playing'; rugs(); if (fid) $(fid)?.focus({preventScroll: true});
 }
+/* 7 Khabis: the order of the players, the same as the seats in the real room. ui.ord: the names tapped until now, or null */
+const canOrd = () => V.kind === 'khabis' && !V.solo && V.scr === 'lobby' && (host() || !!P(V.you)?.role), UP = d => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d < 0 ? 'M5 15l7-7 7 7' : 'M5 9l7 7 7-7'}"/></svg>`;
+function ordN() {
+  const l = V.rooms[0] || [], can = canOrd() && l.length > 2; $('ordl').innerHTML = l.map((x, i) => `<li class="${x === V.you ? 'me' : x < 0 ? 'bot' : ''}"><b>${i + 1}</b><span>${esc(nm(x))}</span></li>`).join(''); $('ordb').hidden = !can;
+  $('ordh').textContent = l.length < 3 ? 'With two players there is no order.' : `After number ${l.length} comes number 1 again. ` + (can ? V.line ? 'You can change the order.' : 'Now it is random. If you sit together, make it the same as your seats.' : V.line ? `${nm(V.host)} or an admin chose this order.` : 'The host or an admin can change the order.');
+  if ($('ldlg').open) can ? ordD() : $('ldlg').close();
+}
+function ordD() {
+  const l = V.rooms[0], t = ui.ord &&= ui.ord.filter(x => l.includes(x)), fid = document.activeElement?.id;
+  $('ldp').textContent = t ? `Tap the names one after the other, in the order you sit. Now: number ${t.length + 1}.` : (ui.saved ? 'The order is saved. ' : '') + 'The turn goes from number 1 to number 2, and so on. After the last player comes number 1 again.';
+  $('ldb').innerHTML = t ? l.filter(x => x > 0).map(x => `<button class="or" id="ot${x}" data-o="${x}" aria-pressed="${t.includes(x)}"><b>${t.includes(x) ? t.indexOf(x) + 1 : ''}</b><span>${esc(nm(x))}</span></button>`).join('')
+    : l.map((x, i) => `<div class="or${x < 0 ? ' bot' : ''}"><b>${i + 1}</b><span>${esc(nm(x))}</span>${[-1, 1].map(d => `<button id="ov${d < 0 ? 'u' : 'd'}${x}" data-x="${x}" data-d="${d}" aria-label="Move ${esc(nm(x))} ${d < 0 ? 'up' : 'down'}">${UP(d)}</button>`).join('')}</div>`).join('');
+  $('ldg').textContent = t ? 'Cancel' : 'Tap the names in order'; $('ldg').hidden = l.filter(x => x > 0).length < 2; $('ldr').hidden = $('ldx').hidden = !!t; if (fid && /^o[tv]/.test(fid)) $(fid)?.focus({preventScroll: true});
+}
+const putOrd = l => { if (send({t: 'order', s: l}) !== undefined) { V.rooms = [l]; V.line = true } ui.ord = null; ordN() };
+$('ordb').onclick = () => { ui.ord = null; ui.saved = 0; ordD(); $('ldlg').showModal(); $('ldlg').scrollTop = 0 }; $('ldx').onclick = () => $('ldlg').close(); $('ldlg').addEventListener('close', () => ui.ord = null);
+$('ldg').onclick = () => { ui.saved = 0; ui.ord = ui.ord ? null : []; ordD(); $('ldlg').scrollTop = 0 }; $('ldr').onclick = () => { ui.saved = 0; send({t: 'order', s: null}) };
+$('ldb').onclick = e => {
+  const b = e.target.closest('button'), l = V.rooms[0], t = ui.ord; if (!b) return;
+  if (t) { const x = +b.dataset.o, men = l.filter(y => y > 0); ui.ord = t.includes(x) ? t.filter(y => y !== x) : [...t, x]; if (ui.ord.length < men.length - 1) return ordD(); ui.saved = 1; return putOrd([...ui.ord, ...men.filter(y => !ui.ord.includes(y)), ...l.filter(y => y < 0)]) } // the last name is clear
+  const i = l.indexOf(+b.dataset.x), n = l.length, j = (i + +b.dataset.d + n) % n, r = l.filter((_, k) => k !== i); r.splice(j, 0, l[i]); ui.saved = 0; putOrd(r);
+};
 const pickV = (el, f) => $(el).onclick = e => { const b = e.target.closest('[data-v]'); if (b && !b.disabled) f(b.dataset.v) };
 pickV('npl', v => { ui.pick = null; send({t: 'set', two: v === '2'}) }); pickV('bots', v => send({t: 'set', bots: +v})); pickV('gift', v => send({t: 'set', gift: v})); pickV('len', v => send({t: 'set', len: +v})); pickV('cut', v => send({t: 'set', cut: +v})); pickV('tl', v => send({t: 'set', turn: +v})); pickV('pace', v => send({t: 'pace', v})); pickV('cv', v => send({t: 'set', cover: v === '1'})); pickV('rdl', v => send({t: 'set', redeal: v === '1'}));
 pickV('mode', v => { ui.pick = null; send({t: 'set', mode: v}) }); pickV('names', v => { PF.names = v; keep(); lobby() });
