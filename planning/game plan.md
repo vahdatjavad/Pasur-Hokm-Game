@@ -133,5 +133,8 @@ Last updated: 31 December 2026
 - Before the start, the host or an admin of the room presses "Change the order": tap the names one after the other, or move one name with the arrows, or mix randomly again.
 - The order stays for the next game. New people go to the end. Everybody sees the order in the room.
 
+## Spy (2 January 2027)
+- Asked by Javad: a new game, Spy, where each person plays on their own phone. All decisions are in `spy plan.md`.
+
 ## Still open
 - Is the final winner a team of 2, or one person?
