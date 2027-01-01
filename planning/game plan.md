@@ -128,5 +128,10 @@ Last updated: 31 December 2026
 - Only QR codes of rooms on this site are accepted. If the camera is not allowed or does not start, the person types the code.
 - With a name already written, the scan joins the room at once. Without a name, the page asks for it.
 
+## Order of the players in 7 Khabis (2 January 2027)
+- Asked by Javad: when friends sit together, the order in the game must be the same as the real seats.
+- Before the start, the host or an admin of the room presses "Change the order": tap the names one after the other, or move one name with the arrows, or mix randomly again.
+- The order stays for the next game. New people go to the end. Everybody sees the order in the room.
+
 ## Still open
 - Is the final winner a team of 2, or one person?
